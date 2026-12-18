@@ -1,0 +1,68 @@
+main {
+  height: 100dvh;
+  overflow: hidden;
+  color: ivory;
+  background: linear-gradient(#081339, #344687 18%, #e18ead 35%, #798fde 60%);
+}
+.moon {
+  position: absolute;
+  top: 6vh;
+  right: 20%;
+  width: 8vh;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fffae0;
+  box-shadow:
+    0 0 3vh #fff9bf77,
+    0 0 10vh 3vh #ffd7af42;
+}
+h1 {
+  position: absolute;
+  top: 5vh;
+  left: 4vw;
+  margin: 0;
+  font:
+    italic bold min(4.6vw, 7.8vh)/1 Georgia,
+    serif;
+  letter-spacing: -0.055em;
+  text-shadow: 0 0.06em 0.06em #10194588;
+  pointer-events: none;
+}
+span {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  font:
+    bold 0.23em/1.6 system-ui,
+    sans-serif;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: #ffdc83;
+}
+span::before,
+span::after {
+  content: '';
+  width: 2em;
+  height: 2px;
+  background: currentColor;
+}
+button {
+  position: absolute;
+  top: 5vh;
+  right: 3vw;
+  display: grid;
+  place-items: center;
+  width: clamp(44px, 6vh, 72px);
+  aspect-ratio: 1;
+  border: 1px solid #ffffff55;
+  border-radius: 28%;
+  background: #101d4688;
+  color: white;
+  cursor: pointer;
+}
+button:hover {
+  background: #465185;
+}
+svg {
+  width: 65%;
+}

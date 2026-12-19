@@ -257,12 +257,7 @@ export function village(playing = false, rescuing = false) {
     }
   }
   pine(tree.x, playing ? tree.z : -2, 9, true)
-  if (rescuing) {
-    // A snow-capped planter keeps the same footprint without decoy presents.
-    add('box', wood, 0, 0.28, parcels.z, parcels.width, 0.56, parcels.depth)
-    add('box', snow, 0, 0.6, parcels.z, parcels.width, 0.13, parcels.depth)
-    for (let i = -7; i <= 7; i++) bulb(i * 0.51, 0.38, parcels.z + 0.94, 0.16)
-  } else
+  if (!rescuing)
     for (let i = 0; i < 13; i++)
       gift(
         i * 0.56 - 3.36,

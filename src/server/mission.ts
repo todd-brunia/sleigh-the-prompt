@@ -8,6 +8,7 @@ export function mission(round: Round, now: number): Mission {
   return {
     target: round.target,
     delivered: round.delivered,
+    wave: round.wave,
     seconds: secondsUntil(round.returnAt ?? round.deadline),
     result: round.result,
     helpers: Object.fromEntries(
@@ -31,6 +32,11 @@ export function scene(round: Round, now: number): RescueScene {
     if (burst && progress < 1) bursts.push({ ...burst, progress })
   }
   return {
+    carriers: Object.fromEntries(
+      Object.entries(round.helpers)
+        .filter(([, helper]) => helper.carrying)
+        .map(([name, helper]) => [name, helper.pickup]),
+    ),
     bursts,
     gifts: round.gifts,
     enemies: round.enemies.map(({ x, z, stunnedUntil }) => ({

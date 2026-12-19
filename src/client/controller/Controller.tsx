@@ -1,16 +1,46 @@
+import { useCallback, useState } from 'react'
+import { Captain } from './Captain'
+import { useWakeLock } from './useWakeLock'
+import { giftWaves } from '../../game/content/rescue'
 import { scenario } from '../../game/content/scenario'
 import { helpers } from '../../game/content/helpers'
-import { Badge, Icon } from '../Badge'
+import { Snowburst } from './Snowburst'
+import { Badge } from '../Badge'
 import { useLobby } from '../network/useLobby'
 import { Joystick } from './Joystick'
 import './style.css'
 
 export function Controller() {
-  const { lobby, joined, message, join, leave, steer, burst, help } = useLobby()
+  const {
+    lobby,
+    joined,
+    message,
+    join,
+    leave,
+    steer,
+    burst,
+    help,
+    visible,
+    command,
+  } = useLobby()
+  const [floating, setFloating] = useState(false)
+  const [keepAwake, setKeepAwake] = useState(false)
+  const [wakeDenied, setWakeDenied] = useState(false)
+  const wakeUnavailable = useCallback(() => {
+    setKeepAwake(false)
+    setWakeDenied(true)
+  }, [])
+  useWakeLock(Boolean(keepAwake && joined), wakeUnavailable)
   const me = helpers.find((helper) => helper.name === joined)
   const mission = lobby?.mission
   const status = me && mission?.helpers[me.name]
-  const asleep = me && lobby?.sleeping.includes(me.name)
+  const online = Boolean(me && lobby?.online.includes(me.name) && visible)
+  const asleep = online && me && lobby?.sleeping.includes(me.name)
+  const captain = online && joined === lobby?.captain
+  function snowburst() {
+    burst()
+    navigator.vibrate?.(28)
+  }
   const full = lobby?.players.length === helpers.length
 
   return (
@@ -18,9 +48,9 @@ export function Controller() {
       className={
         asleep
           ? 'phone reading'
-          : me && mission && !mission.result
+          : online && me && mission && !mission.result
             ? 'phone playing rescuing'
-            : me && lobby?.exploring
+            : online && me && lobby?.exploring
               ? 'phone playing'
               : 'phone'
       }
@@ -31,6 +61,11 @@ export function Controller() {
           <>
             <h1>Connecting…</h1>
             <p>Stay on the same Wi-Fi as the TV.</p>
+          </>
+        ) : me && !online ? (
+          <>
+            <h1>{me.name} is resting</h1>
+            <p>Waking up when your phone reconnects…</p>
           </>
         ) : me ? (
           <>
@@ -44,7 +79,7 @@ export function Controller() {
                   Your team loaded {mission.delivered} of {mission.target}{' '}
                   presents.
                 </p>
-                <p>Watch the TV for another round.</p>
+                {!captain && <p>Watch the TV for another round.</p>}
               </>
             ) : asleep ? (
               <>
@@ -94,35 +129,28 @@ export function Controller() {
                           ? 'Take your gift to the sleigh!'
                           : status.delivered
                             ? 'Delivered! Nice work!'
-                            : 'Walk to a red gift!'}
+                            : mission?.wave === giftWaves.length - 1
+                              ? scenario.hints.thaw
+                              : 'Walk to a red gift!'}
                     </p>
                     <div className="controls">
-                      <Joystick helper={me} steer={steer} />
-                      <button
-                        className="burst"
-                        disabled={status.cooldownSeconds > 0}
-                        onPointerDown={(event) => {
-                          if (event.button === 0) burst()
-                        }}
-                        onClick={(event) => {
-                          if (event.detail === 0) burst()
-                        }}
-                      >
-                        <Icon name="snowflake" />
-                        Snowburst
-                        <small>
-                          {status.cooldownSeconds
-                            ? status.cooldownSeconds + 's'
-                            : 'Ready'}
-                        </small>
-                      </button>
+                      <Joystick helper={me} steer={steer} floating={floating} />
+                      <Snowburst
+                        seconds={status.cooldownSeconds}
+                        floating={floating}
+                        fire={snowburst}
+                      />
                     </div>
-                    <p>{scenario.hints.phone}</p>
+                    <p>
+                      {floating
+                        ? 'Drag on the left. Tap the snowflake on the right.'
+                        : scenario.hints.phone}
+                    </p>
                   </>
                 ) : (
                   <>
                     <p>Drag to move · Lift to stop</p>
-                    <Joystick helper={me} steer={steer} />
+                    <Joystick helper={me} steer={steer} floating={floating} />
                   </>
                 )}
               </>
@@ -135,21 +163,56 @@ export function Controller() {
                   {lobby.players.length} of {helpers.length} helpers in the
                   village
                 </p>
-                <p>
-                  Explore together or choose <strong>Start rescue</strong> on
-                  the TV with two or more helpers.
-                </p>
+                {captain ? (
+                  <p>You’re the captain.</p>
+                ) : (
+                  <p>
+                    {lobby.captain ?? 'Your captain'} can start from their
+                    phone.
+                  </p>
+                )}
+                <div className="controller-settings">
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={floating}
+                      onChange={(e) => setFloating(e.target.checked)}
+                    />{' '}
+                    Floating joystick
+                  </label>
+                  {navigator.wakeLock && !wakeDenied && (
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={keepAwake}
+                        onChange={(e) => setKeepAwake(e.target.checked)}
+                      />{' '}
+                      Keep screen awake
+                    </label>
+                  )}
+                  {wakeDenied && (
+                    <p>This browser couldn’t keep the screen awake.</p>
+                  )}
+                </div>
               </>
             )}
+            {captain && <Captain lobby={lobby} command={command} />}
             <div className="phone-actions">
               {!asleep && (lobby.exploring || (mission && !mission.result)) && (
                 <button className="help" onClick={() => help(true)}>
                   Help
                 </button>
               )}
-              <button className="leave" onClick={leave}>
-                Leave village
-              </button>
+              {!asleep && (lobby.exploring || (mission && !mission.result)) && (
+                <button onClick={() => setFloating(!floating)}>
+                  {floating ? 'Fixed stick' : 'Floating stick'}
+                </button>
+              )}
+              {(!lobby.exploring && !mission) || asleep || mission?.result ? (
+                <button className="leave" onClick={leave}>
+                  Leave village
+                </button>
+              ) : null}
             </div>
           </>
         ) : full ? (

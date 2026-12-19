@@ -15,4 +15,5 @@ export const pines = [
   { x: 11.4, z: 1, radius: 1.55 },
 ]
 export const roundObstacles = [tree, ...pines]
+export const rescueBoxObstacles = [...cottages, sleigh]
 export const boxObstacles = [...cottages, parcels, sleigh]

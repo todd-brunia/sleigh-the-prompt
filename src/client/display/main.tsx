@@ -14,16 +14,13 @@ import './style.css'
 const showStats = new URLSearchParams(location.search).has('perf')
 
 export function Display() {
-  const { lobby, explore, positions, scene, startRescue } = useLobby(true)
+  const { lobby, positions, scene, command } = useLobby(true)
   const mission = lobby?.mission
   const playing = Boolean(lobby?.exploring || mission)
-  const [onboarding, setOnboarding] = useState<'guide' | 'briefing'>()
-  function rescue() {
-    setInvite(false)
-    setOnboarding(undefined)
-    startRescue()
-  }
-  const [invite, setInvite] = useState(false)
+  const [guide, setGuide] = useState(false)
+  const briefing = lobby?.briefingPage
+  const invite = Boolean(lobby?.invite)
+  const online = lobby?.online.length ?? 0
   const players = (lobby?.players ?? []).map((name) =>
     helpers.find((helper) => helper.name === name)!,
   )
@@ -66,31 +63,36 @@ export function Display() {
         </p>
       )}
       {showStats && <output ref={output} />}
-      {onboarding && (
+      {(guide || briefing !== undefined) && !playing && (
         <Onboarding
-          mode={onboarding}
-          close={() => setOnboarding(undefined)}
-          start={rescue}
-          canStart={players.length >= 2 && Boolean(lobby) && !playing}
+          mode={briefing === undefined ? 'guide' : 'briefing'}
+          key={briefing === undefined ? 'guide' : 'briefing'}
+          close={() =>
+            briefing === undefined ? setGuide(false) : command('cancel')
+          }
+          start={() => command('start')}
+          turn={command}
+          page={briefing}
+          canStart={online >= 2}
         />
       )}
       {!playing && (
-        <button className="how-to" onClick={() => setOnboarding('guide')}>
+        <button className="how-to" onClick={() => setGuide(true)}>
           ✦ How to play
         </button>
       )}
       {mission && (
         <MissionDisplay
           mission={mission}
-          canReplay={players.length >= 2}
-          replay={rescue}
-          leave={() => explore(false)}
+          canReplay={online >= 2}
+          replay={() => command('start')}
+          leave={() => command('lobby')}
         />
       )}
       {playing && !mission?.result && (
         <nav>
-          <button onClick={() => explore(false)}>‹ Lobby</button>
-          <button onClick={() => setInvite(!invite)} aria-expanded={invite}>
+          <button onClick={() => command('lobby')}>‹ Lobby</button>
+          <button onClick={() => command('invite')} aria-expanded={invite}>
             {invite ? 'Hide QR' : 'Invite'} · {players.length}/{helpers.length}
           </button>
         </nav>
@@ -124,22 +126,24 @@ export function Display() {
             <>
               <button
                 className="explore"
-                disabled={players.length < 2}
-                onClick={() => setOnboarding('briefing')}
+                disabled={online < 2}
+                onClick={() => command('briefing')}
               >
                 Start rescue
               </button>
               <button
                 className="explore secondary"
-                disabled={players.length === 0}
-                onClick={() => {
-                  setInvite(false)
-                  explore(true)
-                }}
+                disabled={online === 0}
+                onClick={() => command('practice')}
               >
                 Explore village
               </button>
             </>
+          )}
+          {!playing && lobby?.captain && (
+            <small className="join-hint">
+              Captain {lobby.captain} can start from their phone
+            </small>
           )}
           {!playing && lobby && players.length === 1 && (
             <small className="join-hint">Rescue needs 2 helpers</small>

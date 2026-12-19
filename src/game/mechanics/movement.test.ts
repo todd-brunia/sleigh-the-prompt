@@ -120,3 +120,31 @@ test('all fourteen spawns are clear and simultaneous motion stays outside solids
     }
   }
 })
+
+test('a full helper stops at a parcel and can steer away', () => {
+  const start = { x: 0, z: 7 }
+  const gift = { x: 1.16, z: 7 }
+  const bump = move(start, steering({ x: 1, z: 0 }, 0), 0, [], {
+    gifts: [gift],
+    handsFull: true,
+  })
+  expect(gift.x - bump.x).toBeCloseTo(helperRadius + 0.46)
+  const away = move(bump, steering({ x: -1, z: 0 }, 0), 0, [], {
+    gifts: [gift],
+    handsFull: true,
+  })
+  expect(away.x).toBeLessThan(bump.x)
+})
+
+test('rescue opens the strip in front of the tree while practice keeps its display gifts solid', () => {
+  const start = { x: 3, z: -1.1 }
+  const direction = steering({ x: 0, z: -1 }, 0)
+  let practice = start
+  let rescue = start
+  for (let i = 0; i < 13; i++) {
+    practice = move(practice, direction, 0)
+    rescue = move(rescue, direction, 0, [], { gifts: [], handsFull: false })
+  }
+  expect(practice.z).toBeCloseTo(-1.25)
+  expect(rescue.z).toBeLessThan(-3.65)
+})

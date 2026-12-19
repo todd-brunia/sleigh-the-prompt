@@ -25,3 +25,5 @@ For M6 keep all source photographs, family information, private prompts and pers
 The onboarding uses the existing Holly badge, system emoji, CSS and browser speech synthesis. It adds no external media. Emoji and voices vary by device.
 
 The phone Help screen reuses the scenario illustrations. The Zzz marker uses original CSS and text. `docs/journey/m4-help.png` is an unedited local Playwright Chrome capture.
+
+The couch refinement reuses the original parcel geometry and colors for carried gifts and the existing ice treatment for frozen gifts. The sleigh placard uses original CSS. The couch and floating-control journal images are unedited Chrome captures without the QR panel.

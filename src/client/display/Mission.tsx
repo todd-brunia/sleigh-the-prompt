@@ -1,4 +1,5 @@
 import type { Mission } from '../../shared/lobby'
+import { giftWaves } from '../../game/content/rescue'
 import { scenario } from '../../game/content/scenario'
 import { Icon } from '../Badge'
 
@@ -17,7 +18,7 @@ export function MissionDisplay({
   if (result) {
     const won = result === 'won'
     return (
-      <section className="result">
+      <section key="result" className="result">
         <div>
           <strong>
             ✦ &nbsp; {won ? 'Sleigh ready for takeoff' : 'Time’s up'} &nbsp; ✦
@@ -47,14 +48,15 @@ export function MissionDisplay({
     )
   }
   return (
-    <section className="mission" aria-label="Christmas rescue">
-      <div className="score">
+    <section key="mission" className="mission" aria-label="Christmas rescue">
+      <div className="score" id="sleigh-score" aria-label="Sleigh progress">
         <Icon name="gift" />
         <div>
           <strong>
             {delivered} / {target}
           </strong>{' '}
           loaded
+          <small>{giftWaves[mission.wave].title}</small>
           <progress value={delivered} max={target} aria-label="Gifts loaded" />
         </div>
       </div>
@@ -67,11 +69,14 @@ export function MissionDisplay({
       <div className="mission-tip">
         {seconds <= 30
           ? scenario.hints.urgent
-          : Object.values(mission.helpers).some((helper) => helper.carrying)
-            ? scenario.hints.carrying
-            : delivered
-              ? scenario.hints.progress
-              : scenario.hints.start}
+          : mission.wave === giftWaves.length - 1 &&
+              !Object.values(mission.helpers).some((helper) => helper.carrying)
+            ? scenario.hints.finale
+            : Object.values(mission.helpers).some((helper) => helper.carrying)
+              ? scenario.hints.carrying
+              : delivered
+                ? scenario.hints.progress
+                : scenario.hints.start}
       </div>
     </section>
   )

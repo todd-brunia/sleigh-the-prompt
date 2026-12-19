@@ -128,11 +128,13 @@
   touch-action: none;
 }
 .joystick .directions {
-  width: 100%;
   position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
-.joystick div {
+.joystick .knob {
   width: 37%;
   border-radius: 50%;
   box-shadow:
@@ -140,7 +142,7 @@
     0 0 0 0.2rem ivory;
   pointer-events: none;
 }
-.joystick div svg {
+.joystick .knob svg {
   display: block;
   width: 100%;
   height: auto;
@@ -329,5 +331,90 @@
   .help-steps {
     grid-template-columns: 1fr 1fr;
     font-size: 0.9rem;
+  }
+}
+
+.joystick .dial {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.joystick.floating {
+  border-radius: 1.1em;
+  overflow: hidden;
+}
+.floating > span {
+  color: #fff4db;
+  pointer-events: none;
+  padding: 0.6rem;
+}
+.joystick.floating .dial {
+  inset: var(--touch-y, 50%) auto auto var(--touch-x, 50%);
+  width: 118px;
+  height: 118px;
+  transform: translate(-50%, -50%);
+  border: 2px solid #ffe2a4;
+  border-radius: 50%;
+  background: #122049c9;
+  visibility: hidden;
+}
+.joystick.floating .dial[data-active] {
+  visibility: visible;
+}
+.controls:has(.floating) .burst {
+  border-radius: 1.1em;
+  min-height: min(53vw, 48dvh, 21rem);
+}
+.captain-panel,
+.captain-menu,
+.controller-settings {
+  border-radius: 1rem;
+  padding: 0.55rem;
+  background: #101d46;
+  margin: 0.6rem auto;
+}
+.captain-menu {
+  color: #ffdc83;
+}
+.captain-menu summary {
+  cursor: pointer;
+  font-weight: bold;
+  padding: 0.3em;
+}
+.captain-buttons,
+.controller-settings {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+}
+.controller-settings {
+  font-size: 0.95rem;
+}
+.phone .captain-buttons button {
+  min-height: 44px;
+  font-size: 0.9rem;
+}
+.phone .captain-buttons .primary {
+  background: #ffdc83;
+  color: #101d46;
+}
+.playing .phone-actions > button {
+  font-size: 0.85rem;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .playing .phone-actions {
+    grid-area: 4 / 2;
+  }
+  .playing:not(.rescuing) .phone-actions {
+    grid-area: auto;
+  }
+  .rescuing .captain-menu {
+    grid-area: 5 / 1 / 6 / 4;
+  }
+  .controls:has(.floating) .burst {
+    min-height: min(36vw, 65dvh);
   }
 }

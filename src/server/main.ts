@@ -17,7 +17,12 @@ if (dev) {
 } else {
   http.on('request', sirv('dist', { single: true }))
 }
-attachLobby(http, controllerUrl)
+const seatGraceMs = Number(process.env.SLEIGH_SEAT_GRACE_MS)
+attachLobby(
+  http,
+  controllerUrl,
+  seatGraceMs > 0 && Number.isFinite(seatGraceMs) ? seatGraceMs : undefined,
+)
 http.listen(port, host, () => {
   console.log(`TV http://${host === '0.0.0.0' ? 'localhost' : host}:${port}/`)
   console.log(

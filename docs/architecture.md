@@ -35,17 +35,23 @@ The TV receives position snapshots in a ref. It smooths movement and turns each 
 
 ## M4 onboarding
 
-The TV opens a local briefing before sending the existing start request. The authoritative server starts the round and clock only after the host chooses to start. Cancel and browser reload leave the lobby unchanged. The host may skip the briefing. Replay starts immediately from the result screen. Other TV displays can start independently on the trusted LAN, as with the existing host controls. The start button checks the current roster again, and the server enforces the two-player minimum.
+The server publishes the briefing page and the captain seat. It accepts phone commands only from the currently active captain. The next available seat takes over when the captain is absent, and a returning captain can keep playing without interrupting the new captain. At least two active phones are required for rescue and replay. The TV projects the server’s briefing and retains local controls and the optional narration button. Starting the round starts the clock.
 
 `src/game/content/scenario.ts` holds the guide, character dialogue and contextual TV and phone hints. It uses the existing rescue constants for the goal and duration. The display offers opt-in browser speech synthesis, cancels speech on navigation or dismissal, and always shows the current words. Speech availability and voices depend on the browser and operating system. It is presentation only and does not affect the simulation.
 
 The phone sends a boolean Help request. The server associates it with the socket’s seat and broadcasts sleeping names in the reliable lobby snapshot. Entering or leaving Help clears steering and queued bursts. Only awake positions participate in collision, spawn and rescue checks. The full position list still drives TV rendering. Waking in an occupied spot uses the existing safe spawn search. Leaving, results and mode resets clear sleep. The phone renders the server-confirmed state and remounts its joystick on resume, requiring a new pointer press.
 
+## M4 couch play
+
+This refinement supersedes the controller ownership and recovery decisions in ADRs 09, 12, 13 and 15. A capable phone keeps an opaque resume token in that tab’s session storage. The server ties the seat to the current socket and replaces the old socket on resume. Losing ordinary steering stops motion after 250 ms. A browser visibility message, socket disconnect or 3.5 seconds without a foreground pulse sleeps the helper. A reservation expires after about two minutes of absence. Returning keeps current cargo and wakes on a clear spot when necessary. Intentional Help remains open on return. Server restarts clear the in-memory session. Older clients without recovery support still release their seats immediately.
+
+The floating stick shares the fixed stick’s capture and release behavior. In floating mode, a second pointer can tap the Snowburst area without releasing movement. The phone can request a screen wake lock when supported. Wake lock is optional and some browsers require a secure origin.
+
 ## Rescue data flow
 
 `src/game/content/rescue.ts` defines tuning, gift sites and patrol routes in world units and milliseconds. `src/game/mechanics/rescue.ts` takes the previous round, current positions, a set of burst requests and the server time. It returns the next round without reading a clock or using transport or rendering APIs. The host may end the session early. If the last player leaves, the server clears the square. Otherwise departure removes steering and pending actions and returns any carried gift to the last known position.
 
-`src/server/lobby.ts` handles session transitions and deduplicates bursts per socket-bound helper per tick. `src/server/mission.ts` projects the round into the shared wire types. The reliable lobby snapshot carries team progress, whole seconds, result and helper status. The TV additionally gets positions, loose gifts, enemies and active rings at 15 Hz. The scene uses refs and a shared set of instanced meshes for the floating gifts. Scoreboard changes alone leave the 3D scene intact. Phones render controls and send intent.
+`src/server/lobby.ts` handles session transitions and deduplicates bursts per socket-bound helper per tick. `src/server/mission.ts` projects the round into the shared wire types. The reliable lobby snapshot carries team progress, whole seconds, result and helper status. The TV additionally gets positions, loose gifts, enemies and active rings at 15 Hz. The scene uses refs and a shared set of instanced meshes for the floating gifts. A fixed 3D anchor projects the score and wave at the sleigh. The screen-space text stays sharp and adds no graphics draw calls. Cargo uses one batch per carrier and ice uses one shared batch. Scoreboard changes alone leave the 3D scene intact. Phones render controls and send intent.
 
 ## Future content for M6
 

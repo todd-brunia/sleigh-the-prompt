@@ -3,7 +3,8 @@ export const rescue = {
   durationMs: 300_000,
   resultMs: 20_000,
   perHelper: 3,
-  pickupRadius: 1.1,
+  pickupRadius: 1.15,
+  giftRadius: 0.46,
   deliveryMargin: 1.15,
   contactRadius: 1.12,
   slowMs: 1_250,
@@ -60,3 +61,25 @@ export const patrols = [
     { x: 0, z: -0.8 },
   ],
 ]
+
+// One delivery per starting helper per wave. Order sites to spread the routes.
+export const giftWaves = [
+  {
+    title: 'Find the gifts',
+    sites: [0, 1, 2, 4, 3, 8, 12, 6, 7, 9, 10, 11, 13, 15],
+    pace: 1,
+    frozen: false,
+  },
+  {
+    title: 'Cover your teammates',
+    sites: [3, 5, 9, 16, 17, 14, 10, 11, 15, 7, 8, 2, 4, 6],
+    pace: 1.12,
+    frozen: false,
+  },
+  {
+    title: 'Thaw the final gifts',
+    sites: [9, 14, 17, 5, 16, 10, 3, 7, 11, 15, 0, 8, 12, 6],
+    pace: 1.25,
+    frozen: true,
+  },
+] as const

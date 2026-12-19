@@ -1,5 +1,5 @@
 import type { HelperName } from '../content/helpers.ts'
-import { giftSites, patrols, rescue } from '../content/rescue.ts'
+import { giftSites, giftWaves, patrols, rescue } from '../content/rescue.ts'
 import { sleigh } from '../content/square.ts'
 import { stepMs, type Steering, type Point } from './movement.ts'
 
@@ -10,6 +10,7 @@ interface HelperState {
   readyAt: number
   deliveredUntil: number
   burst?: Point
+  pickup?: Point
 }
 
 interface Enemy extends Point {
@@ -17,13 +18,18 @@ interface Enemy extends Point {
   stunnedUntil: number
 }
 
+export interface Gift extends Point {
+  frozen?: boolean
+}
+
 export interface Round {
   deadline: number
   target: number
   delivered: number
   helpers: Partial<Record<HelperName, HelperState>>
-  gifts: Point[]
-  nextSite: number
+  gifts: Gift[]
+  wave: number
+  starters: number
   enemies: Enemy[]
   result?: 'won' | 'lost'
   returnAt?: number
@@ -40,20 +46,28 @@ export function newcomer(now: number): HelperState {
 }
 
 export function startRound(names: HelperName[], now: number): Round {
-  const supply = Math.min(names.length + 3, giftSites.length)
+  const starters = names.length
   return {
     deadline: now + rescue.durationMs,
     delivered: 0,
     target: names.length * rescue.perHelper,
     helpers: Object.fromEntries(names.map((name) => [name, newcomer(now)])),
-    gifts: giftSites.slice(0, supply),
-    nextSite: supply % giftSites.length,
-    enemies: patrols.slice(0, Math.ceil(names.length / 5)).map((route) => ({
-      ...route[0],
-      next: 1,
-      stunnedUntil: 0,
-    })),
+    gifts: waveGifts(0, starters),
+    wave: 0,
+    starters,
+    enemies: patrols.slice(0, Math.ceil(starters / 5)).map(newPatrol),
   }
+}
+
+function newPatrol(route: Point[]): Enemy {
+  return { ...route[0], next: 1, stunnedUntil: 0 }
+}
+
+function waveGifts(wave: number, amount: number): Gift[] {
+  const { sites, frozen } = giftWaves[wave]
+  return sites
+    .slice(0, amount)
+    .map((index) => ({ ...giftSites[index], frozen }))
 }
 
 function distance(a: Point, b: Point) {
@@ -83,9 +97,9 @@ export function atSleigh(p: Point) {
   )
 }
 
-function advanceEnemy(enemy: Enemy, route: Point[]): Enemy {
+function advanceEnemy(enemy: Enemy, route: Point[], pace: number): Enemy {
   const goal = route[enemy.next]
-  const step = (rescue.enemySpeed * stepMs) / 1000
+  const step = (rescue.enemySpeed * pace * stepMs) / 1000
   const remaining = distance(goal, enemy)
   if (remaining <= step)
     return { ...enemy, ...goal, next: (enemy.next + 1) % route.length }
@@ -111,18 +125,6 @@ export function releaseGift(
   }
 }
 
-// Cycle through clear sites. A delivery always frees at least one slot.
-function replenish(round: Round) {
-  for (let i = 0; i < giftSites.length; i++) {
-    const site = giftSites[round.nextSite]
-    round.nextSite = (round.nextSite + 1) % giftSites.length
-    if (round.gifts.every((g) => distance(g, site) > 1.2)) {
-      round.gifts.push(site)
-      return
-    }
-  }
-}
-
 export function advanceRound(
   previous: Round,
   positions: ReadonlyMap<HelperName, Point>,
@@ -138,7 +140,9 @@ export function advanceRound(
     gifts: [...previous.gifts],
     helpers: { ...previous.helpers },
     enemies: previous.enemies.map((enemy, i) =>
-      enemy.stunnedUntil > now ? { ...enemy } : advanceEnemy(enemy, patrols[i]),
+      enemy.stunnedUntil > now
+        ? { ...enemy }
+        : advanceEnemy(enemy, patrols[i], giftWaves[previous.wave].pace),
     ),
   }
   // Every teammate's burst takes effect before anyone is hit.
@@ -151,6 +155,11 @@ export function advanceRound(
       burst: p,
       readyAt: now + rescue.cooldownMs,
     }
+    round.gifts = round.gifts.map((gift) =>
+      gift.frozen && distance(p, gift) <= rescue.burstRadius
+        ? { ...gift, frozen: false }
+        : gift,
+    )
     for (const enemy of round.enemies)
       if (distance(p, enemy) <= rescue.burstRadius)
         enemy.stunnedUntil = now + rescue.stunMs
@@ -176,9 +185,10 @@ export function advanceRound(
     if (helper.slowUntil > now) continue
     if (!helper.carrying) {
       const index = round.gifts.findIndex(
-        (gift) => distance(p, gift) <= rescue.pickupRadius,
+        (gift) => !gift.frozen && distance(p, gift) <= rescue.pickupRadius,
       )
       if (index < 0) continue
+      helper.pickup = round.gifts[index]
       round.gifts.splice(index, 1)
       helper.carrying = true
     } else if (atSleigh(p)) {
@@ -186,7 +196,14 @@ export function advanceRound(
       helper.deliveredUntil = now + 1200
       if (++round.delivered === round.target)
         return { ...round, result: 'won', returnAt: now + rescue.resultMs }
-      replenish(round)
+      if (round.delivered % round.starters === 0) {
+        round.wave++
+        round.gifts = waveGifts(round.wave, round.starters)
+        if (round.enemies.length < patrols.length)
+          round.enemies.push(newPatrol(patrols[round.enemies.length]))
+        // The next wave becomes collectible on the next tick.
+        return round
+      }
     }
   }
   return round

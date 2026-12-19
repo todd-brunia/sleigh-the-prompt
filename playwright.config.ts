@@ -12,7 +12,12 @@ export default defineConfig({
   },
   webServer: {
     command: process.env.TEST_PREVIEW ? 'npm run preview' : 'npm run dev',
-    env: { HOST: '127.0.0.1', PORT: '5179', PUBLIC_ORIGIN: baseURL },
+    env: {
+      HOST: '127.0.0.1',
+      PORT: '5179',
+      PUBLIC_ORIGIN: baseURL,
+      SLEIGH_SEAT_GRACE_MS: '5000',
+    },
     url: baseURL,
     reuseExistingServer: false,
   },

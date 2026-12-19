@@ -11,7 +11,7 @@ Use Node 24 and a local installation of Google Chrome. Run `npm ci` from a clean
 
 Vitest exercises contested pickup, one gift per helper, scoring, release, late arrivals, temporary protection, slowdown, stun range and recharge, clear patrol paths and sites, two- and fourteen-player scoring, deadlines and result stability. Live Socket.IO tests check start authority, the minimum team, socket-bound bursts and a carrier disconnect.
 
-The rescue Playwright flow uses Chrome touch events and a simulated teammate sending normal steering and burst requests. It checks portrait and landscape controls, simultaneous steering and action, pickup, delivery, TV reload, a six-gift win, replay and returning to the lobby.
+The rescue Playwright flow uses Chrome touch events and a simulated teammate sending normal steering and burst requests. It checks portrait and landscape controls, pickup, delivery, TV reload, a six-gift win across all three waves, replay and returning to the lobby. A second flow uses two phone contexts to start and manage a rescue, steer and burst with two fingers, simulate a hidden phone and reconnect the same controller tab with its gift. The browser suite uses a shorter seat reservation to verify cleanup between tests.
 
 For an optional five-minute timeout and performance check, build first. Run these in separate terminals from the repository root, with other browser tests stopped.
 
@@ -23,18 +23,18 @@ HOST=127.0.0.1 PORT=4184 PUBLIC_ORIGIN=http://127.0.0.1:4184 npm run preview
 node tests/soak.ts
 ```
 
-This runs one 1080p Chrome TV with fourteen simulated Socket.IO controllers steering across the starting rows and firing bursts. It samples the overlay about once a second, waits for defeat on the actual server clock and checks the automatic return with all seats intact. Inspect `test-results/soak` before another Playwright run. Stop the preview with Control-C. Other browser workloads can affect these measurements.
+This runs one 1080p Chrome TV with fourteen simulated Socket.IO controllers steering across the starting rows and firing bursts. It samples the overlay about once a second, waits for defeat on the actual server clock and checks the automatic return with all seats intact. Inspect `test-results/soak` before another Playwright run. Stop the preview with Control-C. Other browser workloads can affect these measurements. Append `--sample-only` for about 30 seconds of rendering without waiting for timeout.
 
 ## M4 host review
 
-1. Run the [production preview](../README.md#host-the-village) on the Mac with the HDMI TV at 1080p. Open the TV with `/?perf`, enter fullscreen and scan with two phones on the same Wi-Fi. Try Safari and Chrome. Confirm one player can practice but needs another helper to start a rescue.
-2. Open **How to play** and check that its pictures and instructions are readable from the couch. Choose **Start rescue**, read Holly’s briefing and optionally try **Read aloud**. Check that the subtitles remain visible if speech is unavailable. Use **Next**, **Back**, **Cancel** and **Skip & start**, and confirm the timer starts only when the team begins. Look for five minutes and a goal of six. From the couch, match both badges to the phones. See whether a new player can find a floating red gift and walk it to the gold line around the sleigh without coaching. Try passing over a second gift before delivering.
-3. Steer and tap **Snowburst** with a second thumb. Look for an expanding ring, nearby troublemakers in ice and a five-second recharge. Let one thaw and bump a carrier. Check the dropped gift, brief slowdown, teammate pickup and recovery. Try both phone orientations.
-4. Tap **Help** while steering with a gift. Check for **Zzz**, no movement or drops during a bump, and continued team progress. Walk through the sleeper and stand there. Choose **Resume Playing**, check for a clear spot and wait before dragging again. Try both phones sleeping together, then leave Help open through a result and replay. Check the shorter guide in exploration. Leave while carrying. A teammate should see the dropped gift and the same goal. Rejoin through **Invite**, pick a free helper and reload the TV. Check the timer keeps running. Try a real Wi-Fi interruption and allow time for disconnect detection.
-5. Finish the deliveries together. Check the result on TV and phones, then select **Play again**. Confirm a new timer, empty hands, ready buttons and a goal based on the new starting team. Let the next round expire. Look for the team total, automatic lobby return after 20 seconds and retained badges. Check **Lobby** during another game.
-6. Try a larger group if available. Record player count, usual FPS and dips, frame interval, draw calls and triangles, and any hard-to-read symbols, lag or frustration. Aim for sustained 30 FPS or better. Record the host’s verdict before starting M5.
+1. Build and run the [production preview](../README.md#host-the-village). Open the 1080p HDMI TV in fullscreen with `/?perf`. Join with two phones, ideally Safari and Chrome, and leave the Mac alone for the rest of the round.
+2. On the captain’s phone, start the briefing, turn pages and start the game. Confirm the TV shows each page and starts at five minutes. Use the captain menu to show a QR, restart and return to the lobby. Check that the whole result card is centered on the TV. Try a replay after winning and after a timeout.
+3. Try both joystick modes. After a drag that starts off center, switch back and check that the fixed stick is centered. In floating mode, start drags from different spots, steer with one thumb and tap Snowburst with the other. Try dragging off the action, lifting, interrupting the gesture, and landscape. Haptics are optional and vary by device.
+4. Collect a gift, confirm it travels with the helper, and walk into the sleigh’s gold outline. Watch the score above the sleigh from the couch. Carry a gift past a second one and check that brushing it does not trap the player. Walk across the now open area in front of the tree during rescue. Check that the decorative gift pile still blocks movement in practice.
+5. Lock the captain’s phone while they carry a gift. Look for Zzz and check that the other phone becomes captain. Unlock and try briefly cutting Wi-Fi. The same badge and gift should return after reconnection, without movement until a fresh drag. Also try Help, expiry after about two minutes, and explicitly leaving to free a seat.
+6. Play all three waves. Time the round, check whether the wave changes are easy to notice, and try one helper thawing gifts while the other covers them. Compare enjoyment and duration with the earlier round. Record sustained TV FPS, slow points and any hard-to-read indicators.
 
-For rollback use the [separate worktree procedure](#rollback) with commit `5f94d6b` and directory `../sleigh-m3`. The ignored `dist-m3/` is a client backup only. Match the M3 client with its own server.
+To compare with the prior M4 build, use the [rollback procedure](#rollback) with commit `562d7ea` and a separate worktree. The ignored `dist-m4-couch-baseline/` contains its client build.
 
 ## M3 host review
 

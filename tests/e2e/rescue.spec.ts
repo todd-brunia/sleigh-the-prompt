@@ -1,6 +1,10 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './fixtures'
 import { io, type Socket } from 'socket.io-client'
 import type { ClientEvents, ServerEvents, Lobby } from '../../src/shared/lobby'
+import {
+  rescueBoxObstacles,
+  roundObstacles,
+} from '../../src/game/content/square'
 import type { Point } from '../../src/game/mechanics/movement'
 
 test('a touch player and teammate fill the sleigh, celebrate and replay', async ({
@@ -8,7 +12,7 @@ test('a touch player and teammate fill the sleigh, celebrate and replay', async 
   browser,
   baseURL,
 }, info) => {
-  test.setTimeout(90000)
+  test.setTimeout(110000)
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   const phone = await browser.newPage({
@@ -97,37 +101,43 @@ test('a touch player and teammate fill the sleigh, celebrate and replay', async 
     await page.reload()
     await expect(page.locator('.score')).toContainText('1 / 6')
 
-    // Drive Pip through ordinary intents using the same snapshots as a second TV.
-    // Approach the near row from below the sleigh. Keep trying after a bump.
-    let destination: Point | undefined
-    observer.on('positions', ({ Pip: p }, scene) => {
+    // Drive the teammate through normal inputs across all three waves.
+    observer.on('positions', ({ Pip: p, Holly }, scene) => {
       const status = lobby?.mission?.helpers.Pip
       if (!scene || !p || !status || lobby?.mission?.result) return
-      if (status.carrying) destination = undefined
-      else if (
-        !destination ||
-        !scene.gifts.some(
-          (g) => g.x === destination?.x && g.z === destination.z,
-        )
-      ) {
-        destination =
-          scene.gifts.find((g) => Math.hypot(g.x - p.x, g.z - p.z) < 1.6) ??
-          scene.gifts.find((g) => g.z >= 9 || (g.x > 9 && g.z > 4))
-      }
-      const goal = status.carrying ? { x: 4.6, z: 5.1 } : destination
-      if (!goal) return
-      teammate.emit('steer', { x: goal.x - p.x, z: goal.z - p.z })
+      const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z)
+      const gift = [...scene.gifts].sort(
+        (a, b) => distance(a, p) - distance(b, p),
+      )[0]
       if (
         !status.cooldownSeconds &&
-        scene.enemies.some((e) => Math.hypot(e.x - p.x, e.z - p.z) < 3)
+        (scene.enemies.some((e) => !e.stunned && distance(e, p) < 2.7) ||
+          (gift?.frozen && distance(gift, p) < 3.1))
       )
         teammate.emit('burst')
+      const goal = status.carrying ? { x: 4.6, z: 5.1 } : gift
+      if (!goal) return
+      const obstacles = Holly ? [Holly] : []
+      if (status.carrying) obstacles.push(...scene.gifts)
+      if (!status.carrying && gift?.frozen && distance(gift, p) < 2.8) {
+        teammate.emit('steer', { x: 0, z: 0 })
+        return
+      }
+      const waypoint = nextWaypoint(p, goal, obstacles)
+      teammate.emit('steer', {
+        x: 2 * (waypoint.x - p.x),
+        z: 2 * (waypoint.z - p.z),
+      })
     })
     const replay = page.getByRole('button', { name: 'Play again' })
-    await expect(replay).toBeVisible({ timeout: 55000 })
+    await expect(replay).toBeVisible({ timeout: 70000 })
     await expect(page.getByRole('heading')).toHaveText('Christmas saved!')
     await expect(phone.getByRole('heading')).toHaveText('Christmas saved!')
     await expect(page.locator('.result')).toContainText('6 of 6')
+    const card = (await page.locator('.result > div').boundingBox())!
+    const viewport = page.viewportSize()!
+    expect(card.x + card.width / 2).toBeCloseTo(viewport.width / 2, 0)
+    expect(card.x + card.width).toBeLessThan(viewport.width)
     await page.screenshot({ path: info.outputPath('win.png') })
     observer.off('positions')
     await replay.click()
@@ -197,14 +207,16 @@ test('phone Help sleeps only its helper while the team plays', async ({
   browser,
   baseURL,
 }, info) => {
-  const phones = await browser.newContext({
+  const phoneOptions = {
     isMobile: true,
     hasTouch: true,
     viewport: { width: 375, height: 667 },
-  })
+  }
+  const first = await browser.newContext(phoneOptions)
+  const second = await browser.newContext(phoneOptions)
   try {
     await page.goto('/')
-    const [a, b] = await Promise.all([phones.newPage(), phones.newPage()])
+    const [a, b] = await Promise.all([first.newPage(), second.newPage()])
     for (const [phone, name] of [
       [a, 'Holly'],
       [b, 'Pip'],
@@ -220,7 +232,9 @@ test('phone Help sleeps only its helper while the team plays', async ({
     const sleep = page.getByLabel('Sleeping')
     await help.tap()
     await expect(sleep).toHaveCount(1)
-    await expect(a.getByRole('group')).toHaveCount(0)
+    await expect(
+      a.getByRole('group', { name: 'Movement joystick' }),
+    ).toHaveCount(0)
     await expect(a.getByText('Find a gift')).toBeVisible()
     await expect(resume).toBeInViewport({ ratio: 1 })
     await a.screenshot({ path: info.outputPath('help.png') })
@@ -228,9 +242,12 @@ test('phone Help sleeps only its helper while the team plays', async ({
     await expect(b.getByRole('button', { name: /Snowburst/ })).toBeDisabled()
     await expect(page.locator('.clock')).toContainText(/4:5/)
     await page.screenshot({ path: info.outputPath('sleep.png') })
+    await a.bringToFront()
     await resume.tap()
     await expect(sleep).toHaveCount(0)
-    await expect(a.getByRole('group')).toBeVisible()
+    await expect(
+      a.getByRole('group', { name: 'Movement joystick' }),
+    ).toBeVisible()
     await help.tap()
     await b.getByRole('button', { name: 'Help' }).tap()
     await expect(sleep).toHaveCount(2)
@@ -239,10 +256,74 @@ test('phone Help sleeps only its helper while the team plays', async ({
     await page.getByText('Explore village').click()
     await help.tap()
     await expect(a.getByText('Practice together')).toBeVisible()
+    await a.getByRole('button', { name: 'Leave village' }).tap()
     await a.close()
     await expect(sleep).toHaveCount(0)
     await expect(page.getByRole('listitem')).toHaveCount(1)
   } finally {
-    await phones.close()
+    await first.close()
+    await second.close()
   }
 })
+
+// A grid search through the square lets the browser test navigate real scenery.
+function nextWaypoint(start: Point, goal: Point, occupied: Point[]): Point {
+  function clear(p: Point) {
+    return (
+      roundObstacles.every(
+        (o) => Math.hypot(p.x - o.x, p.z - o.z) >= o.radius + 0.69,
+      ) &&
+      rescueBoxObstacles.every(
+        (o) =>
+          Math.hypot(
+            Math.max(0, Math.abs(p.x - o.x) - o.width / 2),
+            Math.max(0, Math.abs(p.z - o.z) - o.depth / 2),
+          ) >= 0.69,
+      ) &&
+      occupied.every((o) => Math.hypot(o.x - p.x, o.z - p.z) >= 1.24)
+    )
+  }
+  function line(a: Point, b: Point) {
+    const steps = Math.max(1, Math.ceil(Math.hypot(a.x - b.x, a.z - b.z) / 0.3))
+    for (let i = 1; i <= steps; i++)
+      if (
+        !clear({
+          x: a.x + ((b.x - a.x) * i) / steps,
+          z: a.z + ((b.z - a.z) * i) / steps,
+        })
+      )
+        return false
+    return true
+  }
+  if (line(start, goal)) return goal
+  const queue: { p: Point; first: Point }[] = [{ p: goal, first: goal }]
+  const visited = new Set<string>()
+  for (const { p, first } of queue) {
+    if (Math.hypot(start.x - p.x, start.z - p.z) < 2 && line(start, p))
+      return Math.hypot(start.x - first.x, start.z - first.z) < 2.5 &&
+        line(start, first)
+        ? first
+        : p
+    for (const [x, z] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
+      const next = { x: p.x + x, z: p.z + z }
+      const key = next.x + ':' + next.z
+      if (
+        next.x < -11 ||
+        next.x > 11 ||
+        next.z < -4.4 ||
+        next.z > 9.9 ||
+        visited.has(key) ||
+        !line(p, next)
+      )
+        continue
+      visited.add(key)
+      queue.push({ p: next, first: p })
+    }
+  }
+  return goal
+}

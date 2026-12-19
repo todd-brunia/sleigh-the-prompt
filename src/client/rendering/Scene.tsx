@@ -111,6 +111,7 @@ export const Scene = memo(
           <Elf
             key={player.name + playing}
             positions={playing ? positions : undefined}
+            rescueScene={rescueScene}
             player={player}
             index={index}
             count={players.length}

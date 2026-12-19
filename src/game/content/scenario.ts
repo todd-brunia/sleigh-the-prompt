@@ -1,4 +1,4 @@
-import { rescue } from './rescue'
+import { rescue } from './rescue.ts'
 
 export const scenario = {
   guide: [
@@ -20,7 +20,7 @@ export const scenario = {
     {
       icon: '❄',
       title: 'Help a friend',
-      text: 'Tap Snowburst to freeze nearby troublemakers. If bumped, your gift drops and you slow briefly.',
+      text: 'Tap Snowburst to freeze troublemakers or thaw icy gifts. If bumped, your gift drops and you slow briefly.',
     },
   ],
   practice: [
@@ -40,15 +40,17 @@ export const scenario = {
     'Oh no! The Humbug’s troublemakers scattered Santa’s presents!',
     `We have ${rescue.durationMs / 60000} minutes to load ${rescue.perHelper} gifts for each starting helper. Everyone shares the goal!`,
     'Drag your joystick to collect red gifts. Carry them into the gold line around the sleigh.',
-    'Tap Snowburst to freeze nearby troublemakers. If they bump you, your gift drops. A friend can pick it up!',
+    'Tap Snowburst to freeze troublemakers or thaw icy gifts in the final wave. If bumped, a friend can pick up your dropped gift!',
   ],
   hints: {
     start: 'Walk to a floating red gift, then carry it to the sleigh!',
     carrying: 'Gift on your badge? Head for the gold line around the sleigh!',
     progress:
       'Keep loading gifts together! Snowburst freezes nearby troublemakers.',
+    finale: 'Final wave! Use Snowburst near the ice to free the last gifts.',
+    thaw: 'Tap Snowburst near an icy gift!',
     urgent: 'Time is nearly up! Bring your gifts to the sleigh!',
     phone:
-      'Drag to move · Lift to stop · Tap Snowburst to freeze nearby troublemakers.',
+      'Drag to move · Lift to stop · Tap Snowburst to freeze troublemakers or thaw gifts.',
   },
 } as const

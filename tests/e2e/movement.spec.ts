@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Page } from './fixtures'
 
 async function joystick(phone: Page) {
   const pad = phone.getByRole('group', { name: 'Movement joystick' })
@@ -89,6 +89,9 @@ test('start solo, add a second phone, steer, stop and rejoin the square', async 
   await page.screenshot({ path: info.outputPath('walk.png') })
   await a.press(1, 0)
   await expect.poll(() => x(left)).toBeGreaterThan(stopped[0] + 40)
+  await a.release()
+  await first.getByRole('button', { name: 'Help' }).tap()
+  await first.getByRole('button', { name: 'Leave village' }).tap()
   await first.close()
   await expect(left).toHaveCount(0)
   await expect(right).toHaveCount(1)
@@ -111,6 +114,8 @@ test('start solo, add a second phone, steer, stop and rejoin the square', async 
   await expect(enter).toBeVisible()
   await expect(replacement.getByRole('heading')).toHaveText('You’re Holly!')
   await expect(page.getByRole('listitem')).toHaveCount(2)
+  for (const phone of [second, replacement])
+    await phone.getByRole('button', { name: 'Leave village' }).tap()
   await context.close()
   await expect(page.getByRole('listitem')).toHaveCount(0)
   await expect(enter).toBeDisabled()

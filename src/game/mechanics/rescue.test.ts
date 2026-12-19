@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { helpers, type HelperName } from '../content/helpers'
 import { giftSites, rescue } from '../content/rescue'
-import { boxObstacles, roundObstacles, square } from '../content/square'
+import { rescueBoxObstacles, roundObstacles, square } from '../content/square'
 import { helperRadius, stepMs, type Point } from './movement'
 import {
   advanceRound,
@@ -35,7 +35,7 @@ test('a contested gift goes to one helper, one hand holds only one and a deliver
   both.set('Holly', sleighEdge)
   const loaded = advanceRound(full, both, nobody, 150)
   expect(loaded.helpers.Holly?.carrying).toBe(false)
-  expect(loaded.gifts).toHaveLength(initial.gifts.length)
+  expect(loaded.gifts).toHaveLength(1)
   expect(advanceRound(loaded, both, nobody, 200).delivered).toBe(1)
 })
 
@@ -100,10 +100,22 @@ test.each([2, 14])(
     const team = new Map<HelperName, Point>()
     for (let wave = 0; wave < 3; wave++) {
       names.forEach((name, i) => team.set(name, round.gifts[i]))
-      round = advanceRound(round, team, nobody, 1100 + wave * 200)
+      const at = 1100 + wave * 200
+      if (wave === 2) {
+        expect(round.gifts.every((gift) => gift.frozen)).toBe(true)
+        expect(advanceRound(round, team, nobody, at).gifts).toHaveLength(count)
+      }
+      round = advanceRound(
+        round,
+        team,
+        wave === 2 ? new Set(names) : nobody,
+        at,
+      )
+      expect(round.gifts).toHaveLength(0)
       names.forEach((name) => team.set(name, sleighEdge))
       round = advanceRound(round, team, nobody, 1200 + wave * 200)
       expect(round.delivered).toBe((wave + 1) * count)
+      if (wave < 2) expect(round.wave).toBe(wave + 1)
     }
     expect(round.result).toBe('won')
     expect(advanceRound(round, team, nobody, round.deadline)).toBe(round)
@@ -135,7 +147,7 @@ test('all sites and patrolling enemies stay on clear ground outside the sleigh',
       roundObstacles.every(
         (o) => Math.hypot(p.x - o.x, p.z - o.z) >= o.radius + helperRadius,
       ) &&
-      boxObstacles.every(
+      rescueBoxObstacles.every(
         (o) =>
           Math.hypot(
             Math.max(0, Math.abs(p.x - o.x) - o.width / 2),

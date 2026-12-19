@@ -1,6 +1,7 @@
 import type { Server as HttpServer } from 'node:http'
 import { Server } from 'socket.io'
 import { helpers, type HelperName } from '../game/content/helpers.ts'
+import { scenario } from '../game/content/scenario.ts'
 import {
   helperRadius,
   move,
@@ -19,35 +20,78 @@ import {
   type Round,
 } from '../game/mechanics/rescue.ts'
 import { mission, scene } from './mission.ts'
-import type { ClientEvents, ServerEvents } from '../shared/lobby.ts'
+import {
+  claimSeat,
+  presenceTimeoutMs,
+  reservationMs as defaultReservationMs,
+  type Seat,
+} from './seats.ts'
+import type { ClientEvents, Lobby, ServerEvents } from '../shared/lobby.ts'
 
-export function attachLobby(server: HttpServer, controllerUrl: string) {
+export function attachLobby(
+  server: HttpServer,
+  controllerUrl: string,
+  reservationMs = defaultReservationMs,
+) {
   const io = new Server<ClientEvents, ServerEvents>(server, {
     serveClient: false,
     maxHttpBufferSize: 4096,
+    pingInterval: 5_000,
+    pingTimeout: 5_000,
   })
-  const players = new Map<string, HelperName>()
+  const seats = new Map<HelperName, Seat>()
   const positions = new Map<HelperName, Point>()
   const inputs = new Map<HelperName, Steering>()
   const bursts = new Set<HelperName>()
-  const sleeping = new Set<HelperName>()
-  function awakePositions() {
-    if (!sleeping.size) return positions
-    return new Map([...positions].filter(([name]) => !sleeping.has(name)))
-  }
+  const readingHelp = new Set<HelperName>()
   let exploring = false
   let round: Round | undefined
-  const snapshot = () => ({
+  let captain: HelperName | undefined
+  let briefingPage: number | undefined
+  let invite = false
+
+  const activeNames = () =>
+    [...seats.values()].filter((seat) => seat.active).map((seat) => seat.name)
+  const asleep = (name: HelperName) =>
+    !seats.get(name)?.active || readingHelp.has(name)
+
+  function awakePositions() {
+    return [...positions].filter(([name]) => !asleep(name)).map(([, p]) => p)
+  }
+
+  function stop(name: HelperName) {
+    inputs.delete(name)
+    bursts.delete(name)
+  }
+
+  function makeRoom(name: HelperName) {
+    const p = positions.get(name)
+    if (!p || round?.result) return
+    const others = awakePositions().filter((other) => other !== p)
+    if (
+      others.some(
+        (other) =>
+          Math.hypot(p.x - other.x, p.z - other.z) < 2 * helperRadius - 1e-8,
+      )
+    )
+      positions.set(name, spawn(others))
+  }
+
+  const snapshot = (): Lobby => ({
     controllerUrl,
-    players: [...players.values()],
+    players: [...seats.keys()],
+    online: activeNames(),
+    captain,
+    briefingPage,
+    invite,
     exploring,
-    sleeping: [...sleeping],
+    sleeping: exploring || round ? [...seats.keys()].filter(asleep) : [],
     mission: round && mission(round, performance.now()),
   })
 
-  // Reliable roster and HUD changes only. Frame data stays on the TV channel.
   let lastState = ''
   function publish() {
+    if (!captain || !seats.get(captain)?.active) captain = activeNames()[0]
     const state = snapshot()
     const key = JSON.stringify(state)
     if (key === lastState) return
@@ -59,15 +103,20 @@ export function attachLobby(server: HttpServer, controllerUrl: string) {
     exploring = mode === 'explore'
     round =
       mode === 'rescue'
-        ? startRound([...players.values()], performance.now())
+        ? startRound(activeNames(), performance.now())
         : undefined
-    sleeping.clear()
+    briefingPage = undefined
+    invite = false
+    readingHelp.clear()
     inputs.clear()
     bursts.clear()
     positions.clear()
     if (exploring || round)
-      for (const name of players.values())
-        positions.set(name, spawn([...awakePositions().values()]))
+      for (const [name, seat] of seats) {
+        positions.set(name, spawn([...positions.values()]))
+        if (round && !seat.active)
+          round.helpers[name] = newcomer(performance.now())
+      }
     io.to('displays').emit(
       'positions',
       Object.fromEntries(positions),
@@ -76,26 +125,69 @@ export function attachLobby(server: HttpServer, controllerUrl: string) {
     publish()
   }
 
+  function setActive(seat: Seat, active: boolean, now: number) {
+    seat.seenMs = now
+    if (seat.active === active) return
+    stop(seat.name)
+    seat.active = active
+    if (active && !readingHelp.has(seat.name)) makeRoom(seat.name)
+    publish()
+  }
+
+  function release(seat: Seat) {
+    const { name, socketId } = seat
+    seats.delete(name)
+    if (socketId) io.to(socketId).emit('sessionEnded')
+    readingHelp.delete(name)
+    stop(name)
+    const p = positions.get(name)
+    if (round && p) round = releaseGift(round, name, p)
+    positions.delete(name)
+    if (!seats.size) reset('lobby')
+    else publish()
+  }
+
+  const presence = setInterval(() => {
+    const now = performance.now()
+    for (const seat of seats.values()) {
+      if (!seat.token) continue
+      if (now - seat.seenMs >= reservationMs) release(seat)
+      else if (seat.active && now - seat.seenMs >= presenceTimeoutMs)
+        setActive(seat, false, seat.seenMs)
+    }
+  }, 250)
+
   const simulation = setInterval(() => {
     if (!exploring && !round) return
-    const nowMs = performance.now()
+    const now = performance.now()
     if (round?.returnAt !== undefined) {
-      if (nowMs >= round.returnAt) reset('lobby')
+      if (now >= round.returnAt) reset('lobby')
       else publish()
       return
     }
-    // Sleepers stay visible in the full snapshot but never enter collisions or interactions.
-    const awake = awakePositions()
+    const awake = new Map([...positions].filter(([name]) => !asleep(name)))
     for (const [name, position] of awake) {
       let input = inputs.get(name)
-      if (input && round) input = rescueSteering(round, name, input, nowMs)
-      const next = move(position, input, nowMs, [...awake.values()])
+      if (input && round) input = rescueSteering(round, name, input, now)
+      const next = move(
+        position,
+        input,
+        now,
+        [...awake.values()],
+        round && {
+          gifts: round.gifts,
+          handsFull: Boolean(
+            round.helpers[name]?.carrying ||
+            (round.helpers[name]?.slowUntil ?? 0) > now,
+          ),
+        },
+      )
       awake.set(name, next)
       positions.set(name, next)
     }
     if (round) {
-      round = advanceRound(round, awake, bursts, nowMs)
-      if (round.result) sleeping.clear()
+      round = advanceRound(round, awake, bursts, now)
+      if (round.result) readingHelp.clear()
       bursts.clear()
       publish()
     }
@@ -111,109 +203,179 @@ export function attachLobby(server: HttpServer, controllerUrl: string) {
   server.once('close', () => {
     clearInterval(simulation)
     clearInterval(broadcast)
+    clearInterval(presence)
   })
 
   io.on('connection', (socket) => {
-    socket.emit('lobby', snapshot())
-    if (socket.handshake.auth.display === true) {
+    const { display, recover, token, visible } = socket.handshake.auth
+    let seat: Seat | undefined
+    const current = () =>
+      seat && seats.get(seat.name) === seat && seat.socketId === socket.id
+        ? seat
+        : undefined
+
+    if (display === true) {
       socket.join('displays')
       socket.emit(
         'positions',
         Object.fromEntries(positions),
         round && scene(round, performance.now()),
       )
+    } else if (recover === true && typeof token === 'string') {
+      seat = [...seats.values()].find((candidate) => candidate.token === token)
+      if (seat) {
+        // A refreshed tab can reconnect before the old socket closes.
+        const oldId = seat.socketId
+        stop(seat.name)
+        seat.socketId = socket.id
+        if (oldId) io.sockets.sockets.get(oldId)?.disconnect()
+        setActive(seat, visible !== false, performance.now())
+        socket.emit('joined', seat.name, seat.token)
+      } else socket.emit('sessionEnded')
+    }
+    socket.emit('lobby', snapshot())
+
+    const canHost = () =>
+      display === true || (current()?.active && seat?.name === captain)
+    const canStart = () => activeNames().length >= 2
+    socket.on('captain', (command) => {
+      if (!canHost()) return
+      switch (command) {
+        case 'briefing':
+          if (!exploring && !round && canStart()) briefingPage ??= 0
+          break
+        case 'next':
+          if (briefingPage !== undefined)
+            briefingPage = Math.min(
+              briefingPage + 1,
+              scenario.briefing.length - 1,
+            )
+          break
+        case 'back':
+          if (briefingPage !== undefined)
+            briefingPage = Math.max(briefingPage - 1, 0)
+          break
+        case 'cancel':
+          briefingPage = undefined
+          break
+        case 'start':
+          if (canStart() && (briefingPage !== undefined || round?.result))
+            return reset('rescue')
+          break
+        case 'restart':
+          if (canStart() && round && !round.result) return reset('rescue')
+          break
+        case 'practice':
+          if (
+            !round &&
+            !exploring &&
+            briefingPage === undefined &&
+            activeNames().length
+          )
+            return reset('explore')
+          break
+        case 'lobby':
+          return reset('lobby')
+        case 'invite':
+          if (exploring || (round && !round.result)) invite = !invite
+          break
+      }
+      publish()
+    })
+    if (display === true) {
+      // Keep the existing display-host commands for the local fallback.
       socket.on('explore', (active) => {
         if (active === false && (exploring || round)) reset('lobby')
         if (active === true && !exploring && !round) {
-          if (players.size) reset('explore')
+          if (activeNames().length) reset('explore')
           else socket.emit('lobby', snapshot())
         }
       })
       socket.on('startRescue', () => {
-        if (players.size >= 2 && !exploring && (!round || round.result))
+        if (canStart() && !exploring && (!round || round.result))
           reset('rescue')
         else socket.emit('lobby', snapshot())
       })
       return
     }
+
+    let phoneVisible = visible !== false
+    socket.on('presence', (active) => {
+      if (typeof active !== 'boolean') return
+      phoneVisible = active
+      const owned = current()
+      if (owned?.token) setActive(owned, active, performance.now())
+    })
     socket.on('join', (name) => {
-      const current = players.get(socket.id)
-      if (current) return socket.emit('joined', current)
+      const owned = current()
+      if (owned) return socket.emit('joined', owned.name, owned.token)
       if (!helpers.some((helper) => helper.name === name))
         return socket.emit('rejected', 'invalid')
-      if (players.size >= helpers.length) return socket.emit('rejected', 'full')
-      if (snapshot().players.includes(name))
-        return socket.emit('rejected', 'taken')
+      if (seats.size >= helpers.length) return socket.emit('rejected', 'full')
+      if (seats.has(name)) return socket.emit('rejected', 'taken')
 
-      players.set(socket.id, name)
+      seat = claimSeat(
+        name,
+        socket.id,
+        recover === true,
+        phoneVisible,
+        performance.now(),
+      )
+      seats.set(name, seat)
       if (round) round.helpers[name] = newcomer(performance.now())
-      if (exploring || round)
-        positions.set(name, spawn([...awakePositions().values()]))
-      socket.emit('joined', name)
+      if (exploring || round) positions.set(name, spawn(awakePositions()))
+      socket.emit('joined', name, seat.token)
       publish()
     })
 
     socket.on('help', (open) => {
-      const name = players.get(socket.id)
+      const owned = current()
       if (
-        !name ||
+        !owned?.active ||
         typeof open !== 'boolean' ||
         (!exploring && !round) ||
         round?.result ||
-        open === sleeping.has(name)
+        open === readingHelp.has(owned.name)
       )
         return
-      inputs.delete(name)
-      bursts.delete(name)
-      if (open) sleeping.add(name)
+      const { name } = owned
+      stop(name)
+      if (open) readingHelp.add(name)
       else {
-        const p = positions.get(name)!
-        const others = [...awakePositions().values()]
-        if (
-          others.some(
-            (other) =>
-              Math.hypot(p.x - other.x, p.z - other.z) <
-              2 * helperRadius - 1e-8,
-          )
-        )
-          positions.set(name, spawn(others))
-        sleeping.delete(name)
+        readingHelp.delete(name)
+        makeRoom(name)
       }
       publish()
     })
     socket.on('burst', () => {
-      const name = players.get(socket.id)
-      if (name && !sleeping.has(name) && round && !round.result)
-        bursts.add(name)
+      const owned = current()
+      if (owned && !asleep(owned.name) && round && !round.result)
+        bursts.add(owned.name)
     })
     socket.on('steer', (direction) => {
-      const name = players.get(socket.id)
+      const owned = current()
       if (
-        !name ||
-        sleeping.has(name) ||
+        !owned ||
+        asleep(owned.name) ||
         (!exploring && !round) ||
         round?.result
       )
         return
       const input = steering(direction, performance.now())
-      if (input) inputs.set(name, input)
-      else inputs.delete(name)
+      if (input) inputs.set(owned.name, input)
+      else inputs.delete(owned.name)
     })
-
-    function release() {
-      const name = players.get(socket.id)
-      if (!name) return
-      players.delete(socket.id)
-      sleeping.delete(name)
-      inputs.delete(name)
-      bursts.delete(name)
-      if (round) round = releaseGift(round, name, positions.get(name)!)
-      positions.delete(name)
-      if (!players.size) return reset('lobby')
-      publish()
-    }
-    socket.on('leave', release)
-    socket.on('disconnect', release)
+    socket.on('leave', () => {
+      const owned = current()
+      if (owned) release(owned)
+    })
+    socket.on('disconnect', () => {
+      const owned = current()
+      if (!owned) return
+      if (!owned.token) return release(owned)
+      owned.socketId = undefined
+      setActive(owned, false, performance.now())
+    })
   })
   return io
 }

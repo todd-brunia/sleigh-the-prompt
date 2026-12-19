@@ -7,6 +7,7 @@ import { mkdir } from 'node:fs/promises'
 
 const url = 'http://127.0.0.1:4184'
 const folder = 'test-results/soak'
+const sampleOnly = process.argv.includes('--sample-only')
 await mkdir(folder, { recursive: true })
 const browser = await chromium.launch({
   channel: 'chrome',
@@ -34,8 +35,11 @@ try {
   let tick = 0
   interval = setInterval(() => {
     phones.forEach((phone, i) => {
-      // Move across the starting rows to deliberately miss the sleigh.
-      phone.emit('steer', { x: Math.cos(tick / 8 + i), z: 0 })
+      // Sweep both axes in the short rendering sample. The timeout run stays in rows.
+      phone.emit('steer', {
+        x: Math.cos(tick / 8 + i),
+        z: sampleOnly ? Math.sin(tick / 19 + i) : 0,
+      })
       if ((tick + i * 8) % 120 === 0) phone.emit('burst')
     })
     tick++
@@ -43,7 +47,7 @@ try {
   await tv.waitForTimeout(2500)
   await tv.screenshot({ path: folder + '/rescue.png' })
   const samples: number[] = []
-  while (performance.now() - start < 298000) {
+  while (performance.now() - start < (sampleOnly ? 33_000 : 298_000)) {
     await tv.waitForTimeout(1000)
     const stats = await tv.locator('output').innerText()
     samples.push(parseFloat(stats))
@@ -61,14 +65,16 @@ try {
     'below 30',
     samples.filter((f) => f < 30).length,
   )
-  await expect(tv.getByText(/Time’s up/)).toBeVisible({ timeout: 6000 })
-  console.log('Timeout after', performance.now() - start, 'ms')
-  clearInterval(interval)
-  await tv.screenshot({ path: folder + '/timeout.png' })
-  await expect(tv.getByText('Start rescue')).toBeVisible({ timeout: 22000 })
-  await expect(tv.getByRole('listitem')).toHaveCount(14)
+  if (!sampleOnly) {
+    await expect(tv.getByText(/Time’s up/)).toBeVisible({ timeout: 6000 })
+    console.log('Timeout after', performance.now() - start, 'ms')
+    clearInterval(interval)
+    await tv.screenshot({ path: folder + '/timeout.png' })
+    await expect(tv.getByText('Start rescue')).toBeVisible({ timeout: 22000 })
+    await expect(tv.getByRole('listitem')).toHaveCount(14)
+    console.log('Automatic lobby return after', performance.now() - start, 'ms')
+  }
   expect(errors).toEqual([])
-  console.log('Automatic lobby return after', performance.now() - start, 'ms')
 } finally {
   clearInterval(interval)
   phones.forEach((phone) => phone.disconnect())

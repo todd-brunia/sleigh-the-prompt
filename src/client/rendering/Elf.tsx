@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as T from 'three'
 import type { Helper } from '../../game/content/helpers'
-import type { Positions } from '../../shared/lobby'
+import type { Positions, RescueScene } from '../../shared/lobby'
 import { lineup, lobbyCamera } from './lineup'
 import { shapes } from './shapes'
 import { helper } from './village'
@@ -23,16 +23,34 @@ export function Elf({
   index,
   count,
   positions,
+  rescueScene,
 }: {
   player?: Helper
   index: number
   count: number
   positions?: RefObject<Positions>
+  rescueScene?: RefObject<RescueScene | undefined>
 }) {
   const { x, z, scale } = lineup(count, index)
   const yaw = count > 8 ? -Math.atan2(x, lobbyCamera.position[2] - z) : 0.25
+  const cargo = useRef<T.Group>(null)
+  const pickupAnimation = useRef({ seconds: 0, active: false })
   const root = useRef<T.Group>(null)
   const elf = useMemo(() => helper(player?.color), [player])
+  const parcelModel = useMemo(() => {
+    if (!rescueScene) return
+    const { add, finish } = shapes()
+    add('box', '#ed2448', 0, 0, 0, 0.89, 0.72, 0.8, 0, true)
+    add('box', '#ffdc63', 0, 0, 0, 0.21, 0.74, 0.82, 0, true)
+    add('box', '#ffdc63', 0, 0, 0, 0.91, 0.22, 0.82, 0, true)
+    return finish()
+  }, [rescueScene])
+  useEffect(
+    () => () => {
+      if (parcelModel) disposeModel(parcelModel)
+    },
+    [parcelModel],
+  )
   const shadow = useMemo(() => {
     const { add, finish } = shapes()
     add('shadow', '#182457', 0, 0.002, 0, 3.7, 2.3, 1)
@@ -99,6 +117,26 @@ export function Elf({
     elf.position.y = Math.abs(Math.sin(state.stride)) * state.speed * 0.085
     elf.rotation.z = Math.sin(state.stride) * state.speed * 0.055
 
+    const parcel = cargo.current
+    if (parcel) {
+      const pickup = rescueScene?.current?.carriers[player.name]
+      const animation = pickupAnimation.current
+      parcel.visible = !!pickup
+      if (pickup) {
+        animation.seconds = animation.active
+          ? Math.min(1, animation.seconds + dt / 0.24)
+          : 0
+        const blend = 1 - (1 - animation.seconds) ** 2
+        parcel.position.set(
+          T.MathUtils.lerp((pickup.x - current.x) / 0.63, 1.03, blend),
+          T.MathUtils.lerp(0.78, 1.24, blend),
+          T.MathUtils.lerp((pickup.z - current.z) / 0.63, 0.48, blend),
+        )
+        parcel.rotation.y = elf.rotation.y
+      }
+      animation.active = !!pickup
+    }
+
     const tag = (tagElement.current ??= document.getElementById(
       'tag-' + player.name,
     ))
@@ -118,8 +156,10 @@ export function Elf({
       if (other === target) return false
       const dx = Math.abs(other.x - target.x)
       const behind = target.z - other.z
-      return (dx < 2.6 && Math.abs(behind) < 1.6) ||
+      return (
+        (dx < 2.6 && Math.abs(behind) < 1.6) ||
         (dx < 1.8 && behind > 0 && behind < 4.5)
+      )
     })
     tag.classList.toggle('compact', crowded)
   })
@@ -132,6 +172,11 @@ export function Elf({
     >
       <primitive object={shadow} />
       <primitive object={elf} />
+      {parcelModel && (
+        <group ref={cargo} visible={false}>
+          <primitive object={parcelModel} />
+        </group>
+      )}
     </group>
   )
 }

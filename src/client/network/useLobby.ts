@@ -9,11 +9,41 @@ import type {
 } from '../../shared/lobby'
 import type { HelperName } from '../../game/content/helpers'
 
+const seatKey = 'sleigh-controller-seat'
+
+function readSeat() {
+  try {
+    return sessionStorage.getItem(seatKey) ?? undefined
+  } catch {
+    return undefined
+  }
+}
+
+function saveSeat(token?: string) {
+  try {
+    if (token) sessionStorage.setItem(seatKey, token)
+    else sessionStorage.removeItem(seatKey)
+  } catch {
+    /* Storage may be disabled. Recovery still works until reload. */
+  }
+}
+
 export function useLobby(display = false) {
   const scene = useRef<RescueScene | undefined>(undefined)
   const positions = useRef<Positions>({})
+  const token = useRef(display ? undefined : readSeat())
+  const [visible, setVisible] = useState(!document.hidden)
   const [socket] = useState<Socket<ServerEvents, ClientEvents>>(() =>
-    io({ autoConnect: false, auth: { display } }),
+    io({
+      autoConnect: false,
+      auth: (accept) =>
+        accept({
+          display,
+          recover: !display,
+          token: token.current,
+          visible: !document.hidden,
+        }),
+    }),
   )
   const [lobby, setLobby] = useState<Lobby>()
   const [joined, setJoined] = useState<HelperName>()
@@ -27,7 +57,16 @@ export function useLobby(display = false) {
       scene.current = world
       positions.current = state
     })
-    socket.on('joined', setJoined)
+    socket.on('joined', (name, key) => {
+      token.current = key
+      if (!display) saveSeat(key)
+      setJoined(name)
+    })
+    socket.on('sessionEnded', () => {
+      token.current = undefined
+      saveSeat()
+      setJoined(undefined)
+    })
     socket.on('rejected', (reason) => {
       if (reason === 'taken')
         setMessage('That helper was just picked. Try another!')
@@ -42,12 +81,33 @@ export function useLobby(display = false) {
       setJoined(undefined)
       setMessage('')
     })
+    const visibility = () => {
+      setVisible(!document.hidden)
+      if (!display && socket.connected)
+        socket.emit('presence', !document.hidden)
+    }
+    const pageHide = () => {
+      if (!display && socket.connected) socket.emit('presence', false)
+    }
+    const pulse = display
+      ? undefined
+      : window.setInterval(() => {
+          if (!document.hidden && socket.connected)
+            socket.volatile.emit('presence', true)
+        }, 1_000)
+    document.addEventListener('visibilitychange', visibility)
+    window.addEventListener('pagehide', pageHide)
+    window.addEventListener('pageshow', visibility)
     socket.connect()
     return () => {
+      window.clearInterval(pulse)
+      document.removeEventListener('visibilitychange', visibility)
+      window.removeEventListener('pagehide', pageHide)
+      window.removeEventListener('pageshow', visibility)
       socket.removeAllListeners()
       socket.disconnect()
     }
-  }, [socket])
+  }, [socket, display])
 
   function join(name: HelperName) {
     if (socket.connected) {
@@ -57,6 +117,8 @@ export function useLobby(display = false) {
   }
   function leave() {
     if (socket.connected) socket.emit('leave')
+    token.current = undefined
+    saveSeat()
     setJoined(undefined)
     setMessage('')
   }
@@ -69,20 +131,17 @@ export function useLobby(display = false) {
     },
     [socket],
   )
-  function explore(active: boolean) {
-    if (socket.connected) socket.emit('explore', active)
-  }
-  function startRescue() {
-    if (socket.connected) socket.emit('startRescue')
-  }
   function burst() {
     if (socket.connected) socket.emit('burst')
   }
   return {
+    visible,
+    command(command: Parameters<ClientEvents['captain']>[0]) {
+      if (socket.connected) socket.emit('captain', command)
+    },
     help(open: boolean) {
       if (socket.connected) socket.emit('help', open)
     },
-    startRescue,
     burst,
     scene,
     lobby,
@@ -92,6 +151,5 @@ export function useLobby(display = false) {
     leave,
     positions,
     steer,
-    explore,
   }
 }

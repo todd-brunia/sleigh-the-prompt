@@ -8,13 +8,16 @@ export function Onboarding({
   close,
   start,
   canStart,
+  page = 0,
+  turn = () => {},
 }: {
   mode: 'guide' | 'briefing'
   close: () => void
   start: () => void
   canStart: boolean
+  page?: number
+  turn?: (direction: 'next' | 'back') => void
 }) {
-  const [page, setPage] = useState(0)
   const [speech, setSpeech] = useState(false)
   const [speechError, setSpeechError] = useState(false)
   const title = useRef<HTMLHeadingElement>(null)
@@ -32,7 +35,8 @@ export function Onboarding({
     window.speechSynthesis.cancel()
     try {
       const utterance = new SpeechSynthesisUtterance(scenario.briefing[page])
-      utterance.onerror = () => {
+      utterance.onerror = (event) => {
+        if (event.error === 'canceled' || event.error === 'interrupted') return
         setSpeech(false)
         setSpeechError(true)
       }
@@ -121,13 +125,13 @@ export function Onboarding({
               {page > 0 && (
                 <button
                   className="explore secondary"
-                  onClick={() => setPage(page - 1)}
+                  onClick={() => turn('back')}
                 >
                   Back
                 </button>
               )}
               {page < scenario.briefing.length - 1 && (
-                <button className="explore" onClick={() => setPage(page + 1)}>
+                <button className="explore" onClick={() => turn('next')}>
                   Next
                 </button>
               )}

@@ -1,4 +1,10 @@
-import { boxObstacles, roundObstacles, square } from '../content/square.ts'
+import { rescue } from '../content/rescue.ts'
+import {
+  boxObstacles,
+  rescueBoxObstacles,
+  roundObstacles,
+  square,
+} from '../content/square.ts'
 
 export interface Point {
   x: number
@@ -53,6 +59,10 @@ export function move(
   input: Steering | undefined,
   nowMs: number,
   others: readonly Point[] = [],
+  rescueCollision?: {
+    gifts: readonly (Point & { frozen?: boolean })[]
+    handsFull: boolean
+  },
 ): Point {
   if (!input || nowMs - input.receivedMs >= inputTimeoutMs) return position
   const next = {
@@ -62,9 +72,17 @@ export function move(
   for (const other of others) {
     if (other !== position) separate(next, other.x, other.z, helperRadius * 2)
   }
+  for (const gift of rescueCollision?.gifts ?? [])
+    if (
+      (rescueCollision?.handsFull || gift.frozen) &&
+      Math.hypot(position.x - gift.x, position.z - gift.z) >=
+        helperRadius + rescue.giftRadius - 1e-8
+    )
+      separate(next, gift.x, gift.z, helperRadius + rescue.giftRadius)
   for (const obstacle of roundObstacles)
     separate(next, obstacle.x, obstacle.z, obstacle.radius + helperRadius)
-  for (const { x, z, width, depth } of boxObstacles)
+  const boxes = rescueCollision ? rescueBoxObstacles : boxObstacles
+  for (const { x, z, width, depth } of boxes)
     separate(
       next,
       clamp(next.x, x - width / 2, x + width / 2),
@@ -92,6 +110,15 @@ export function move(
     if (
       Math.hypot(next.x - obstacle.x, next.z - obstacle.z) <
       helperRadius + obstacle.radius - 1e-8
+    )
+      return position
+  for (const gift of rescueCollision?.gifts ?? [])
+    if (
+      (rescueCollision?.handsFull || gift.frozen) &&
+      Math.hypot(next.x - gift.x, next.z - gift.z) <
+        helperRadius + rescue.giftRadius - 1e-8 &&
+      Math.hypot(position.x - gift.x, position.z - gift.z) >=
+        helperRadius + rescue.giftRadius - 1e-8
     )
       return position
   return next

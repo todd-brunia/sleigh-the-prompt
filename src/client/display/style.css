@@ -322,7 +322,11 @@ progress {
   text-align: center;
   background: #08133966;
 }
-.result div {
+.result > div {
+  box-sizing: border-box;
+  max-width: 92vw;
+  max-height: 94dvh;
+  overflow: auto;
   background: radial-gradient(ellipse at top, #294476, #0a1638);
   border: 0.3vh solid #ffdc83;
   padding: 4vh 6vh;
@@ -485,4 +489,29 @@ progress {
   border: 0.1em solid #bceaff;
   font-size: 1.2em;
   letter-spacing: 0.06em;
+}
+
+.score#sleigh-score {
+  top: 0;
+  left: 0;
+  right: auto;
+  min-width: 18vh;
+  text-align: center;
+  gap: 1vh;
+  padding: 0.6vh 1.2vh 0.9vh;
+  box-shadow: 0 0.35vh 1vh #08133999;
+}
+#sleigh-score small {
+  display: block;
+  color: #ffd875;
+  font-size: 1.7vh;
+  margin: 0.2vh 0 0.5vh;
+}
+#sleigh-score::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 0.8vh);
+  border: 0.8vh solid transparent;
+  border-top-color: #ffdc83;
 }

@@ -1,7 +1,7 @@
 import { PNG } from 'pngjs'
 import jsQR from 'jsqr'
 import { helpers } from '../../src/game/content/helpers'
-import { test, expect } from '@playwright/test'
+import { test, expect } from './fixtures'
 
 test('TV scene renders, animates and supports fullscreen', async ({
   page,
@@ -192,6 +192,7 @@ test('scan into the village, fill the lineup, then hand off a spot', async ({
     ),
   )
   await context.close()
-  await expect(roster).toHaveCount(0)
+  await expect(roster).toHaveCount(14)
+  await expect(page.getByLabel('Sleeping')).toHaveCount(14)
   expect(errors).toEqual([])
 })

@@ -129,13 +129,38 @@ function goalOutline() {
 export function Rescue({ scene }: { scene: SceneRef }) {
   const gifts = useMemo(presents, [])
   const goal = useMemo(goalOutline, [])
+  const ice = useRef<T.InstancedMesh>(null)
+  const score = useRef<HTMLElement | null>(null)
+  const anchor = useMemo(() => new T.Vector3(), [])
+  const last = useRef('')
   const rings = useRef<T.InstancedMesh>(null)
   const scale = useMemo(() => new T.Vector3(), [])
   const matrix = useMemo(() => new T.Matrix4(), [])
   useEffect(() => () => disposeModel(gifts.model), [gifts])
-  useFrame(({ clock }) => {
+  useFrame(({ clock, camera, size }) => {
+    const element = score.current?.isConnected
+      ? score.current
+      : (score.current = document.getElementById('sleigh-score'))
+    if (element) {
+      anchor.set(sleigh.x, 3.5, sleigh.z).project(camera)
+      const x = Math.round(((anchor.x + 1) * size.width) / 2)
+      const y = Math.round(((1 - anchor.y) * size.height) / 2)
+      const transform = `translate3d(${x}px,${y}px,0) translate(-50%,-100%)`
+      if (last.current !== transform || element.style.transform !== transform) {
+        element.style.transform = transform
+        last.current = transform
+      }
+    }
     const world = scene.current
     gifts.update(world?.gifts ?? [], clock.elapsedTime)
+    const shells = ice.current!
+    let frozen = 0
+    for (const gift of world?.gifts ?? []) {
+      if (!gift.frozen) continue
+      shells.setMatrixAt(frozen++, matrix.makeTranslation(gift.x, 0.72, gift.z))
+    }
+    shells.count = frozen
+    if (frozen) shells.instanceMatrix.needsUpdate = true
     const mesh = rings.current!
     mesh.count = world?.bursts.length ?? 0
     world?.bursts.forEach(({ progress, x, z }, i) => {
@@ -151,6 +176,19 @@ export function Rescue({ scene }: { scene: SceneRef }) {
   return (
     <>
       <primitive object={gifts.model} />
+      <instancedMesh
+        ref={ice}
+        args={[undefined, undefined, giftSites.length]}
+        frustumCulled={false}
+      >
+        <icosahedronGeometry args={[0.95, 0]} />
+        <meshBasicMaterial
+          transparent
+          opacity={0.68}
+          color="#8beeff"
+          depthWrite={false}
+        />
+      </instancedMesh>
       {patrols.map((_, index) => (
         <Enemy key={index} scene={scene} index={index} />
       ))}

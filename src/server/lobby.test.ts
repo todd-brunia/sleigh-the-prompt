@@ -362,3 +362,46 @@ test('a sleeping carrier ignores a passing patrol and wakes clear of a teammate'
     Math.hypot(after.Holly!.x - after.Pip!.x, after.Holly!.z - after.Pip!.z),
   ).toBeGreaterThanOrEqual(1.2)
 }, 8000)
+
+test('a missed foreground pulse sleeps a reserved seat and passes captain control', async () => {
+  const tv = await connect(true)
+  const a: Client = io(url, {
+    auth: { recover: true },
+    forceNew: true,
+    reconnection: false,
+  })
+  clients.push(a)
+  await nextLobby(a)
+  const token = new Promise<string | undefined>((resolve) =>
+    a.once('joined', (_, key) => resolve(key)),
+  )
+  a.emit('join', 'Holly')
+  expect(await token).toBeTruthy()
+  const b = await connect()
+  const second = nextLobby(tv)
+  b.emit('join', 'Pip')
+  expect((await second).captain).toBe('Holly')
+  const started = nextLobby(tv)
+  a.emit('captain', 'briefing')
+  expect((await started).briefingPage).toBe(0)
+  const next = nextLobby(tv)
+  b.emit('captain', 'cancel')
+  a.emit('captain', 'next')
+  expect((await next).briefingPage).toBe(1)
+  const handedOff = new Promise<Lobby>((resolve) => {
+    tv.on('lobby', (state) => {
+      if (state.captain === 'Pip') resolve(state)
+    })
+  })
+  expect(await handedOff).toMatchObject({
+    players: ['Holly', 'Pip'],
+    online: ['Pip'],
+    briefingPage: 1,
+  })
+  const wake = nextLobby(tv)
+  a.emit('presence', true)
+  expect(await wake).toMatchObject({ captain: 'Pip', online: ['Holly', 'Pip'] })
+  const round = nextLobby(tv)
+  b.emit('captain', 'start')
+  expect((await round).mission).toMatchObject({ target: 6, delivered: 0 })
+}, 8000)

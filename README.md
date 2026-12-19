@@ -4,7 +4,7 @@ A family experiment in AI-assisted game development. We're building **Operation:
 
 ![The first 3D village with a Christmas helper, sleigh and illuminated tree](docs/journey/m1.png)
 
-**M2.1 is ready for host review.** Scan the TV to pick a helper and see the team assemble. Movement and the rescue mission are future milestones. M1 remains the approved TV checkpoint.
+**The host verified M2.1 on an HDMI-connected TV with three players.** Scan the TV to pick a helper and see the team assemble. Movement and the rescue mission are future milestones. M1 remains the approved TV checkpoint.
 
 ## Host a lobby
 

@@ -1,0 +1,28 @@
+import { createServer } from 'node:http'
+import sirv from 'sirv'
+import { attachLobby } from './lobby.ts'
+import { controllerAddress } from './address.ts'
+
+const dev = process.argv.includes('--dev')
+const port = Number(process.env.PORT ?? (dev ? 5173 : 4173))
+const host = process.env.HOST || '0.0.0.0'
+const controllerUrl = controllerAddress(host, port, process.env.PUBLIC_ORIGIN)
+const http = createServer()
+if (dev) {
+  const { createServer: createVite } = await import('vite')
+  const vite = await createVite({
+    server: { middlewareMode: true, hmr: { server: http } },
+  })
+  http.on('request', vite.middlewares)
+} else {
+  http.on('request', sirv('dist', { single: true }))
+}
+attachLobby(http, controllerUrl)
+http.listen(port, host, () => {
+  console.log(`TV http://${host === '0.0.0.0' ? 'localhost' : host}:${port}/`)
+  console.log(
+    controllerUrl
+      ? `Phones ${controllerUrl}`
+      : 'Connect to Wi-Fi or set PUBLIC_ORIGIN and restart.',
+  )
+})

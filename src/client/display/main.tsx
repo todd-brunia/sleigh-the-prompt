@@ -1,10 +1,22 @@
-import { useEffect, useState } from 'react'
-import { createRoot } from 'react-dom/client'
+import { useEffect, useRef, useState } from 'react'
+import { QRCodeSVG } from 'qrcode.react'
+import { helpers } from '../../game/content/helpers'
+import { Badge } from '../Badge'
+import { useLobby } from '../network/useLobby'
+import { FrameStats } from '../rendering/FrameStats'
+import { lineup, lobbyCamera } from '../rendering/lineup'
 import { Canvas } from '@react-three/fiber'
 import { Scene } from '../rendering/Scene'
 import './style.css'
 
-function Display() {
+const showStats = new URLSearchParams(location.search).has('perf')
+
+export function Display() {
+  const { lobby } = useLobby()
+  const players = (lobby?.players ?? []).map((name) =>
+    helpers.find((helper) => helper.name === name)!,
+  )
+  const output = useRef<HTMLOutputElement>(null)
   const [full, setFull] = useState(false)
   useEffect(() => {
     const update = () => setFull(Boolean(document.fullscreenElement))
@@ -16,17 +28,57 @@ function Display() {
       <div className="moon" />
       <Canvas
         dpr={1}
-        camera={{ position: [0, 8, 22], rotation: [-0.19, 0, 0], fov: 40 }}
+        camera={lobbyCamera}
         gl={{ antialias: true, alpha: true }}
         fallback={
           <p>Open in a WebGL 2 browser with hardware acceleration enabled.</p>
         }
       >
-        <Scene />
+        <Scene players={players} />
+        {showStats && <FrameStats output={output} />}
       </Canvas>
       <h1>
         <span>Operation</span>Save Christmas
       </h1>
+      {showStats && <output ref={output} />}
+      <aside aria-label="Join the village">
+        {!lobby ? (
+          'Connecting…'
+        ) : !lobby.controllerUrl ? (
+          'Connect the host to Wi-Fi and restart.'
+        ) : (
+          <>
+            <strong>Scan to join</strong>
+            <QRCodeSVG
+              value={lobby.controllerUrl}
+              title="Join with your phone"
+              marginSize={4}
+              level="M"
+              fgColor="#081339"
+            />
+            <small>{lobby.controllerUrl.replace(/^https?:\/\//, '')}</small>
+          </>
+        )}
+        {lobby && (
+          <div>
+            {players.length} / {helpers.length} helpers
+            {players.length === helpers.length && ' · Full'}
+          </div>
+        )}
+      </aside>
+      <ul aria-label="Village helpers">
+        {players.map((player, index) => (
+          <li
+            key={player.name}
+            style={{
+              left: `calc(50% + ${lineup(players.length, index).offsetVh}vh)`,
+            }}
+          >
+            <Badge helper={player} />
+            {player.name}
+          </li>
+        ))}
+      </ul>
       {document.fullscreenEnabled && (
         <button
           aria-label={full ? 'Exit fullscreen' : 'Enter fullscreen'}
@@ -57,5 +109,3 @@ function Display() {
     </main>
   )
 }
-
-createRoot(document.getElementById('root')!).render(<Display />)

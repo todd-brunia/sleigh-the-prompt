@@ -4,21 +4,36 @@ A family experiment in AI-assisted game development. We're building **Operation:
 
 ![The first 3D village with a Christmas helper, sleigh and illuminated tree](docs/journey/m1.png)
 
-**M1 is approved after TV validation.** This is an animated 3D scene. Phone joining, movement and the rescue mission are future milestones.
+**M2 is ready for host review.** Scan the TV to pick a helper and see the team assemble. Movement and the rescue mission are future milestones. M1 remains the approved TV checkpoint.
 
-## See the village
+## Host a lobby
 
-On the MacBook, use Node 24 and npm. With nvm installed, run the following from the repository root.
+Use Node 24 and npm on the MacBook. Connect the TV and put the Mac and phones on the same trusted home network. From the repository root with nvm installed, run
 
 ```sh
 nvm use
 npm ci
-npm run dev
+npm run build
+npm run preview
 ```
 
-Open the local URL printed by Vite in Chrome with hardware acceleration enabled. Connect the TV via HDMI or USB-C, move the window to the TV and click the top-right fullscreen button. Press Escape to return. Stop the server with Control-C.
+1. Open the printed TV URL in Chrome with hardware acceleration enabled. Move the window to the TV and click the top-right fullscreen button. Press Escape to return.
+2. Scan the QR with a phone camera or open the printed Phones URL. Tap a badge and find the matching name, symbol and hat on the TV. Keep the page open. Choose **Leave village** to free the helper.
+3. Add up to eight players. An extra phone can wait on the full screen and pick a helper when a spot opens. Reloading a phone requires picking again. Control-C stops the host and clears the lobby.
 
-For a production rehearsal run `npm run build` followed by `npm run preview`. All scene resources are local.
+For the optional developer overlay open the TV path `/?perf`. It samples FPS and average frame interval once per second and shows the previous frame's draw calls and triangles. Return to `/` to hide it.
+
+### Network and development
+
+The host listens on all IPv4 interfaces by default. Use this only on a trusted network with peer connections enabled. Anyone who can reach the server can join. Allow incoming connections to Node on the Mac if prompted. Guest Wi-Fi may isolate phones.
+
+The QR uses a private LAN IPv4 address detected on startup. Check that the printed address belongs to the network shared with the phones. If detection picks a VPN or another adapter, set `PUBLIC_ORIGIN` to the full origin of the Mac on the shared network, including scheme and port, then restart. `HOST` sets the bind address and `PORT` changes the port. For example, with the Mac's Wi-Fi address on en0, run
+
+```sh
+PUBLIC_ORIGIN="http://$(ipconfig getifaddr en0):4173" npm run preview
+```
+
+Use `npm run dev` for Vite development on port 5173. Preview serves the local build on port 4173. Each process has its own lobby. Restart after server changes. See [verification and rollback](docs/testing.md) for the host checklist.
 
 ## Follow the experiment
 
@@ -26,6 +41,7 @@ For a production rehearsal run `npm run build` followed by `npm run preview`. Al
 - [Architecture and decisions](docs/architecture.md) and [contributor instructions](AGENTS.md)
 - [Visual direction and assets](docs/assets.md) and [verification](docs/testing.md)
 - [Development journal — first light in the village](docs/journey/m1.md)
+- [Development journal — joining the village](docs/journey/m2.md)
 
 ## License
 

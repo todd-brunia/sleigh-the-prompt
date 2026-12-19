@@ -1,0 +1,97 @@
+.phone {
+  box-sizing: border-box;
+  min-height: 100dvh;
+  padding: 5vh 4vw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: ivory;
+  text-align: center;
+  font:
+    1rem/1.45 system-ui,
+    sans-serif;
+  background:
+    radial-gradient(circle at 20% 12%, #fff8 1px, transparent 2px) 0 0 / 81px
+      97px,
+    radial-gradient(circle at 75% 50%, #fffa 1px, transparent 2px) 0 0 / 131px
+      153px,
+    linear-gradient(#081339, #344687 72%, #df94b0);
+}
+.phone header {
+  color: #ffdc83;
+  font-weight: 800;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.23em;
+}
+.phone header::before,
+.phone header::after {
+  content: ' ✦ ';
+}
+.phone section {
+  width: min(100%, 26rem);
+  margin: auto;
+  padding: 1.5rem 0;
+}
+.phone h1 {
+  font:
+    italic bold clamp(2rem, 9vw, 2.75rem)/1.1 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+.phone p {
+  margin: 0.6em auto 1.6em;
+  max-width: 20em;
+}
+.phone section > svg {
+  font-size: 8rem;
+  filter: drop-shadow(0 0.07em 0.1em #08133988);
+  margin-bottom: 0.13em;
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+.phone button {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.8em 0.65em;
+  border-radius: 1em;
+  color: ivory;
+  font:
+    bold clamp(1rem, 4.6vw, 1.25rem)/1.2 system-ui,
+    sans-serif;
+  text-align: left;
+  background: #111f4a;
+  border: 1px solid #adbdfba8;
+  box-shadow: 0 4px 0 #0b1434;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.phone button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.phone button:enabled:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+.choices svg {
+  font-size: 2.35em;
+}
+.choices small {
+  display: block;
+  margin-top: 0.3em;
+  font-size: 0.72em;
+  text-transform: capitalize;
+  font-weight: 500;
+  color: #c9d9ff;
+}
+.phone .leave {
+  margin: 3em auto 0;
+  padding: 0.85em 1.6em;
+  font-size: 1rem;
+}

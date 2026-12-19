@@ -205,7 +205,6 @@ export function village() {
   pine(0, -2, 9, true)
   for (let i = 0; i < 13; i++)
     gift(i * 0.56 - 3.36, 1.1 + random() * 0.9, 0.45 + random() * 0.58, i)
-  shadow(-2.1, 6, 3.7, 2.3)
   shadow(3.15, 5, 7, 5)
   // Sleigh with curled runners and a load of parcels.
   group(3.15, 0, 5, -0.48, 1, () => {
@@ -226,16 +225,16 @@ export function village() {
   return finish()
 }
 
-export function helper() {
+export function helper(accent = red) {
   const { add, finish } = shapes()
   for (const s of sides) {
     add('ball', wood, s * 0.29, 0.2, 0.19, 0.51, 0.42, 0.75)
     add('ball', '#087768', s * 0.61, 0.98, 0, 0.37, 0.88, 0.42, s * 0.5)
-    add('ball', red, s * 0.8, 0.66, 0.1, 0.38)
+    add('ball', accent, s * 0.8, 0.66, 0.1, 0.38)
   }
   add('cone', '#099672', 0, 1.14, 0, 1.46, 1.48, 1.2)
-  add('pole', red, 0, 1.34, 0, 1.15, 0.28, 1.08)
-  add('box', red, 0.29, 1.09, 0.51, 0.27, 0.73, 0.14, 0.22)
+  add('pole', accent, 0, 1.34, 0, 1.15, 0.28, 1.08)
+  add('box', accent, 0.29, 1.09, 0.51, 0.27, 0.73, 0.14, 0.22)
   add('ball', '#ffc095', 0, 1.91, 0, 1.47, 1.34, 1.3)
   for (const s of sides) {
     add('ball', '#281637', s * 0.25, 1.91, 0.59, 0.135, 0.21, 0.1)
@@ -243,7 +242,7 @@ export function helper() {
     add('cone', '#ffc095', s * 0.7, 1.89, 0, 0.42, 0.62, 0.35, -s * 0.93)
   }
   add('ball', '#a3413c', 0, 1.69, 0.59, 0.18, 0.09, 0.07)
-  add('cone', red, 0, 2.8, 0, 1.63, 1.18, 1.58, 0.24)
+  add('cone', accent, 0, 2.8, 0, 1.63, 1.18, 1.58, 0.24)
   add('pole', snow, 0.07, 2.31, 0, 1.63, 0.29, 1.58, 0.12)
   add('ball', snow, -0.18, 3.4, 0, 0.44)
   return finish()

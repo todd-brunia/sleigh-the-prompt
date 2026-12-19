@@ -28,7 +28,7 @@ h1 {
   text-shadow: 0 0.06em 0.06em #10194588;
   pointer-events: none;
 }
-span {
+h1 span {
   display: flex;
   align-items: center;
   gap: 0.8em;
@@ -39,8 +39,8 @@ span {
   text-transform: uppercase;
   color: #ffdc83;
 }
-span::before,
-span::after {
+h1 span::before,
+h1 span::after {
   content: '';
   width: 2em;
   height: 2px;
@@ -63,6 +63,75 @@ button {
 button:hover {
   background: #465185;
 }
-svg {
+button svg {
   width: 65%;
+}
+aside {
+  position: absolute;
+  top: 18vh;
+  right: 3vw;
+  width: 24vh;
+  padding: 1.7vh;
+  background: #0c1a42ef;
+  border: 2px solid #ffdc83;
+  border-radius: 2.2vh;
+  box-shadow: 0 0.8vh 2vh #08133955;
+  text-align: center;
+  font:
+    600 2.1vh/1.25 system-ui,
+    sans-serif;
+}
+aside strong {
+  font:
+    italic bold 3.5vh/1 Georgia,
+    serif;
+  letter-spacing: -0.035em;
+}
+aside svg {
+  display: block;
+  margin: 1.4vh auto;
+  width: 100%;
+  height: auto;
+  border-radius: 0.8vh;
+}
+aside small {
+  font-size: 1.53vh;
+  display: block;
+  overflow-wrap: anywhere;
+}
+aside div {
+  margin-top: 1vh;
+  color: #ffdc83;
+}
+ul {
+  position: absolute;
+  inset: 90.5vh 0 auto;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+li {
+  position: absolute;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  border-radius: 2em;
+  padding: 0.22em 0.65em 0.22em 0.22em;
+  background: #101d46;
+  font:
+    bold 1.96vh system-ui,
+    sans-serif;
+  box-shadow: 0 0.25em 0.4em #101d4644;
+}
+li svg {
+  font-size: 1.65em;
+}
+output {
+  position: absolute;
+  top: 0.5vh;
+  left: 0.5vw;
+  background: #040815ed;
+  padding: 0.4em 0.7em;
+  font: 1.7vh monospace;
 }

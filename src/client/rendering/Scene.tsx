@@ -1,12 +1,56 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as T from 'three'
 import { village, helper } from './village'
-import { seededRandom } from './shapes'
+import type { Helper } from '../../game/content/helpers'
+import { lineup } from './lineup'
+import { seededRandom, shapes } from './shapes'
 
-export function Scene() {
+function Elf({
+  player,
+  index,
+  count,
+}: {
+  player?: Helper
+  index: number
+  count: number
+}) {
+  const { x, z, scale } = lineup(count, index)
+  const elf = useMemo(() => helper(player?.color), [player])
+  const shadow = useMemo(() => {
+    const { add, finish } = shapes()
+    add('shadow', '#182457', 0, 0.002, 0, 3.7, 2.3, 1)
+    return finish()
+  }, [])
+  useEffect(
+    () => () => {
+      // R3F leaves disposal of primitive objects to the owner.
+      for (const part of [...elf.children, ...shadow.children]) {
+        if (part instanceof T.InstancedMesh) {
+          part.dispose()
+          part.geometry.dispose()
+          part.material.map?.dispose()
+          part.material.dispose()
+        }
+      }
+    },
+    [elf, shadow],
+  )
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime + index
+    elf.rotation.y = 0.25 + 0.12 * Math.sin(t * 1.6)
+    elf.scale.y = 1 + 0.017 * Math.sin(t * 3)
+  })
+  return (
+    <group position={[x, 0, z]} scale={scale}>
+      <primitive object={shadow} />
+      <primitive object={elf} />
+    </group>
+  )
+}
+
+export function Scene({ players }: { players: Helper[] }) {
   const world = useMemo(village, [])
-  const elf = useMemo(helper, [])
   const flakes = useMemo(() => {
     const random = seededRandom(42)
     return new T.BufferAttribute(
@@ -20,10 +64,7 @@ export function Scene() {
       3,
     )
   }, [])
-  useFrame(({ clock }, dt) => {
-    const t = clock.elapsedTime
-    elf.rotation.y = 0.25 + 0.12 * Math.sin(t * 1.6)
-    elf.scale.y = 1 + 0.017 * Math.sin(t * 3)
+  useFrame((_, dt) => {
     for (let i = 0; i < flakes.count; i++) {
       flakes.setY(
         i,
@@ -41,23 +82,34 @@ export function Scene() {
         color="#fff3ea"
         intensity={1.65}
       />
-      <primitive object={world} />
-      <primitive object={elf} position={[-2.1, 0, 6]} />
-      {[-1, 1].map((s) => (
+      {/* Make room in front of the sleigh for a full row of helpers. */}
+      <group position-z={players.length > 4 ? -2.5 : 0}>
+        <primitive object={world} />
+        {[-1, 1].map((s) => (
+          <pointLight
+            key={s}
+            position={[s * 5.35, 2.9, 3.5]}
+            color="#ff9a36"
+            intensity={43}
+            distance={7}
+          />
+        ))}
         <pointLight
-          key={s}
-          position={[s * 5.35, 2.9, 3.5]}
-          color="#ff9a36"
-          intensity={43}
+          position={[0, 3, 2]}
+          color="#ffc55a"
+          intensity={26}
           distance={7}
         />
+      </group>
+      {players.length === 0 && <Elf count={1} index={0} />}
+      {players.map((player, index) => (
+        <Elf
+          key={player.name}
+          player={player}
+          index={index}
+          count={players.length}
+        />
       ))}
-      <pointLight
-        position={[0, 3, 2]}
-        color="#ffc55a"
-        intensity={26}
-        distance={7}
-      />
       <points>
         <bufferGeometry>
           <primitive object={flakes} attach="attributes-position" />

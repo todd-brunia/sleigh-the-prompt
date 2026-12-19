@@ -1,7 +1,7 @@
 .phone {
   box-sizing: border-box;
   min-height: 100dvh;
-  padding: 5vh 4vw;
+  padding: 2.5dvh 4vw;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -31,7 +31,7 @@
 .phone section {
   width: min(100%, 26rem);
   margin: auto;
-  padding: 1.5rem 0;
+  padding: 1rem 0;
 }
 .phone h1 {
   font:
@@ -41,7 +41,7 @@
   margin: 0;
 }
 .phone p {
-  margin: 0.6em auto 1.6em;
+  margin: 0.5em auto 1em;
   max-width: 20em;
 }
 .phone section > svg {
@@ -52,13 +52,13 @@
 .choices {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.7rem;
+  gap: clamp(8px, 1.3dvh, 14px);
 }
 .phone button {
   display: flex;
   align-items: center;
   gap: 0.6em;
-  padding: 0.8em 0.65em;
+  padding: clamp(6px, 1.35dvh, 16px) 0.65em;
   border-radius: 1em;
   color: ivory;
   font:

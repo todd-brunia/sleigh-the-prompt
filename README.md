@@ -1,10 +1,10 @@
 # Sleigh the Prompt
 
-A family experiment in AI-assisted game development. We're building **Operation: Save Christmas**, a cooperative adventure for 2–8 people sharing one television, with a phone in each player's hands.
+A family experiment in AI-assisted game development. We're building **Operation: Save Christmas**, a cooperative adventure for 2–14 people sharing one television, with a phone in each player's hands.
 
 ![The first 3D village with a Christmas helper, sleigh and illuminated tree](docs/journey/m1.png)
 
-**M2 is ready for host review.** Scan the TV to pick a helper and see the team assemble. Movement and the rescue mission are future milestones. M1 remains the approved TV checkpoint.
+**M2.1 is ready for host review.** Scan the TV to pick a helper and see the team assemble. Movement and the rescue mission are future milestones. M1 remains the approved TV checkpoint.
 
 ## Host a lobby
 
@@ -19,7 +19,7 @@ npm run preview
 
 1. Open the printed TV URL in Chrome with hardware acceleration enabled. Move the window to the TV and click the top-right fullscreen button. Press Escape to return.
 2. Scan the QR with a phone camera or open the printed Phones URL. Tap a badge and find the matching name, symbol and hat on the TV. Keep the page open. Choose **Leave village** to free the helper.
-3. Add up to eight players. An extra phone can wait on the full screen and pick a helper when a spot opens. Reloading a phone requires picking again. Control-C stops the host and clears the lobby.
+3. Add up to fourteen players. The TV switches to two rows at nine. An extra phone can wait on the **Village full** screen and pick a helper when a spot opens. Reloading a phone requires picking again. Control-C stops the host and clears the lobby.
 
 For the optional developer overlay open the TV path `/?perf`. It samples FPS and average frame interval once per second and shows the previous frame's draw calls and triangles. Return to `/` to hide it.
 
@@ -42,6 +42,7 @@ Use `npm run dev` for Vite development on port 5173. Preview serves the local bu
 - [Visual direction and assets](docs/assets.md) and [verification](docs/testing.md)
 - [Development journal — first light in the village](docs/journey/m1.md)
 - [Development journal — joining the village](docs/journey/m2.md)
+- [Development journal — room for fourteen](docs/journey/m2-1.md)
 
 ## License
 

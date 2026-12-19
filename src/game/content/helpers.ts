@@ -7,6 +7,12 @@ export const helpers = [
   { name: 'Ginger', color: '#ff9c58', symbol: 'bell' },
   { name: 'Berry', color: '#ff9bd8', symbol: 'gift' },
   { name: 'Mint', color: '#54e1eb', symbol: 'diamond' },
+  { name: 'Cocoa', color: '#efb48a', symbol: 'mug' },
+  { name: 'Ivy', color: '#bbef61', symbol: 'leaf' },
+  { name: 'Noel', color: '#9cafff', symbol: 'note' },
+  { name: 'Ember', color: '#ff835c', symbol: 'flame' },
+  { name: 'Lumi', color: '#fff3ae', symbol: 'crown' },
+  { name: 'Flurry', color: '#e5faff', symbol: 'mitten' },
 ] as const
 
 export type Helper = (typeof helpers)[number]

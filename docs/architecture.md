@@ -14,6 +14,7 @@ The approved direction below distinguishes the M2 lobby from planned systems. Ad
 | 08 | Stable local build and separate experiments | Keep a verified build running while an adult edits and tests family ideas separately. Switch between rounds and retain the previous version for rollback. |
 | 09 | One lobby seat per connected socket | Opening a picker or TV costs no seat. The server validates each helper claim in arrival order and broadcasts the roster only on changes. Leaving or disconnecting releases the seat. Identity recovery waits for M7. |
 | 10 | Split the TV and controller at the browser entry point | A dynamic import keeps the Three.js scene and QR generator off phones. The server provides the advertised controller URL so a TV opened on loopback can still invite LAN devices. |
+| 11 | Fourteen named lobby seats with two rows above eight | The same typed list determines picker options and server capacity. A staggered second row keeps the original badge size and leaves smaller groups in their original positions. This arrangement applies only in the lobby. |
 
 ## Module map
 

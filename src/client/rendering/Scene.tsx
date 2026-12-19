@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import * as T from 'three'
 import { village, helper } from './village'
 import type { Helper } from '../../game/content/helpers'
-import { lineup } from './lineup'
+import { lineup, lobbyCamera, sceneryZ } from './lineup'
 import { seededRandom, shapes } from './shapes'
 
 function Elf({
@@ -16,6 +16,7 @@ function Elf({
   count: number
 }) {
   const { x, z, scale } = lineup(count, index)
+  const yaw = count > 8 ? -Math.atan2(x, lobbyCamera.position[2] - z) : 0.25
   const elf = useMemo(() => helper(player?.color), [player])
   const shadow = useMemo(() => {
     const { add, finish } = shapes()
@@ -38,7 +39,7 @@ function Elf({
   )
   useFrame(({ clock }) => {
     const t = clock.elapsedTime + index
-    elf.rotation.y = 0.25 + 0.12 * Math.sin(t * 1.6)
+    elf.rotation.y = yaw + 0.12 * Math.sin(t * 1.6)
     elf.scale.y = 1 + 0.017 * Math.sin(t * 3)
   })
   return (
@@ -82,8 +83,8 @@ export function Scene({ players }: { players: Helper[] }) {
         color="#fff3ea"
         intensity={1.65}
       />
-      {/* Make room in front of the sleigh for a full row of helpers. */}
-      <group position-z={players.length > 4 ? -2.5 : 0}>
+      {/* Make room in front of the sleigh for the helpers. */}
+      <group position-z={sceneryZ(players.length)}>
         <primitive object={world} />
         {[-1, 1].map((s) => (
           <pointLight

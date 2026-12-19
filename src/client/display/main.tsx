@@ -67,17 +67,21 @@ export function Display() {
         )}
       </aside>
       <ul aria-label="Village helpers">
-        {players.map((player, index) => (
-          <li
-            key={player.name}
-            style={{
-              left: `calc(50% + ${lineup(players.length, index).offsetVh}vh)`,
-            }}
-          >
-            <Badge helper={player} />
-            {player.name}
-          </li>
-        ))}
+        {players.map((player, index) => {
+          const { offsetVh, topVh } = lineup(players.length, index)
+          return (
+            <li
+              key={player.name}
+              style={{
+                left: `calc(50% + ${offsetVh}vh)`,
+                top: `${topVh}vh`,
+              }}
+            >
+              <Badge helper={player} />
+              {player.name}
+            </li>
+          )
+        })}
       </ul>
       {document.fullscreenEnabled && (
         <button

@@ -75,7 +75,7 @@ test('exactly one of two racing requests wins the same helper', async () => {
   expect((await Promise.all(results)).sort()).toEqual(['Pip', 'taken'])
 })
 
-test('eight unique claims fill the village, a ninth waits and can replace a disconnect', async () => {
+test('fourteen unique claims fill the village, a fifteenth waits and can replace a disconnect', async () => {
   const phones = await Promise.all(helpers.map(connect))
   await Promise.all(
     phones.map(async (phone, index) => {
@@ -84,16 +84,16 @@ test('eight unique claims fill the village, a ninth waits and can replace a disc
       expect(await result).toBe(helpers[index].name)
     }),
   )
-  const ninth = await connect()
-  const refused = nextRejection(ninth)
-  ninth.emit('join', 'Holly')
+  const waiting = await connect()
+  const refused = nextRejection(waiting)
+  waiting.emit('join', 'Holly')
   expect(await refused).toBe('full')
 
-  const spot = nextLobby(ninth)
+  const spot = nextLobby(waiting)
   phones[0].disconnect()
-  expect((await spot).players).toHaveLength(7)
-  const updated = nextLobby(ninth)
-  ninth.emit('join', 'Holly')
+  expect((await spot).players).toHaveLength(13)
+  const updated = nextLobby(waiting)
+  waiting.emit('join', 'Holly')
   expect(new Set((await updated).players)).toEqual(
     new Set(helpers.map((h) => h.name)),
   )

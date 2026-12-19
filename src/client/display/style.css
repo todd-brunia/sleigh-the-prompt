@@ -105,7 +105,7 @@ aside div {
 }
 ul {
   position: absolute;
-  inset: 90.5vh 0 auto;
+  inset: 0 0 auto;
   list-style: none;
   padding: 0;
   margin: 0;

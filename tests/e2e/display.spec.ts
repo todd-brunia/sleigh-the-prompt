@@ -80,7 +80,8 @@ test('scan into the village, fill the lineup, then hand off a spot', async ({
   const roster = page.getByRole('listitem')
   const first = await context.newPage()
   await first.goto(decoded!.data)
-  await expect(first.getByRole('button')).toHaveCount(8)
+  await expect(first.getByRole('button')).toHaveCount(14)
+  await expect(first.getByRole('button').last()).toBeInViewport({ ratio: 1 })
   await first.screenshot({ path: testInfo.outputPath('pick.png') })
   await first.getByRole('button', { name: /Holly/ }).tap()
   await expect(first.getByRole('heading')).toHaveText('You’re Holly!')
@@ -95,35 +96,50 @@ test('scan into the village, fill the lineup, then hand off a spot', async ({
       `You’re ${helper.name}!`,
     )
     await expect(phone.getByRole('img', { name: helper.symbol })).toBeVisible()
-    if (helper.name === 'Pip') {
-      await expect(roster).toHaveCount(2)
+    const count = helpers.indexOf(helper) + 1
+    await expect(roster).toHaveCount(count)
+    const boxes = await roster.evaluateAll((items) =>
+      items.map((item) => {
+        const { x, y, width, height } = item.getBoundingClientRect()
+        return { center: x + width / 2, y, width, height }
+      }),
+    )
+    const rows = new Set(boxes.map((box) => box.y))
+    expect(rows.size).toBe(count > 8 ? 2 : 1)
+    const widest = Math.max(...boxes.map((box) => box.width))
+    for (const [index, box] of boxes.entries()) {
+      expect(box.center - widest / 2).toBeGreaterThan(0)
+      expect(box.center + widest / 2).toBeLessThan(1920)
+      expect(box.y + box.height).toBeLessThan(1080)
+      for (const other of boxes.slice(index + 1)) {
+        if (Math.abs(box.y - other.y) < box.height)
+          expect(Math.abs(box.center - other.center)).toBeGreaterThan(widest)
+      }
+    }
+    if ([2, 8, 9, 13, 14].includes(count)) {
       await page.bringToFront()
       await page.waitForTimeout(2200)
-      console.log('Pair', await stats.innerText())
-      await page.screenshot({ path: testInfo.outputPath('pair.png') })
+      console.log(count, 'helpers', await stats.innerText())
+      await page.screenshot({
+        path: testInfo.outputPath(`lineup-${count}.png`),
+      })
     }
   }
   await expect(roster).toHaveText(helpers.map((helper) => helper.name))
-  await expect(page.locator('aside')).toContainText('8 / 8 helpers · Full')
-  await page.bringToFront()
-  await page.waitForTimeout(2200)
-  console.log('Full lobby', await stats.innerText())
-  await page.screenshot({ path: testInfo.outputPath('full.png') })
-  const widths = await roster.evaluateAll((items) =>
-    items
-      .map((item) => item.getBoundingClientRect())
-      .map(({ x, width }) => ({ center: x + width / 2, width })),
-  )
-  const spacing = widths[1].center - widths[0].center
-  expect(Math.max(...widths.map((item) => item.width))).toBeLessThan(spacing)
-  const ninth = await context.newPage()
-  await ninth.goto(decoded!.data)
-  await expect(ninth.getByRole('heading')).toHaveText('Village full')
+  await expect(page.locator('aside')).toContainText('14 / 14 helpers · Full')
+  // Keep the journal capture free of the QR and network address.
+  await page.screenshot({
+    path: testInfo.outputPath('team.png'),
+    clip: { x: 0, y: 45, width: 1560, height: 1035 },
+  })
+  const waiting = await context.newPage()
+  await waiting.goto(decoded!.data)
+  await expect(waiting.getByRole('heading')).toHaveText('Village full')
   await first.getByRole('button', { name: 'Leave village' }).tap()
-  await expect(roster).toHaveCount(7)
-  await ninth.getByRole('button', { name: /Holly/ }).tap()
+  await expect(roster).toHaveCount(13)
+  await waiting.getByRole('button', { name: /Holly/ }).tap()
   await expect(roster.last()).toHaveText('Holly')
-  await expect(roster).toHaveCount(8)
+  await expect(roster).toHaveCount(14)
   expect(
     requests.filter((url) =>
       /rendering|display|three|\/assets\/main-/.test(url),

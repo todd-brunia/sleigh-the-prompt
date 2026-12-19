@@ -33,8 +33,8 @@ export function Controller() {
           <>
             <h1>Village full</h1>
             <p>
-              All eight helpers are here. Keep this page open to join when a
-              spot opens.
+              All {helpers.length} helpers are here. Keep this page open to join
+              when a spot opens.
             </p>
           </>
         ) : (

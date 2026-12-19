@@ -21,3 +21,13 @@ test('helper stands at ground level with a TV-scale silhouette and batched parts
   )
   expect(model.children.length).toBeLessThan(6)
 })
+
+test('the walk cycle animates the existing batch and resets at rest', () => {
+  const model = helper()
+  const batch = model.getObjectByName('ball') as InstancedMesh
+  const rest = batch.instanceMatrix.array.slice()
+  model.walk(Math.PI / 2, 1)
+  expect(batch.instanceMatrix.array).not.toEqual(rest)
+  model.walk(Math.PI / 2, 0)
+  expect(rest.every((n, i) => batch.instanceMatrix.array[i] === n)).toBe(true)
+})

@@ -46,7 +46,7 @@ h1 span::after {
   height: 2px;
   background: currentColor;
 }
-button {
+.fullscreen {
   position: absolute;
   top: 5vh;
   right: 3vw;
@@ -60,10 +60,10 @@ button {
   color: white;
   cursor: pointer;
 }
-button:hover {
+.fullscreen:hover {
   background: #465185;
 }
-button svg {
+.fullscreen svg {
   width: 65%;
 }
 aside {
@@ -134,4 +134,74 @@ output {
   background: #040815ed;
   padding: 0.4em 0.7em;
   font: 1.7vh monospace;
+}
+.explore,
+nav button {
+  cursor: pointer;
+  border: 1px solid #ffdc83;
+  color: ivory;
+  background: #101d46ed;
+  border-radius: 3vh;
+  padding: 0.6em 1em;
+  font:
+    700 2vh system-ui,
+    sans-serif;
+}
+.explore {
+  width: 100%;
+  margin-top: 1.2vh;
+  background: #ffdc83;
+  color: #101d46;
+}
+.explore:disabled {
+  cursor: default;
+  color: #e2e6fa;
+  background: #31406a;
+  border-color: #8291ba;
+}
+aside .join-hint {
+  margin-top: 0.7vh;
+  font-size: 1.8vh;
+}
+.explore:enabled:hover,
+nav button:hover {
+  background: ivory;
+  color: #101d46;
+}
+nav {
+  display: flex;
+  gap: 0.8vh;
+  position: absolute;
+  left: 3vw;
+  top: 5vh;
+}
+.exploring aside {
+  z-index: 1;
+  width: 19vh;
+  top: 2vh;
+  right: calc(4vw + 7vh);
+}
+.exploring aside strong {
+  font-size: 2.9vh;
+}
+.exploring aside small {
+  display: none;
+}
+.exploring .moon {
+  display: none;
+}
+.exploring li {
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  font-size: 1.8vh;
+  white-space: nowrap;
+  will-change: transform;
+  transform: translate(-100%, -100%);
+}
+.exploring li.compact {
+  padding: 0.2em;
+}
+.exploring li.compact span {
+  display: none;
 }

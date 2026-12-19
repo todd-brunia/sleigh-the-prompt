@@ -4,9 +4,9 @@ A family experiment in AI-assisted game development. We're building **Operation:
 
 ![The first 3D village with a Christmas helper, sleigh and illuminated tree](docs/journey/m1.png)
 
-**The host verified M2.1 on an HDMI-connected TV with three players.** Scan the TV to pick a helper and see the team assemble. Movement and the rescue mission are future milestones. M1 remains the approved TV checkpoint.
+**M3 Move Together** has been playtested with two players on an HDMI-connected TV. Join from your phone, find your helper and explore the snowy square together. The approved M2 lobby is preserved at `f5dbd08`. The rescue mission comes later.
 
-## Host a lobby
+## Host the village
 
 Use Node 24 and npm on the MacBook. Connect the TV and put the Mac and phones on the same trusted home network. From the repository root with nvm installed, run
 
@@ -20,6 +20,8 @@ npm run preview
 1. Open the printed TV URL in Chrome with hardware acceleration enabled. Move the window to the TV and click the top-right fullscreen button. Press Escape to return.
 2. Scan the QR with a phone camera or open the printed Phones URL. Tap a badge and find the matching name, symbol and hat on the TV. Keep the page open. Choose **Leave village** to free the helper.
 3. Add up to fourteen players. The TV switches to two rows at nine. An extra phone can wait on the **Village full** screen and pick a helper when a spot opens. Reloading a phone requires picking again. Control-C stops the host and clears the lobby.
+4. Pick one helper to enable **Explore village** on the TV. Click it to test solo or with up to fourteen players. Hold and drag the phone joystick. Up moves toward the cottages. A longer drag moves faster. Lift to stop. Match the symbol on your phone to the badge above your hat. Names tuck away when helpers are close together.
+5. Use **Invite** on the TV for late arrivals and **Lobby** to regroup. A disconnected phone can pick again once its connection returns. A lost connection can take time to release a helper. Returning to the lobby resets positions and keeps connected players.
 
 For the optional developer overlay open the TV path `/?perf`. It samples FPS and average frame interval once per second and shows the previous frame's draw calls and triangles. Return to `/` to hide it.
 
@@ -43,6 +45,7 @@ Use `npm run dev` for Vite development on port 5173. Preview serves the local bu
 - [Development journal — first light in the village](docs/journey/m1.md)
 - [Development journal — joining the village](docs/journey/m2.md)
 - [Development journal — room for fourteen](docs/journey/m2-1.md)
+- [Development journal — move together](docs/journey/m3.md)
 
 ## License
 

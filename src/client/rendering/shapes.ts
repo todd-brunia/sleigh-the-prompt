@@ -87,6 +87,7 @@ export function shapes() {
     const batch = batches.get(key)!
     batch.matrices.push(transform(x, y, z, w, h, d, rz, 0))
     batch.colors.push(new T.Color(color))
+    return batch.matrices.length - 1
   }
   function finish() {
     const result = new T.Group()
@@ -115,6 +116,7 @@ export function shapes() {
         material,
         matrices.length,
       )
+      mesh.name = kind
       matrices.forEach((matrix, i) => {
         mesh.setMatrixAt(i, matrix)
         mesh.setColorAt(i, colors[i])

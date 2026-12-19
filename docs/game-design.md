@@ -10,4 +10,6 @@ The Humbug's troublemakers have scattered the presents. Helpers aged ten through
 4. Enemy contact drops a carried gift and slows the helper briefly. No elimination. Disconnects release carried gifts. Rejoining restores the character.
 5. Deliver three presents per starting player before time runs out. Freeze the target at rescue start. Celebrate or show the team result for 15–30 seconds. Let the host replay or return to the lobby.
 
-M1 establishes the look. Its stationary hero and carefully framed village are a composition study. Revisit camera height and open space when testing fourteen moving players.
+## M3 movement playtest
+
+The host selects **Explore village** on the TV once the first helper joins. Solo exploration is available for testing. The rescue round still calls for 2–14 players. The camera rises to show the whole fenced square. Use the phone joystick to walk around the tree, parcels, cottages, pines and sleigh. Helpers have a personal space and can slide past each other. Follow the matching symbol above each hat. Returning to the lobby keeps the connected team together. Exploration is untimed. The gifts and sleigh are scenery until M4.

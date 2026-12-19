@@ -12,7 +12,9 @@ import './style.css'
 const showStats = new URLSearchParams(location.search).has('perf')
 
 export function Display() {
-  const { lobby } = useLobby()
+  const { lobby, explore, positions } = useLobby(true)
+  const playing = lobby?.exploring ?? false
+  const [invite, setInvite] = useState(false)
   const players = (lobby?.players ?? []).map((name) =>
     helpers.find((helper) => helper.name === name)!,
   )
@@ -24,7 +26,7 @@ export function Display() {
     return () => document.removeEventListener('fullscreenchange', update)
   }, [])
   return (
-    <main>
+    <main className={playing ? 'exploring' : ''}>
       <div className="moon" />
       <Canvas
         dpr={1}
@@ -34,57 +36,90 @@ export function Display() {
           <p>Open in a WebGL 2 browser with hardware acceleration enabled.</p>
         }
       >
-        <Scene players={players} />
+        <Scene players={players} positions={positions} playing={playing} />
         {showStats && <FrameStats output={output} />}
       </Canvas>
-      <h1>
-        <span>Operation</span>Save Christmas
-      </h1>
+      {!playing && (
+        <h1>
+          <span>Operation</span>Save Christmas
+        </h1>
+      )}
       {showStats && <output ref={output} />}
-      <aside aria-label="Join the village">
-        {!lobby ? (
-          'Connecting…'
-        ) : !lobby.controllerUrl ? (
-          'Connect the host to Wi-Fi and restart.'
-        ) : (
-          <>
-            <strong>Scan to join</strong>
-            <QRCodeSVG
-              value={lobby.controllerUrl}
-              title="Join with your phone"
-              marginSize={4}
-              level="M"
-              fgColor="#081339"
-            />
-            <small>{lobby.controllerUrl.replace(/^https?:\/\//, '')}</small>
-          </>
-        )}
-        {lobby && (
-          <div>
-            {players.length} / {helpers.length} helpers
-            {players.length === helpers.length && ' · Full'}
-          </div>
-        )}
-      </aside>
+      {playing && (
+        <nav>
+          <button onClick={() => explore(false)}>‹ Lobby</button>
+          <button onClick={() => setInvite(!invite)} aria-expanded={invite}>
+            {invite ? 'Hide QR' : 'Invite'} · {players.length}/{helpers.length}
+          </button>
+        </nav>
+      )}
+      {(!playing || invite) && (
+        <aside aria-label="Join the village">
+          {!lobby ? (
+            'Connecting…'
+          ) : !lobby.controllerUrl ? (
+            'Connect the host to Wi-Fi and restart.'
+          ) : (
+            <>
+              <strong>Scan to join</strong>
+              <QRCodeSVG
+                value={lobby.controllerUrl}
+                title="Join with your phone"
+                marginSize={4}
+                level="M"
+                fgColor="#081339"
+              />
+              <small>{lobby.controllerUrl.replace(/^https?:\/\//, '')}</small>
+            </>
+          )}
+          {lobby && (
+            <div>
+              {players.length} / {helpers.length} helpers
+              {players.length === helpers.length && ' · Full'}
+            </div>
+          )}
+          {!playing && lobby && (
+            <button
+              className="explore"
+              disabled={players.length === 0}
+              onClick={() => {
+                setInvite(false)
+                explore(true)
+              }}
+            >
+              Explore village
+            </button>
+          )}
+          {!playing && lobby && players.length === 0 && (
+            <small className="join-hint">Pick a helper to start</small>
+          )}
+        </aside>
+      )}
       <ul aria-label="Village helpers">
         {players.map((player, index) => {
           const { offsetVh, topVh } = lineup(players.length, index)
           return (
             <li
-              key={player.name}
-              style={{
-                left: `calc(50% + ${offsetVh}vh)`,
-                top: `${topVh}vh`,
-              }}
+              key={player.name + playing}
+              id={`tag-${player.name}`}
+              style={
+                playing
+                  ? undefined
+                  : {
+                      left: `calc(50% + ${offsetVh}vh)`,
+                      top: `${topVh}vh`,
+                    }
+              }
             >
               <Badge helper={player} />
-              {player.name}
+              <span>{player.name}</span>
             </li>
           )
         })}
       </ul>
       {document.fullscreenEnabled && (
         <button
+          className="fullscreen"
           aria-label={full ? 'Exit fullscreen' : 'Enter fullscreen'}
           onClick={() =>
             full

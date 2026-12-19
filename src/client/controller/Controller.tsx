@@ -1,15 +1,16 @@
 import { helpers } from '../../game/content/helpers'
 import { Badge } from '../Badge'
 import { useLobby } from '../network/useLobby'
+import { Joystick } from './Joystick'
 import './style.css'
 
 export function Controller() {
-  const { lobby, joined, message, join, leave } = useLobby()
+  const { lobby, joined, message, join, leave, steer } = useLobby()
   const me = helpers.find((helper) => helper.name === joined)
   const full = lobby?.players.length === helpers.length
 
   return (
-    <main className="phone">
+    <main className={me && lobby?.exploring ? 'phone playing' : 'phone'}>
       <header>Save Christmas</header>
       <section aria-live="polite">
         {!lobby ? (
@@ -19,12 +20,29 @@ export function Controller() {
           </>
         ) : me ? (
           <>
-            <Badge helper={me} />
-            <h1>You’re {me.name}!</h1>
-            <p>Find your {me.symbol} on the TV.</p>
-            <p>
-              {lobby.players.length} of {helpers.length} helpers in the village
-            </p>
+            {lobby.exploring ? (
+              <>
+                <h1>
+                  <Badge helper={me} />
+                  {me.name}
+                </h1>
+                <p>Drag to move · Lift to stop</p>
+                <Joystick helper={me} steer={steer} />
+              </>
+            ) : (
+              <>
+                <Badge helper={me} />
+                <h1>You’re {me.name}!</h1>
+                <p>Find your {me.symbol} on the TV.</p>
+                <p>
+                  {lobby.players.length} of {helpers.length} helpers in the
+                  village
+                </p>
+                <p>
+                  Choose <strong>Explore village</strong> on the TV to start.
+                </p>
+              </>
+            )}
             <button className="leave" onClick={leave}>
               Leave village
             </button>

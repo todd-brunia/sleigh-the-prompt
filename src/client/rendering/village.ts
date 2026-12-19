@@ -1,3 +1,12 @@
+import { InstancedMesh, Matrix4 } from 'three'
+import {
+  cottages,
+  parcels,
+  pines,
+  sleigh,
+  square,
+  tree,
+} from '../../game/content/square'
 import { seededRandom, shapes } from './shapes'
 
 const snow = '#effaff',
@@ -7,7 +16,7 @@ const snow = '#effaff',
 const colors = [red, gold, '#05b9aa', '#b747bf']
 const sides = [-1, 1]
 
-export function village() {
+export function village(playing = false) {
   const { add, group, finish } = shapes()
   const random = seededRandom(1225)
   const bulb = (
@@ -168,6 +177,40 @@ export function village() {
   for (const s of sides) {
     cottage(s * 6, -13, -s * 0.21, 0.94, s < 0 ? '#ca5257' : '#227d90')
     cottage(s * 15, -10, -s * 0.5, 1.14, '#925268')
+    if (playing) {
+      const house = cottages[s < 0 ? 0 : 1]
+      cottage(
+        house.x,
+        house.z,
+        0,
+        house.width / 5,
+        s < 0 ? '#b83c42' : '#127c83',
+      )
+      pine(s * 14.6, -3, 8)
+      pine(s * 15.5, 5, 6)
+      pine(s * 14, 8, 4.5)
+      // Low perimeter rails and glowing posts mark the walkable square.
+      for (let i = 0; i < 6; i++) {
+        const z = square.back + ((square.front - square.back) * i) / 5
+        add('pole', wood, s * square.right, 0.58, z, 0.18, 1.16, 0.18)
+        bulb(s * square.right, 1.2, z, 0.22)
+      }
+      add(
+        'box',
+        wood,
+        s * square.right,
+        0.56,
+        (square.back + square.front) / 2,
+        0.14,
+        0.16,
+        square.front - square.back,
+      )
+      for (let i = 0; i < 60; i++) {
+        const x = s * (13 + random() * 6)
+        add('ball', snow, x, 0, random() * 21 - 10, 1.9, random() * 1.4, 2)
+      }
+      continue
+    }
     cottage(s * 9, -2, -s * 0.47, 1.13, s < 0 ? '#b83c42' : '#127c83')
     pine(s * 12.9, -4, 9)
     pine(s * 5.1, -5, 5)
@@ -202,12 +245,29 @@ export function village() {
     for (const y of [0.39, 0.88])
       add('box', wood, s * 8.6, y, 3, 5.5, 0.14, 0.17)
   }
-  pine(0, -2, 9, true)
+  if (playing) {
+    for (const p of pines) pine(p.x, p.z, p.radius * 3)
+    for (const edge of [square.front, square.back]) {
+      add('box', wood, 0, 0.3, edge, 24, 0.12, 0.14)
+      for (let x = square.left; x <= square.right; x += 3) {
+        add('pole', wood, x, 0.32, edge, 0.18, 0.64, 0.18)
+        add('ball', snow, x, 0.64, edge, 0.34, 0.16, 0.34)
+        bulb(x, 0.32, edge + 0.1, 0.14)
+      }
+    }
+  }
+  pine(tree.x, playing ? tree.z : -2, 9, true)
   for (let i = 0; i < 13; i++)
-    gift(i * 0.56 - 3.36, 1.1 + random() * 0.9, 0.45 + random() * 0.58, i)
-  shadow(3.15, 5, 7, 5)
+    gift(
+      i * 0.56 - 3.36,
+      (playing ? parcels.z - 0.45 : 1.1) + random() * 0.9,
+      0.45 + random() * 0.58,
+      i,
+    )
+  const cart = playing ? sleigh : { x: 3.15, z: 5 }
+  shadow(cart.x, cart.z, 7, 5)
   // Sleigh with curled runners and a load of parcels.
-  group(3.15, 0, 5, -0.48, 1, () => {
+  group(cart.x, 0, cart.z, playing ? 0 : -0.48, 1, () => {
     for (const s of sides) {
       add('box', gold, 0, 0.16, s * 0.74, 3.8, 0.14, 0.15)
       add('box', gold, 1.98, 0.44, s * 0.74, 0.8, 0.14, 0.15, 0.91)
@@ -227,11 +287,22 @@ export function village() {
 
 export function helper(accent = red) {
   const { add, finish } = shapes()
-  for (const s of sides) {
-    add('ball', wood, s * 0.29, 0.2, 0.19, 0.51, 0.42, 0.75)
-    add('ball', '#087768', s * 0.61, 0.98, 0, 0.37, 0.88, 0.42, s * 0.5)
-    add('ball', accent, s * 0.8, 0.66, 0.1, 0.38)
-  }
+  const limbs = sides.map((side) => ({
+    side,
+    boot: add('ball', wood, side * 0.29, 0.2, 0.19, 0.51, 0.42, 0.75),
+    sleeve: add(
+      'ball',
+      '#087768',
+      side * 0.61,
+      0.98,
+      0,
+      0.37,
+      0.88,
+      0.42,
+      side * 0.5,
+    ),
+    mitten: add('ball', accent, side * 0.8, 0.66, 0.1, 0.38),
+  }))
   add('cone', '#099672', 0, 1.14, 0, 1.46, 1.48, 1.2)
   add('pole', accent, 0, 1.34, 0, 1.15, 0.28, 1.08)
   add('box', accent, 0.29, 1.09, 0.51, 0.27, 0.73, 0.14, 0.22)
@@ -245,5 +316,29 @@ export function helper(accent = red) {
   add('cone', accent, 0, 2.8, 0, 1.63, 1.18, 1.58, 0.24)
   add('pole', snow, 0.07, 2.31, 0, 1.63, 0.29, 1.58, 0.12)
   add('ball', snow, -0.18, 3.4, 0, 0.44)
-  return finish()
+  // Keep the walk cycle inside the existing ball batch.
+  const model = finish()
+  const batch = model.getObjectByName('ball') as InstancedMesh
+  const matrix = new Matrix4()
+  function walk(phase: number, amount: number) {
+    for (const { side, boot, sleeve, mitten } of limbs) {
+      const swing = side * Math.sin(phase) * amount
+      const lift = Math.max(0, side * Math.cos(phase)) * amount
+      batch.getMatrixAt(boot, matrix)
+      matrix.setPosition(side * 0.29, 0.2 + 0.18 * lift, 0.19 + 0.32 * swing)
+      batch.setMatrixAt(boot, matrix)
+      batch.getMatrixAt(sleeve, matrix)
+      matrix.setPosition(side * 0.61, 0.98, -0.14 * swing)
+      batch.setMatrixAt(sleeve, matrix)
+      batch.getMatrixAt(mitten, matrix)
+      matrix.setPosition(
+        side * 0.8,
+        0.66 + 0.1 * swing * swing,
+        0.1 - 0.32 * swing,
+      )
+      batch.setMatrixAt(mitten, matrix)
+    }
+    batch.instanceMatrix.needsUpdate = true
+  }
+  return Object.assign(model, { walk })
 }

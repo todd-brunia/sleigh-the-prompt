@@ -145,6 +145,52 @@ test('scan into the village, fill the lineup, then hand off a spot', async ({
       /rendering|display|three|\/assets\/main-/.test(url),
     ),
   ).toEqual([])
+  await page.getByRole('button', { name: 'Explore village' }).click()
+  const phones = context.pages().filter((phone) => phone !== first)
+  const sticks = await Promise.all(
+    phones.map(async (phone, index) => {
+      const pad = phone.getByRole('group', { name: 'Movement joystick' })
+      await expect(pad).toBeVisible()
+      const box = (await pad.boundingBox())!
+      const session = await context.newCDPSession(phone)
+      return {
+        session,
+        point: {
+          x: box.x + box.width * 0.5,
+          y: box.y + box.height * (index % 2 ? 0.43 : 0.44),
+        },
+      }
+    }),
+  )
+  await page.bringToFront()
+  await page.waitForTimeout(900)
+  await page.screenshot({ path: testInfo.outputPath('square.png') })
+  const tagPositions = () =>
+    roster.evaluateAll((items) =>
+      items.map((item) => item.getBoundingClientRect().y),
+    )
+  const before = await tagPositions()
+  await Promise.all(
+    sticks.map(({ session, point }) =>
+      session.send('Input.dispatchTouchEvent', {
+        type: 'touchStart',
+        touchPoints: [point],
+      }),
+    ),
+  )
+  await page.waitForTimeout(2300)
+  console.log('Fourteen joysticks held', await stats.innerText())
+  await page.screenshot({ path: testInfo.outputPath('moving.png') })
+  const after = await tagPositions()
+  expect(after.filter((y, i) => y < before[i] - 8)).toHaveLength(14)
+  await Promise.all(
+    sticks.map(({ session }) =>
+      session.send('Input.dispatchTouchEvent', {
+        type: 'touchEnd',
+        touchPoints: [],
+      }),
+    ),
+  )
   await context.close()
   await expect(roster).toHaveCount(0)
   expect(errors).toEqual([])

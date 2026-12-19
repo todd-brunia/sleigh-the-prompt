@@ -7,6 +7,21 @@ Use Node 24 and a local installation of Google Chrome. Run `npm ci` from a clean
 - `npm run test:e2e` starts an isolated development lobby on loopback port 5179. Run `TEST_PREVIEW=1 npm run test:e2e` after building to check the production files. The tests use Chrome at 1080p and touch-enabled phone pages. They check WebGL animation, fullscreen, the optional overlay, decoding a rendered QR, fourteen identities, label spacing at each count, a waiting fifteenth phone, slot reuse and the absence of TV renderer requests on phones.
 - Inspect the PNGs in test-results after each run. The test QR targets loopback. A real scan from a second device needs the LAN server.
 
+## M3 host review
+
+The automated suite covers movement speed and dead zone, malformed vectors, contact and sliding, a crowded square, the server timeout, socket ownership, departure, and the walk cycle. Playwright holds fourteen touch joysticks together and checks two independently moving controllers, touch cancellation, focus loss, departure while moving, rejoining and returning to the lobby.
+
+For a solo check, open the TV and confirm **Explore village** is disabled until you pick a helper. Join from one phone, start exploration, steer and lift to stop. Use **Invite** to bring in another player, or leave with the only phone and confirm the TV returns to the empty lobby.
+
+1. Start the [production preview](../README.md) on the MacBook with the HDMI TV at 1080p. Open the TV URL with `/?perf`, enter fullscreen and join from two phones on the same network. Use Safari and Chrome if available. Confirm the original picker, hats and symbols match.
+2. Select **Explore village** on the TV. Walk both helpers at once in opposite directions. Drag gently, then fully, and try diagonals. Check the response time, turns, steps and badges from the couch. Check the phone joystick in portrait and landscape.
+3. Walk into the cottage fronts, gifts, pines, sleigh, perimeter rails and each other. Try sliding along a face, rounding a corner and moving away. Confirm that nobody can leave the square. Names should give way to symbols in a crowd.
+4. Lift one thumb while the other phone keeps steering. Switch apps or lock the phone mid-drag, then return and start a new drag. Cut Wi-Fi mid-drag. The server stops using stale input after 250 ms. Allow for TV smoothing and network delay. Socket.IO may take longer to detect a dropped connection and free the spot. No player should keep walking indefinitely.
+5. Reconnect and pick a free helper. Try **Invite** to join while others move. Reload the TV, then choose **Lobby** and explore again. Confirm connected identities persist and nobody moves without new input.
+6. Observe at least a minute with simultaneous movement. Try more phones when available. Record typical FPS, drops, frame interval, calls, triangles, player count, TV settings and any visible lag. Check for sustained 30 FPS or better and confirm whether the square remains readable. Report any concerns before approving M3.
+
+To compare with the approved fourteen-player client **and** server, use the [rollback procedure](#rollback) with `f5dbd08` in a different directory. The saved `dist-m2-1/` on the development Mac contains the client only.
+
 ## M2 host review
 
 1. Start preview using the [README](../README.md). Use the TV URL with `/?perf` in fullscreen at 1920 × 1080. Confirm that the title, tree, sleigh, hero and QR are legible from the couch.

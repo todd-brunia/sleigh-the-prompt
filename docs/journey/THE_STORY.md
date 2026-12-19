@@ -1,0 +1,94 @@
+# Sleigh the Prompt
+
+*December 19, 2026 · A work in progress*
+
+## It started on a walk
+
+Last week I was out for a walk listening to the December 14, 2026 episode of *The AI Daily Brief*, [How GPT-6.3 Astra Changes What You Can Build With AI](https://aidailybrief.ai/e/2026-12-14). I started wondering how far I could get with one of today’s frontier AI models if I gave it a project I genuinely had no idea how to build.
+
+I already had a ChatGPT Plus subscription and some Codex usage available. I could put that toward another business application. But where’s the fun in that?
+
+I’m a software engineer. I’m also **not a gamer**, and I’ve never been a game developer. An immersive, multiplayer 3D video game sounded like something that would have been incredibly difficult for me to pull off even a short time ago. That made it a pretty good experiment.
+
+I kept coming back to Christmas. What if we could get the whole family looking at the same TV, each of us using our own phone to help save Christmas? I especially wanted the younger generation to see what’s becoming possible with AI. I’d much rather hand them a controller than try to explain it.
+
+That’s how **Sleigh the Prompt**, my public experiment in AI-assisted development, became the home of a game called **Operation: Save Christmas**.
+
+## Two conversations with very different jobs
+
+There’s a long-running ChatGPT conversation behind this project. It started with some pretty informal brainstorming. I was using the default settings I had at the time, GPT-6.2 Sol with Medium reasoning effort. I’m still using that same thread.
+
+Sometimes I’m learning enough about game development to ask a better question. How much physics do we actually need to keep an elf from walking through a cottage? If fourteen people move at once, which device decides where everybody is? Sometimes we’re exploring frameworks, 3D rendering or multiplayer architecture. Other times we’re dreaming up game ideas or generating concept artwork to get a feel for the village.
+
+That conversation has become my ongoing thought partner, technical advisor and informal product planning companion. We weigh tradeoffs, break the work into small deliveries and decide what I want to be able to see or play at the end of each one. After each delivery I bring back the results, the things that didn’t work and the new ideas they sparked. That’s where the roadmap evolves.
+
+For implementation I use Codex CLI. My setup is GPT-6.3 Astra with High reasoning effort and automatic permission review. I start a fresh coding session for each milestone. Here’s the rhythm I’ve settled into.
+
+1. I talk through the objective and approach with ChatGPT.
+2. I ask ChatGPT to turn that discussion into a focused Codex prompt.
+3. I open a new Codex CLI session for that milestone.
+4. I let Codex implement the change, run tests and inspect the result.
+5. I try it myself. Can I read it from the couch? Does it feel right on a phone?
+6. Once I approve the work, I commit it and push it to GitHub.
+7. I go back to the original ChatGPT thread with what I learned and work out the next prompt.
+
+One surprise has been how much shorter my implementation prompts have become. The [instructions](../../AGENTS.md), [game design](../game-design.md), [architecture](../architecture.md) and [backlog](../backlog.md) carry the decisions and acceptance checks from one coding session to the next. I can have a wonderfully messy conversation about possibilities and still give a new coding session a very specific job. I decide which ideas make it into the spec and when the result is good enough to move on.
+
+That’s been useful on this experiment. I’m still learning where it works and where it breaks down.
+
+### Matching the model to the work
+
+M4 exposed a practical limit. Several successive gameplay and usability refinements with GPT-6.3 Astra at High reasoning were quickly using up my five-hour Codex Plus allowance. After talking it through with my ongoing ChatGPT thought partner, I decided to try a tiered approach.
+
+- GPT-6.3 Astra at High for complex milestone implementations and architectural challenges.
+- GPT-6.2 Sol at Medium for playtesting feedback, incremental refinements and routine fixes.
+- GPT-6 Luna for simple documentation and configuration changes when it fits.
+- Move up to a more capable model or higher reasoning when the task calls for it.
+
+The goal is to get the most useful work done within a fixed subscription budget, instead of reaching for the most capable model on every task. This is an experiment, not a conclusion that the lower tier will always be sufficient. I’ll note which model and reasoning level I used, the allowance consumption I can observe, and my perceived quality when it helps explain a decision.
+
+Published credit prices and subscription allowance are different things. A published price per credit or token does not tell me how much of my Plus allowance a session used. I’ll keep those records distinct, leave unknowns blank and avoid claiming savings until I have comparable observations.
+
+## What’s surprised me so far
+
+The first milestone was just getting a Christmas village onto the TV. Even that taught me something. The browser tests passed with a floating sleigh and a helper whose boots were buried in the snow. Somebody still had to look at the picture.
+
+Then we went from eight players to fourteen. That sounds like changing one number until you try to read fourteen names above fourteen little heads. We ended up with two staggered rows. When playing together became possible, I also wanted to be able to walk around by myself to try things out. Solo exploration stayed in the game even though the rescue takes a team.
+
+With M4 there’s finally a reason to run across the square. One person can freeze a troublemaker while somebody else gets a present to the sleigh. That’s the kind of cooperation I was hoping for. The automated tests have played through a win and a loss. In my first manual validation I found that new players needed a clearer explanation, so the M4 refinement adds a guide and a briefing before the timer starts. I also wanted someone who missed the explanation to be able to read it on their phone. Now their helper takes a nap while everybody else plays. The question I still need to answer in the living room is whether people can figure it out while they’re busy watching each other play.
+
+## My scorecard
+
+My observation so far is that **the first four milestones each took less than an hour to implement and together used less than 20% of my weekly Codex allowance on ChatGPT Plus**. Those are my estimates. The repository doesn’t have independent timing or usage telemetry. I’m talking about implementation here. Planning in ChatGPT and my hands-on validation are separate activities.
+
+M2 grew an extra step when we made room for fourteen. I’ve listed that work as M2.1, just as it appears in the backlog. I don’t have a separate figure for that step or a final time for this M4 session. The hours in the backlog are planning budgets.
+
+| Delivery and status | Codex model / effort | Implementation | Human time | Usage | Corrective prompts | What we built, checked and learned |
+| --- | --- | --- | --- | --- | --- | --- |
+| [M1](m1.md) · Approved | GPT-6 / — | <1 h¹ | — | — | — | Snowy village, fullscreen and animation. Chrome and a TV cast passed. Looking at the picture caught the floating sleigh. |
+| [M2](m2.md) · Approved | GPT-6 / — | <1 h¹ | — | — | — | QR lobby. Chrome filled eight seats and tested a ninth phone. We checked physical joining on the expanded version. |
+| [M2.1](m2-1.md) · Approved | GPT-6 / — | — | — | — | — | Fourteen in Chrome, three connected on the HDMI TV. A second row made room for names and faces. |
+| [M3](m3.md) · Approved | GPT-6 / — | <1 h¹ | — | — | — | Fourteen simulated joysticks and my two-player HDMI check. Trying the controls solo mattered, too. |
+| [M4](m4.md) · Implemented, host review pending | GPT-6.3 Astra / High¹ | — | — | — | — | Automated win, replay and five-minute timeout. Manual validation led to a briefing and phone Help. I still need to judge the difficulty on the TV. |
+
+¹ My reported estimates and current Codex settings. Earlier journal entries identify the model only as GPT-6. I haven’t filled in more precise versions or effort levels retroactively. A dash means I don’t have a separate measurement or record. It doesn’t mean zero. For future entries I’ll record elapsed implementation time separately from my own time, usage when I can measure it, and how many follow-up prompts I needed to correct the implementation.
+
+## A surprise for Christmas
+
+I want to try a **Secret Christmas Scavenger Hunt**. Before Christmas we’ll ask the cousins to send us pictures of toys, animals, things around the house and anything they think might secretly be magical. Give it a ridiculous name. What’s its superpower? The part we’ll keep a secret is what we’re going to do with their answers.
+
+Think Mad Libs meets game development. With a little help from AI, we’ll see if we can turn those ideas into recognizable, original characters, troublemakers, powers, collectibles, mission objectives and a funny Christmas backstory. I want that moment when somebody looks at the TV and realizes where a character came from. The photos, family details and personalized game content will stay private.
+
+Then I want to let them in on the experiment. What should happen next? We’ll take their ideas, work with AI and have an adult try out the changes between rounds. I hope the real surprise is how quickly they can go from playing the game to helping create it.
+
+Eventually I’d like to share a standalone Electron app for Mac and Windows. Someone should be able to install it, open it on the TV and have everybody scan the code on their phones. The browser version will still be there for development and hosting. Both ideas are on the [roadmap](../backlog.md).
+
+## Where I am today
+
+**This is amazing!**
+
+The amount of intelligence available to an individual at such an accessible cost is mind-blowing. I went for a walk with a podcast in my ears. Now I’m thinking about how close a purple troublemaker should be able to get to an elf carrying a Christmas present.
+
+What excites me is that I could imagine something ambitious in a field I knew very little about, learn enough to make informed decisions, describe what I wanted and see it take shape so quickly. I can have a conversation to learn, give a coding agent a real piece of work and then pick up my phone and decide for myself how it feels.
+
+That’s the shift I want to share with my family. And if we can save Christmas together in the process, even better.

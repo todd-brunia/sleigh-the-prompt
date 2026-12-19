@@ -4,11 +4,13 @@ import type {
   ClientEvents,
   Lobby,
   Positions,
+  RescueScene,
   ServerEvents,
 } from '../../shared/lobby'
 import type { HelperName } from '../../game/content/helpers'
 
 export function useLobby(display = false) {
+  const scene = useRef<RescueScene | undefined>(undefined)
   const positions = useRef<Positions>({})
   const [socket] = useState<Socket<ServerEvents, ClientEvents>>(() =>
     io({ autoConnect: false, auth: { display } }),
@@ -18,10 +20,11 @@ export function useLobby(display = false) {
   const [message, setMessage] = useState('')
   useEffect(() => {
     socket.on('lobby', (state) => {
-      if (!state.exploring) positions.current = {}
+      if (!state.exploring && !state.mission) positions.current = {}
       setLobby(state)
     })
-    socket.on('positions', (state) => {
+    socket.on('positions', (state, world) => {
+      scene.current = world
       positions.current = state
     })
     socket.on('joined', setJoined)
@@ -34,6 +37,7 @@ export function useLobby(display = false) {
     })
     socket.on('disconnect', () => {
       positions.current = {}
+      scene.current = undefined
       setLobby(undefined)
       setJoined(undefined)
       setMessage('')
@@ -68,5 +72,26 @@ export function useLobby(display = false) {
   function explore(active: boolean) {
     if (socket.connected) socket.emit('explore', active)
   }
-  return { lobby, joined, message, join, leave, positions, steer, explore }
+  function startRescue() {
+    if (socket.connected) socket.emit('startRescue')
+  }
+  function burst() {
+    if (socket.connected) socket.emit('burst')
+  }
+  return {
+    help(open: boolean) {
+      if (socket.connected) socket.emit('help', open)
+    },
+    startRescue,
+    burst,
+    scene,
+    lobby,
+    joined,
+    message,
+    join,
+    leave,
+    positions,
+    steer,
+    explore,
+  }
 }

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { helpers } from '../../game/content/helpers'
-import { Badge } from '../Badge'
+import { Onboarding } from './Onboarding'
+import { MissionDisplay } from './Mission'
+import { Badge, Icon } from '../Badge'
 import { useLobby } from '../network/useLobby'
 import { FrameStats } from '../rendering/FrameStats'
 import { lineup, lobbyCamera } from '../rendering/lineup'
@@ -12,8 +14,15 @@ import './style.css'
 const showStats = new URLSearchParams(location.search).has('perf')
 
 export function Display() {
-  const { lobby, explore, positions } = useLobby(true)
-  const playing = lobby?.exploring ?? false
+  const { lobby, explore, positions, scene, startRescue } = useLobby(true)
+  const mission = lobby?.mission
+  const playing = Boolean(lobby?.exploring || mission)
+  const [onboarding, setOnboarding] = useState<'guide' | 'briefing'>()
+  function rescue() {
+    setInvite(false)
+    setOnboarding(undefined)
+    startRescue()
+  }
   const [invite, setInvite] = useState(false)
   const players = (lobby?.players ?? []).map((name) =>
     helpers.find((helper) => helper.name === name)!,
@@ -36,7 +45,12 @@ export function Display() {
           <p>Open in a WebGL 2 browser with hardware acceleration enabled.</p>
         }
       >
-        <Scene players={players} positions={positions} playing={playing} />
+        <Scene
+          players={players}
+          positions={positions}
+          playing={playing}
+          rescueScene={mission ? scene : undefined}
+        />
         {showStats && <FrameStats output={output} />}
       </Canvas>
       {!playing && (
@@ -44,8 +58,36 @@ export function Display() {
           <span>Operation</span>Save Christmas
         </h1>
       )}
+      {!playing && players.length >= 2 && (
+        <p className="story">
+          The Humbug scattered Santa’s presents!
+          <br />
+          Load the sleigh together in five minutes.
+        </p>
+      )}
       {showStats && <output ref={output} />}
-      {playing && (
+      {onboarding && (
+        <Onboarding
+          mode={onboarding}
+          close={() => setOnboarding(undefined)}
+          start={rescue}
+          canStart={players.length >= 2 && Boolean(lobby) && !playing}
+        />
+      )}
+      {!playing && (
+        <button className="how-to" onClick={() => setOnboarding('guide')}>
+          ✦ How to play
+        </button>
+      )}
+      {mission && (
+        <MissionDisplay
+          mission={mission}
+          canReplay={players.length >= 2}
+          replay={rescue}
+          leave={() => explore(false)}
+        />
+      )}
+      {playing && !mission?.result && (
         <nav>
           <button onClick={() => explore(false)}>‹ Lobby</button>
           <button onClick={() => setInvite(!invite)} aria-expanded={invite}>
@@ -53,7 +95,7 @@ export function Display() {
           </button>
         </nav>
       )}
-      {(!playing || invite) && (
+      {(!playing || (invite && !mission?.result)) && (
         <aside aria-label="Join the village">
           {!lobby ? (
             'Connecting…'
@@ -79,16 +121,28 @@ export function Display() {
             </div>
           )}
           {!playing && lobby && (
-            <button
-              className="explore"
-              disabled={players.length === 0}
-              onClick={() => {
-                setInvite(false)
-                explore(true)
-              }}
-            >
-              Explore village
-            </button>
+            <>
+              <button
+                className="explore"
+                disabled={players.length < 2}
+                onClick={() => setOnboarding('briefing')}
+              >
+                Start rescue
+              </button>
+              <button
+                className="explore secondary"
+                disabled={players.length === 0}
+                onClick={() => {
+                  setInvite(false)
+                  explore(true)
+                }}
+              >
+                Explore village
+              </button>
+            </>
+          )}
+          {!playing && lobby && players.length === 1 && (
+            <small className="join-hint">Rescue needs 2 helpers</small>
           )}
           {!playing && lobby && players.length === 0 && (
             <small className="join-hint">Pick a helper to start</small>
@@ -97,10 +151,14 @@ export function Display() {
       )}
       <ul aria-label="Village helpers">
         {players.map((player, index) => {
+          const asleep = lobby?.sleeping.includes(player.name)
+          const status = mission?.helpers[player.name]
           const { offsetVh, topVh } = lineup(players.length, index)
           return (
             <li
               key={player.name + playing}
+              data-carrying={status?.carrying || undefined}
+              data-slowed={status?.slowed || undefined}
               id={`tag-${player.name}`}
               style={
                 playing
@@ -113,6 +171,17 @@ export function Display() {
             >
               <Badge helper={player} />
               <span>{player.name}</span>
+              {asleep && <em aria-label="Sleeping">Zzz</em>}
+              {status?.carrying && (
+                <b aria-label="Carrying a gift">
+                  <Icon name="gift" />
+                </b>
+              )}
+              {!asleep && status?.slowed && <b aria-label="Slowed">!</b>}
+              {!asleep &&
+                status?.delivered &&
+                !status.carrying &&
+                !status.slowed && <b aria-label="Delivered">✓</b>}
             </li>
           )
         })}

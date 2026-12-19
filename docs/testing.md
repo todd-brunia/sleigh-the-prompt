@@ -7,6 +7,35 @@ Use Node 24 and a local installation of Google Chrome. Run `npm ci` from a clean
 - `npm run test:e2e` starts an isolated development lobby on loopback port 5179. Run `TEST_PREVIEW=1 npm run test:e2e` after building to check the production files. The tests use Chrome at 1080p and touch-enabled phone pages. They check WebGL animation, fullscreen, the optional overlay, decoding a rendered QR, fourteen identities, label spacing at each count, a waiting fifteenth phone, slot reuse and the absence of TV renderer requests on phones.
 - Inspect the PNGs in test-results after each run. The test QR targets loopback. A real scan from a second device needs the LAN server.
 
+## M4 verification
+
+Vitest exercises contested pickup, one gift per helper, scoring, release, late arrivals, temporary protection, slowdown, stun range and recharge, clear patrol paths and sites, two- and fourteen-player scoring, deadlines and result stability. Live Socket.IO tests check start authority, the minimum team, socket-bound bursts and a carrier disconnect.
+
+The rescue Playwright flow uses Chrome touch events and a simulated teammate sending normal steering and burst requests. It checks portrait and landscape controls, simultaneous steering and action, pickup, delivery, TV reload, a six-gift win, replay and returning to the lobby.
+
+For an optional five-minute timeout and performance check, build first. Run these in separate terminals from the repository root, with other browser tests stopped.
+
+```sh
+HOST=127.0.0.1 PORT=4184 PUBLIC_ORIGIN=http://127.0.0.1:4184 npm run preview
+```
+
+```sh
+node tests/soak.ts
+```
+
+This runs one 1080p Chrome TV with fourteen simulated Socket.IO controllers steering across the starting rows and firing bursts. It samples the overlay about once a second, waits for defeat on the actual server clock and checks the automatic return with all seats intact. Inspect `test-results/soak` before another Playwright run. Stop the preview with Control-C. Other browser workloads can affect these measurements.
+
+## M4 host review
+
+1. Run the [production preview](../README.md#host-the-village) on the Mac with the HDMI TV at 1080p. Open the TV with `/?perf`, enter fullscreen and scan with two phones on the same Wi-Fi. Try Safari and Chrome. Confirm one player can practice but needs another helper to start a rescue.
+2. Open **How to play** and check that its pictures and instructions are readable from the couch. Choose **Start rescue**, read Holly’s briefing and optionally try **Read aloud**. Check that the subtitles remain visible if speech is unavailable. Use **Next**, **Back**, **Cancel** and **Skip & start**, and confirm the timer starts only when the team begins. Look for five minutes and a goal of six. From the couch, match both badges to the phones. See whether a new player can find a floating red gift and walk it to the gold line around the sleigh without coaching. Try passing over a second gift before delivering.
+3. Steer and tap **Snowburst** with a second thumb. Look for an expanding ring, nearby troublemakers in ice and a five-second recharge. Let one thaw and bump a carrier. Check the dropped gift, brief slowdown, teammate pickup and recovery. Try both phone orientations.
+4. Tap **Help** while steering with a gift. Check for **Zzz**, no movement or drops during a bump, and continued team progress. Walk through the sleeper and stand there. Choose **Resume Playing**, check for a clear spot and wait before dragging again. Try both phones sleeping together, then leave Help open through a result and replay. Check the shorter guide in exploration. Leave while carrying. A teammate should see the dropped gift and the same goal. Rejoin through **Invite**, pick a free helper and reload the TV. Check the timer keeps running. Try a real Wi-Fi interruption and allow time for disconnect detection.
+5. Finish the deliveries together. Check the result on TV and phones, then select **Play again**. Confirm a new timer, empty hands, ready buttons and a goal based on the new starting team. Let the next round expire. Look for the team total, automatic lobby return after 20 seconds and retained badges. Check **Lobby** during another game.
+6. Try a larger group if available. Record player count, usual FPS and dips, frame interval, draw calls and triangles, and any hard-to-read symbols, lag or frustration. Aim for sustained 30 FPS or better. Record the host’s verdict before starting M5.
+
+For rollback use the [separate worktree procedure](#rollback) with commit `5f94d6b` and directory `../sleigh-m3`. The ignored `dist-m3/` is a client backup only. Match the M3 client with its own server.
+
 ## M3 host review
 
 The automated suite covers movement speed and dead zone, malformed vectors, contact and sliding, a crowded square, the server timeout, socket ownership, departure, and the walk cycle. Playwright holds fourteen touch joysticks together and checks two independently moving controllers, touch cancellation, focus loss, departure while moving, rejoining and returning to the lobby.

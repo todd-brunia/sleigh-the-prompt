@@ -15,3 +15,13 @@ Prioritize recognizable silhouettes at couch distance. Frame an illuminated tree
 | M3 square and joystick journal images | Playwright Chrome screenshots of the built local app | Original captures, no edits. |
 
 The repository's original code and content are licensed under MIT. Third-party dependencies and assets retain their own licenses. For future additions, try the [Kenney Holiday Kit](https://kenney.nl/assets/holiday-kit) if a reusable model saves time. The publisher lists CC0. Verify the actual download, keep license records and record author, source link, license, changes and repository path before adding assets. Prefer local CC0 files and check dependency licenses and notice requirements before distribution.
+
+## M4 provenance
+
+The floating gifts, lighted planter, gold sleigh outline, purple troublemakers, ice shells and burst rings are original procedural geometry in `src/client/rendering`. The TV and phone use original CSS and the project’s gift and snowflake paths in `src/client/Badge.tsx`. The M4 journal images are unedited local Chrome captures without the join panel. No external art, audio or fonts were added.
+
+For M6 keep all source photographs, family information, private prompts and personalized assets outside this public repository and its published builds. Use generic fixtures for public demonstrations. Design recognizable, original stylized assets without reproducing branded characters.
+
+The onboarding uses the existing Holly badge, system emoji, CSS and browser speech synthesis. It adds no external media. Emoji and voices vary by device.
+
+The phone Help screen reuses the scenario illustrations. The Zzz marker uses original CSS and text. `docs/journey/m4-help.png` is an unedited local Playwright Chrome capture.

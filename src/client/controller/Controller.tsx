@@ -1,18 +1,32 @@
+import { scenario } from '../../game/content/scenario'
 import { helpers } from '../../game/content/helpers'
-import { Badge } from '../Badge'
+import { Badge, Icon } from '../Badge'
 import { useLobby } from '../network/useLobby'
 import { Joystick } from './Joystick'
 import './style.css'
 
 export function Controller() {
-  const { lobby, joined, message, join, leave, steer } = useLobby()
+  const { lobby, joined, message, join, leave, steer, burst, help } = useLobby()
   const me = helpers.find((helper) => helper.name === joined)
+  const mission = lobby?.mission
+  const status = me && mission?.helpers[me.name]
+  const asleep = me && lobby?.sleeping.includes(me.name)
   const full = lobby?.players.length === helpers.length
 
   return (
-    <main className={me && lobby?.exploring ? 'phone playing' : 'phone'}>
+    <main
+      className={
+        asleep
+          ? 'phone reading'
+          : me && mission && !mission.result
+            ? 'phone playing rescuing'
+            : me && lobby?.exploring
+              ? 'phone playing'
+              : 'phone'
+      }
+    >
       <header>Save Christmas</header>
-      <section aria-live="polite">
+      <section aria-live={mission && !mission.result ? 'off' : 'polite'}>
         {!lobby ? (
           <>
             <h1>Connecting…</h1>
@@ -20,14 +34,97 @@ export function Controller() {
           </>
         ) : me ? (
           <>
-            {lobby.exploring ? (
+            {mission?.result ? (
+              <>
+                <Badge helper={me} />
+                <h1>
+                  {mission.result === 'won' ? 'Christmas saved!' : 'Time’s up!'}
+                </h1>
+                <p>
+                  Your team loaded {mission.delivered} of {mission.target}{' '}
+                  presents.
+                </p>
+                <p>Watch the TV for another round.</p>
+              </>
+            ) : asleep ? (
+              <>
+                <h1>{me.name} is sleeping</h1>
+                <p>
+                  You're safe.{' '}
+                  {mission
+                    ? 'The team clock keeps ticking!'
+                    : 'Friends can still explore.'}
+                </p>
+                {mission && (
+                  <strong>
+                    {mission.delivered} of {mission.target} gifts loaded
+                    together
+                  </strong>
+                )}
+                <div className="help-steps">
+                  {(mission ? scenario.guide : scenario.practice).map(
+                    (step) => (
+                      <div key={step.title}>
+                        <span aria-hidden="true">{step.icon}</span>
+                        <div>
+                          <strong>{step.title}</strong>
+                          <br />
+                          {step.text}
+                        </div>
+                      </div>
+                    ),
+                  )}
+                </div>
+                <button className="resume" onClick={() => help(false)}>
+                  Resume Playing
+                </button>
+              </>
+            ) : lobby.exploring || mission ? (
               <>
                 <h1>
                   <Badge helper={me} />
                   {me.name}
                 </h1>
-                <p>Drag to move · Lift to stop</p>
-                <Joystick helper={me} steer={steer} />
+                {status ? (
+                  <>
+                    <p role="status" className="task">
+                      {status.slowed
+                        ? 'Bumped! Slow for a moment.'
+                        : status.carrying
+                          ? 'Take your gift to the sleigh!'
+                          : status.delivered
+                            ? 'Delivered! Nice work!'
+                            : 'Walk to a red gift!'}
+                    </p>
+                    <div className="controls">
+                      <Joystick helper={me} steer={steer} />
+                      <button
+                        className="burst"
+                        disabled={status.cooldownSeconds > 0}
+                        onPointerDown={(event) => {
+                          if (event.button === 0) burst()
+                        }}
+                        onClick={(event) => {
+                          if (event.detail === 0) burst()
+                        }}
+                      >
+                        <Icon name="snowflake" />
+                        Snowburst
+                        <small>
+                          {status.cooldownSeconds
+                            ? status.cooldownSeconds + 's'
+                            : 'Ready'}
+                        </small>
+                      </button>
+                    </div>
+                    <p>{scenario.hints.phone}</p>
+                  </>
+                ) : (
+                  <>
+                    <p>Drag to move · Lift to stop</p>
+                    <Joystick helper={me} steer={steer} />
+                  </>
+                )}
               </>
             ) : (
               <>
@@ -39,13 +136,21 @@ export function Controller() {
                   village
                 </p>
                 <p>
-                  Choose <strong>Explore village</strong> on the TV to start.
+                  Explore together or choose <strong>Start rescue</strong> on
+                  the TV with two or more helpers.
                 </p>
               </>
             )}
-            <button className="leave" onClick={leave}>
-              Leave village
-            </button>
+            <div className="phone-actions">
+              {!asleep && (lobby.exploring || (mission && !mission.result)) && (
+                <button className="help" onClick={() => help(true)}>
+                  Help
+                </button>
+              )}
+              <button className="leave" onClick={leave}>
+                Leave village
+              </button>
+            </div>
           </>
         ) : full ? (
           <>

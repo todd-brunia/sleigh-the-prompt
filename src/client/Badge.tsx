@@ -33,3 +33,11 @@ export function Badge({ helper }: { helper: Helper }) {
     </svg>
   )
 }
+
+export function Icon({ name }: { name: 'snowflake' | 'gift' }) {
+  return (
+    <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true">
+      <path d={paths[name]} fill="currentColor" />
+    </svg>
+  )
+}

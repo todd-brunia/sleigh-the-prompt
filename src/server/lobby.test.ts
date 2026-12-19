@@ -115,8 +115,10 @@ function nextPositions(display: Client) {
 test('the TV can explore with one helper and leaving resets the square', async () => {
   const tv = await connect(true)
   const phone = await connect()
-  const roster = nextLobby(tv)
+  const denied = nextLobby(tv)
   tv.emit('explore', true)
+  expect(await denied).toMatchObject({ players: [], exploring: false })
+  const roster = nextLobby(tv)
   phone.emit('join', 'Holly')
   expect(await roster).toMatchObject({ players: ['Holly'], exploring: false })
 
@@ -167,3 +169,196 @@ test('only the TV starts exploration, input is socket-bound and expires on silen
   b.disconnect()
   expect((await reset).exploring).toBe(false)
 })
+
+test('only a display with a team can start, joiners keep the goal and bursts belong to the sender', async () => {
+  const tv = await connect(true)
+  const [a, b, c] = await Promise.all([connect(), connect(), connect()])
+  const first = nextLobby(tv)
+  a.emit('join', 'Holly')
+  await first
+  const denied = nextLobby(tv)
+  tv.emit('startRescue')
+  expect((await denied).mission).toBeUndefined()
+  const second = nextLobby(tv)
+  b.emit('join', 'Pip')
+  expect((await second).mission).toBeUndefined()
+  const third = nextLobby(tv)
+  a.emit('startRescue')
+  c.emit('join', 'Spruce')
+  expect((await third).mission).toBeUndefined()
+  const started = nextLobby(tv)
+  tv.emit('startRescue')
+  expect((await started).mission).toMatchObject({
+    delivered: 0,
+    seconds: 300,
+    target: 9,
+  })
+  const burst = nextLobby(tv)
+  // @ts-expect-error A forged name must not change which helper fired.
+  a.emit('burst', 'Pip')
+  expect((await burst).mission?.helpers).toMatchObject({
+    Holly: { cooldownSeconds: 5 },
+    Pip: { cooldownSeconds: 0 },
+  })
+  const left = nextLobby(tv)
+  c.emit('leave')
+  expect((await left).mission?.target).toBe(9)
+  const retry = nextLobby(tv)
+  tv.emit('startRescue')
+  expect((await retry).mission?.target).toBe(9)
+  const rejoined = nextLobby(tv)
+  c.emit('join', 'Ginger')
+  expect(
+    (await rejoined).mission?.helpers.Holly?.cooldownSeconds,
+  ).toBeGreaterThan(0)
+  const empty = nextLobby(tv)
+  tv.emit('explore', false)
+  expect((await empty).mission).toBeUndefined()
+})
+
+test('disconnecting a carrier puts the gift back on the TV and keeps the starting target', async () => {
+  const tv = await connect(true)
+  const a = await connect()
+  const b = await connect()
+  const first = nextLobby(tv)
+  a.emit('join', 'Holly')
+  await first
+  const second = nextLobby(tv)
+  b.emit('join', 'Pip')
+  await second
+  const started = nextLobby(tv)
+  tv.emit('startRescue')
+  await started
+  const carry = new Promise<void>((resolve) => {
+    tv.on('lobby', (state) => {
+      if (state.mission?.helpers.Holly?.carrying) resolve()
+    })
+  })
+  const timer = setInterval(() => a.emit('steer', { x: 0, z: -1 }), 50)
+  try {
+    await carry
+  } finally {
+    clearInterval(timer)
+  }
+  const dropped = new Promise<void>((resolve) => {
+    tv.on('positions', (positions, scene) => {
+      if (
+        !positions.Holly &&
+        scene?.gifts.some((g) => g.x === -1.5 && g.z > 4.6)
+      )
+        resolve()
+    })
+  })
+  const left = nextLobby(tv)
+  a.disconnect()
+  expect(await left).toMatchObject({
+    players: ['Pip'],
+    mission: { target: 6, delivered: 0 },
+  })
+  await dropped
+})
+
+test('sleep clears held steering, rejects new actions and lets another player pass through', async () => {
+  const tv = await connect(true)
+  const a = await connect()
+  const b = await connect()
+  for (const [client, name] of [
+    [a, 'Holly'],
+    [b, 'Pip'],
+  ] as const) {
+    const roster = nextLobby(tv)
+    client.emit('join', name)
+    await roster
+  }
+  const started = nextLobby(tv)
+  tv.emit('startRescue')
+  await started
+  const asleep = nextLobby(tv)
+  a.emit('steer', { x: -1, z: 0 })
+  a.emit('help', true)
+  expect((await asleep).sleeping).toEqual(['Holly'])
+  const initial = (await nextPositions(tv)).Holly!
+  const timer = setInterval(() => {
+    a.emit('burst')
+    a.emit('steer', { x: 0, z: -1 })
+    b.emit('steer', { x: -1, z: 0 })
+  }, 50)
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 1200))
+    const after = await nextPositions(tv)
+    expect(after.Holly).toEqual(initial)
+    expect(after.Pip!.x).toBeLessThan(initial.x - 1.2)
+  } finally {
+    clearInterval(timer)
+  }
+  const awake = nextLobby(tv)
+  a.emit('help', false)
+  const state = await awake
+  expect(state.sleeping).toEqual([])
+  expect(state.mission?.helpers.Holly).toMatchObject({
+    cooldownSeconds: 0,
+    carrying: false,
+  })
+  expect(state.mission!.seconds).toBeLessThan(300)
+  expect((await nextPositions(tv)).Holly).toEqual(initial)
+  a.emit('steer', { x: 0, z: -1 })
+  await new Promise((resolve) => setTimeout(resolve, 120))
+  expect((await nextPositions(tv)).Holly!.z).toBeLessThan(initial.z)
+})
+
+test('a sleeping carrier ignores a passing patrol and wakes clear of a teammate', async () => {
+  const tv = await connect(true)
+  const a = await connect()
+  const b = await connect()
+  for (const [phone, name] of [
+    [a, 'Holly'],
+    [b, 'Pip'],
+  ] as const) {
+    const roster = nextLobby(tv)
+    phone.emit('join', name)
+    await roster
+  }
+  const start = nextLobby(tv)
+  tv.emit('startRescue')
+  await start
+  const carried = new Promise<void>((resolve) => {
+    tv.on('lobby', (state) => {
+      if (state.mission?.helpers.Holly?.carrying) resolve()
+    })
+  })
+  const steer = setInterval(() => a.emit('steer', { x: 0, z: -1 }), 50)
+  try {
+    await carried
+  } finally {
+    clearInterval(steer)
+  }
+  const sleep = nextLobby(tv)
+  a.emit('help', true)
+  await sleep
+  const location = (await nextPositions(tv)).Holly!
+  const crossing = new Promise<void>((resolve) => {
+    tv.on('positions', ({ Pip }, scene) => {
+      if (!Pip || !scene) return
+      b.emit('steer', { x: location.x - Pip.x, z: location.z - Pip.z })
+      const enemy = scene.enemies[0]
+      if (
+        Math.hypot(Pip.x - location.x, Pip.z - location.z) < 0.4 &&
+        enemy.x > -0.7 &&
+        enemy.x < 1
+      )
+        resolve()
+    })
+  })
+  await crossing
+  const awake = nextLobby(tv)
+  a.emit('help', false)
+  const state = await awake
+  expect(state.mission?.helpers.Holly).toMatchObject({
+    carrying: true,
+    slowed: false,
+  })
+  const after = await nextPositions(tv)
+  expect(
+    Math.hypot(after.Holly!.x - after.Pip!.x, after.Holly!.z - after.Pip!.z),
+  ).toBeGreaterThanOrEqual(1.2)
+}, 8000)

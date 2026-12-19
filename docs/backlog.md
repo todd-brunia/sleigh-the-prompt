@@ -1,25 +1,46 @@
 # Delivery backlog
 
-Use the approved order. Budget 20 hours plus up to ten for contingency, balancing and polish. Protect the complete rescue loop at M4. Stop after each delivery until the host validates it and approves the next one.
+Use the approved order. Budget the original M1–M7 work at 20 hours plus up to ten for contingency, balancing and polish. Protect the complete rescue loop at M4. Stop after each delivery until the host validates it and approves the next one.
 
 | Increment | Hours | Depends on | Acceptance | Verification |
 | --- | ---: | --- | --- | --- |
 | **M1 Christmas on the TV — approved** | 3 | Approved design | Fullscreen snowy village, illuminated cottages, decorated trees, hero, sleigh and animated snow at 1080p, at least 30 FPS on TV | Build, unit and Chrome tests passed. Cast to TV and approved by project owner. [Capture and measurements](journey/m1.md). |
 | **M2 Join the village — approved** | 2.5 | M1 | QR join, distinct identities, up to eight phones, graceful ninth rejection | Socket tests and Chrome QR scan with eight simulated controllers, ninth full screen and seat reuse passed. Physical join tested on M2.1. |
 | **M2.1 Room for fourteen — approved** | — | M2 | Keep the original lineup through eight, support fourteen distinct helpers in two rows and let a fifteenth wait | Socket tests, Chrome picker, QR, count transitions, seat reuse and 1080p capture review. The host connected three players with the TV attached via HDMI and observed no rendering slowdown. |
-| **M3 Move together — two-player TV playtest complete** | 3 | M2.1 | Authoritative joystick movement, solid scenery, safe stops after input loss | Movement, collisions, silence and recovery tests passed. Chrome exercised two and fourteen simultaneous touch controllers. The host reported acceptable performance with two players on an HDMI-connected TV. |
-| M4 Save Christmas | 4 | M3 | Timed collection, delivery, enemy, snowburst, win, loss and replay | Deterministic simulations and a physical playthrough |
+| **M3 Move together — approved** | 3 | M2.1 | Authoritative joystick movement, solid scenery, safe stops after input loss | Movement, collisions, silence and recovery tests passed. Chrome exercised two and fourteen simultaneous touch controllers. The host reported acceptable performance with two players on an HDMI-connected TV. |
+| **M4 Save Christmas — implemented, awaiting host review** | 4 | M3 | Timed collection, delivery, enemy, snowburst, win, loss and replay | Deterministic simulations, Chrome playthroughs and [physical playthrough pending](testing.md#m4-host-review) |
 | M5 Build together | 2 | M4 | Timed barriers and lanterns on valid sites with consistent conflict handling | Simultaneous placement tests and a build-to-rescue round |
-| M6 Family experiment | 1.5 | M4 | Add one new helper and enemy variant without infrastructure changes | Validate definitions, run regression suite and demonstrate both changes |
+| M6 Family experiment | 1.5 | M4 | Secret Christmas Scavenger Hunt. Add a helper and enemy variant through reusable content and scenario data | Validate definitions, test privately, demonstrate both variants and try a new idea between rounds |
 | M7 Gathering release | 4 | M5 and M6 | Audio, feedback, onboarding, reconnect and offline recovery | Three rounds, 30-minute device rehearsal and rollback within two minutes |
+| M8 Desktop packaging and distribution | TBD | M7 | Standalone Electron installers for Intel and Apple Silicon Macs and Windows, with phone joining intact | Test install, start, scan, play, quit and restart on each target. Verify the release workflow and browser regression suite. |
 
-## M3 review gate
+## M4 review gate
+
+The host reported that new players need clearer instructions. This M4 refinement adds an illustrated guide, a skippable briefing, optional speech and contextual hints. A TV host can start a rescue with 2–14 helpers. Each team gets five minutes to deliver three presents per starter. The round accepts late joiners, drops gifts on departure, and offers replay or a return to the lobby. Solo exploration remains available. See the [journal](journey/m4.md) for verification and performance observations.
+
+Node 24 clean install, strict production build, standalone Oxlint and 26 Vitest tests passed. All four Chrome tests passed against development and preview, including touch steering during a burst, a six-gift victory and replay. Two production Chrome runs exercised the five-minute timeout and automatic return with fourteen simulated controllers. The isolated run averaged 54.3 FPS at 1080p, with a minimum of 44.6. The earlier run overlapped other tests and had 14 samples below 30 FPS. The TV chunk still triggers a size warning at 919 kB before compression.
+
+The onboarding refinement passed 26 Vitest tests and all five Chrome tests against development and production. Browser tests covered the guide, briefing navigation, skip, cancellation, timer start and unavailable-speech fallback. The [physical playthrough](testing.md#m4-host-review), couch readability, balance for inexperienced players and sustained target-TV performance are pending. No approval for M5 or any later work is implied.
+
+The phone Help extension passed a clean build, 28 Vitest tests and six production Chrome tests. Two simulated phones checked independent and simultaneous sleep. Socket tests covered pass-through, ignored steering and actions, a sleeping carrier and safe wake placement. The host still needs to check Help on real phones.
+
+## Future work
+
+### M6 — Family experiment
+
+Plan the [Secret Christmas Scavenger Hunt](game-design.md#m6--secret-christmas-scavenger-hunt) before the gathering. Keep the surprise, original photographs, family details and personalized content private. Rehearse one helper, one enemy variant and a scenario using existing behaviors, with generic examples for public tests. Confirm the base game still works without private files and inspect the public changes and artifacts for leaks. Reveal the game at Christmas, then let the cousins suggest changes for an adult to test between rounds. The 1.5 hours above was the original variant experiment budget. Collection and preparation time are unestimated.
+
+### M8 — Desktop packaging and distribution
+
+After M7, bundle the renderer, assets and local game server in Electron. Start and stop the server with the application. Retain local multiplayer, QR joining from phones on the same network, and the existing npm browser development and hosting workflow. Plan automated GitHub Actions builds and GitHub Release distribution. Include a security review, signing and macOS notarization in the [packaging plan](architecture.md#m8-packaging-plan). Verify a clean installation on each platform, correct QR addressing, port release after exit, no orphan processes, valid signatures and no private content in installers. This work is outside the original budget.
+
+## M3 approval
 
 The first helper unlocks **Explore village** for solo testing. Up to fourteen players can join. The TV can return the team to the lobby. The server advances at 20 Hz and stops using steering after 250 ms of silence. Its 15 Hz position updates go to the TV. A lost connection can take longer to release a seat. Rejoining requires picking again. Full identity recovery remains in M7.
 
 Clean installation, strict TypeScript, production build, standalone Oxlint, 17 Vitest tests and three Chrome Playwright tests passed. The TV chunk still triggers a size warning at 913 kB before compression. A [1080p production capture](journey/m3.md) with fourteen joysticks held recorded 55.8 FPS. A separate 30-second simulation averaged 59.97 FPS on the final build. The earlier run included a 28.6 FPS sample.
 
-The two-player HDMI playtest was qualitative. [Physical disconnect recovery and sustained TV performance with larger groups](testing.md#m3-host-review) remain unconfirmed. M4 has not started and requires host approval.
+The two-player HDMI playtest was qualitative. [Physical disconnect recovery and sustained TV performance with larger groups](testing.md#m3-host-review) remain unconfirmed. The host manually validated and approved M3 at `5f94d6b` and authorized M4.
 
 ## M2 approval
 

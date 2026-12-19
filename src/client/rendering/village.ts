@@ -16,7 +16,7 @@ const snow = '#effaff',
 const colors = [red, gold, '#05b9aa', '#b747bf']
 const sides = [-1, 1]
 
-export function village(playing = false) {
+export function village(playing = false, rescuing = false) {
   const { add, group, finish } = shapes()
   const random = seededRandom(1225)
   const bulb = (
@@ -257,13 +257,19 @@ export function village(playing = false) {
     }
   }
   pine(tree.x, playing ? tree.z : -2, 9, true)
-  for (let i = 0; i < 13; i++)
-    gift(
-      i * 0.56 - 3.36,
-      (playing ? parcels.z - 0.45 : 1.1) + random() * 0.9,
-      0.45 + random() * 0.58,
-      i,
-    )
+  if (rescuing) {
+    // A snow-capped planter keeps the same footprint without decoy presents.
+    add('box', wood, 0, 0.28, parcels.z, parcels.width, 0.56, parcels.depth)
+    add('box', snow, 0, 0.6, parcels.z, parcels.width, 0.13, parcels.depth)
+    for (let i = -7; i <= 7; i++) bulb(i * 0.51, 0.38, parcels.z + 0.94, 0.16)
+  } else
+    for (let i = 0; i < 13; i++)
+      gift(
+        i * 0.56 - 3.36,
+        (playing ? parcels.z - 0.45 : 1.1) + random() * 0.9,
+        0.45 + random() * 0.58,
+        i,
+      )
   const cart = playing ? sleigh : { x: 3.15, z: 5 }
   shadow(cart.x, cart.z, 7, 5)
   // Sleigh with curled runners and a load of parcels.

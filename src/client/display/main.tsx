@@ -1,3 +1,4 @@
+import { SoundControls } from './SoundControls'
 import { BuildDisplay } from './BuildDisplay'
 import { useEffect, useRef, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
@@ -11,7 +12,9 @@ import { Canvas } from '@react-three/fiber'
 import { Scene } from '../rendering/Scene'
 import './style.css'
 
-const showStats = new URLSearchParams(location.search).has('perf')
+const options = new URLSearchParams(location.search)
+const showStats = options.has('perf')
+const light = options.has('light')
 
 export function Display() {
   const { lobby, positions, scene, command, scenario } = useLobby(true)
@@ -37,9 +40,9 @@ export function Display() {
     <main className={playing ? 'exploring' : ''}>
       <div className="moon" />
       <Canvas
-        dpr={1}
+        dpr={light ? 0.75 : 1}
         camera={lobbyCamera}
-        gl={{ antialias: true, alpha: true }}
+        gl={{ antialias: !light, alpha: true }}
         fallback={
           <p>Open in a WebGL 2 browser with hardware acceleration enabled.</p>
         }
@@ -116,7 +119,7 @@ export function Display() {
       {(!playing || (invite && !mission?.result)) && (
         <aside aria-label="Join the village">
           {!lobby ? (
-            'Connecting…'
+            'Connecting to village… Check the host and Wi-Fi.'
           ) : !lobby.controllerUrl ? (
             'Connect the host to Wi-Fi and restart.'
           ) : (
@@ -211,6 +214,7 @@ export function Display() {
             )
           })}
       </ul>
+      <SoundControls lobby={lobby} />
       {document.fullscreenEnabled && (
         <button
           className="fullscreen"

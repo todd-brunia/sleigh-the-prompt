@@ -39,6 +39,8 @@ export function useLobby(display = false) {
   const [socket] = useState<Socket<ServerEvents, ClientEvents>>(() =>
     io({
       autoConnect: false,
+      reconnectionDelayMax: 2_000,
+      timeout: 5_000,
       auth: (accept) =>
         accept({
           display,
@@ -72,6 +74,10 @@ export function useLobby(display = false) {
       setJoined(name)
     })
     socket.on('sessionEnded', () => {
+      if (token.current)
+        setMessage(
+          'That seat has ended or moved to another tab. Pick a free badge.',
+        )
       token.current = undefined
       saveSeat()
       setJoined(undefined)
@@ -92,7 +98,11 @@ export function useLobby(display = false) {
       setJoined(undefined)
       setMessage('')
     })
+    const retry = () => {
+      if (!socket.connected) socket.connect()
+    }
     const visibility = () => {
+      if (!document.hidden) retry()
       setVisible(!document.hidden)
       if (!display && socket.connected)
         socket.emit('presence', !document.hidden)
@@ -107,12 +117,14 @@ export function useLobby(display = false) {
             socket.volatile.emit('presence', true)
         }, 1_000)
     document.addEventListener('visibilitychange', visibility)
+    window.addEventListener('online', retry)
     window.addEventListener('pagehide', pageHide)
     window.addEventListener('pageshow', visibility)
     socket.connect()
     return () => {
       window.clearInterval(pulse)
       document.removeEventListener('visibilitychange', visibility)
+      window.removeEventListener('online', retry)
       window.removeEventListener('pagehide', pageHide)
       window.removeEventListener('pageshow', visibility)
       socket.removeAllListeners()
@@ -146,6 +158,7 @@ export function useLobby(display = false) {
     if (socket.connected) socket.emit('burst')
   }
   return {
+    recovering: !lobby && !!token.current,
     visible,
     scenario,
     choices,

@@ -567,3 +567,26 @@
     margin: 1rem auto 0;
   }
 }
+
+.phone :focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+.controller-settings label {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+.controller-settings input {
+  margin: 0;
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: #ffdc83;
+}
+.captain-menu summary {
+  box-sizing: border-box;
+  min-height: 44px;
+  line-height: 34px;
+}

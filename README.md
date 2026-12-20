@@ -4,7 +4,9 @@ A family experiment in AI-assisted game development. We're building **Operation:
 
 ![The first 3D village with a Christmas helper, sleigh and illuminated tree](docs/journey/m1.png)
 
-The host [tested M5 Build Together in single-player mode and approved it](docs/journey/m5.md#host-validation-and-approval). M6 adds **Cookie Caper**, a fictional scavenger hunt ready for host review. Play either rescue solo or with up to thirteen friends.
+The host [approved M7 after solo testing](docs/journey/m7.md#time-and-approval). It adds an original waltz, action sounds, Starlight celebrations and new pickup locations on replay. Both public adventures work over local Wi-Fi without internet after setup. The group gathering rehearsal remains available.
+
+[Christmas gathering checklist, three-round rehearsal and two-minute rollback](docs/gathering.md)
 
 [Read the story behind Sleigh the Prompt and follow the experiment’s scorecard](docs/journey/THE_STORY.md).
 
@@ -19,7 +21,7 @@ npm run build
 npm run preview
 ```
 
-1. Open the printed TV URL in Chrome with hardware acceleration enabled. Move the window to the TV and click the top-right fullscreen button. Press Escape to return.
+1. Open the printed TV URL in Chrome with hardware acceleration enabled. Move the window to the TV. Click **Enable sound**, then the top-right fullscreen button. **Music on** switches to effects alone. **Mute** stops the game mix. Enable sound again after hiding or reloading the TV tab. Press Escape to return.
 2. Scan the TV QR and pick a helper. The first available helper is captain. Once the TV is open and fullscreen, the captain can run the game from their phone.
 3. Choose an **Adventure** on the captain’s phone. **Save Christmas** is the default. Tap **Start rescue** with one or more active phones, or **Explore village** for untimed practice. The captain can advance or skip the guide’s briefing. During play, the **Captain** menu can show the join QR, restart the rescue or return to the lobby.
 4. Build together for **60 seconds**. Pick a candy cane or lantern, tap a number matching the TV, then tap **Build**. Try a new spot or tool with **Replace mine**. Everyone can build at once. The captain can choose **Finish building** in the Captain menu when the team is ready.
@@ -36,7 +38,7 @@ Try [creating a private adventure](docs/content.md) with the [reusable Codex pro
 
 For **Save Christmas**, pick a helper and tap **Start rescue** on your phone. You’re the captain. For a quick test, tap **Skip & start**, then **Captain → Finish building**. You have five minutes to deliver three gifts, one per wave. Tap **Snowburst** near the last gift to thaw it.
 
-Want company? Choose **Captain → Show QR on TV**. Friends who join before rescue starts count toward the goal. Friends who join during rescue can help with your three gifts. **Play again** gives you a fresh round with the current group.
+Want company? Choose **Captain → Show QR on TV**. Friends who join before rescue starts count toward the goal. Friends who join during rescue can help with your three gifts. **Play again** rotates pickup sites and starts a fresh round with the current group. Return to the lobby to restore the opening layout.
 
 ### Guard the purple trails
 
@@ -54,6 +56,8 @@ The Humbug has scattered Santa’s presents. You have **five minutes** to load *
 - A bump slows you briefly and drops your gift. Anyone can grab it. Nobody sits out.
 - Tap **Help** on your phone for illustrated instructions. Your helper sleeps safely with a **Zzz** while the team keeps playing. **Resume Playing** wakes you. Drag again to move.
 - Watch the TV count and clock. After a win or timeout the captain can choose **Play again** or **Back to lobby**. The team returns to the lobby automatically after 20 seconds. **Back to lobby** ends a round early.
+
+On older graphics hardware, try `/?light` for a lighter 3D scene with full-resolution labels. Combine it with measurements at `/?light&perf`.
 
 For the optional developer overlay open the TV path `/?perf`. It samples FPS and average frame interval once per second and shows the previous frame's draw calls and triangles. Return to `/` to hide it.
 
@@ -81,6 +85,7 @@ Use `npm run dev` for Vite development on port 5173. Preview serves the local bu
 - [Development journal — save Christmas](docs/journey/m4.md)
 - [Development journal — build together](docs/journey/m5.md)
 - [Development journal — family experiment](docs/journey/m6.md)
+- [Development journal — gathering release](docs/journey/m7.md)
 
 ## License
 

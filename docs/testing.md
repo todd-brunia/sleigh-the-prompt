@@ -7,6 +7,24 @@ Use Node 24 and a local installation of Google Chrome. Run `npm ci` from a clean
 - `npm run test:e2e` starts an isolated development lobby on loopback port 5179. Run `TEST_PREVIEW=1 npm run test:e2e` after building to check the production files. The tests use Chrome at 1080p and touch-enabled phone pages. They check WebGL animation, fullscreen, the optional overlay, decoding a rendered QR, fourteen identities, label spacing at each count, a waiting fifteenth phone, slot reuse and the absence of TV renderer requests on phones.
 - Inspect the PNGs in test-results after each run. The test QR targets loopback. A real scan from a second device needs the LAN server.
 
+## M7 host review
+
+Use the [Christmas gathering checklist](gathering.md) for the 30-minute device rehearsal, three rounds, offline play, HDMI performance and timed rollback. Simulated controllers cannot sign off on these checks.
+
+The Chrome suite includes three consecutive wins with different opening locations, offline request filtering, a lost phone transport while reading Help, seat expiry, joystick preference, reduced motion, lower resolution and a Web Audio signal check. The browser test server uses a five-second reservation. Normal hosts allow about two minutes.
+
+For the extended automated rehearsal, build first and use two terminals. Keep other work off the machine when measuring frame rate.
+
+```sh
+HOST=127.0.0.1 PORT=4184 PUBLIC_ORIGIN=http://127.0.0.1:4184 npm run preview
+```
+
+```sh
+node tests/soak.ts --rehearsal
+```
+
+This alternates the public adventures in one 1080p Chrome tab with sound, fourteen simulated controllers and all sites occupied. It waits for real build deadlines, five-minute timeouts and lobby returns for at least three rounds and 30 minutes. The players steer in rows to keep the timeout deterministic. Use `--light` to exercise the lower-resolution path. The final captures are under `playwright-report/soak/`. Stop the preview afterwards.
+
 ## M6 host review
 
 Use the [production preview](../README.md#host-the-village) on a trusted network. One phone is enough. For performance, use the TV path `/?perf` at 1080p and note sustained FPS and any dips below 30. Allow around seven minutes for the first round.
@@ -60,7 +78,7 @@ HOST=127.0.0.1 PORT=4184 PUBLIC_ORIGIN=http://127.0.0.1:4184 npm run preview
 node tests/soak.ts
 ```
 
-This runs one 1080p Chrome TV with fourteen simulated Socket.IO controllers steering across the starting rows and firing bursts. It samples the overlay about once a second, waits for defeat on the actual server clock and checks the automatic return with all seats intact. Inspect `test-results/soak` before another Playwright run. Stop the preview with Control-C. Other browser workloads can affect these measurements. Append `--sample-only` for the full build minute followed by about 30 seconds of rescue rendering without waiting for timeout.
+This runs one 1080p Chrome TV with fourteen simulated Socket.IO controllers steering across the starting rows and firing bursts. It samples the overlay about once a second, waits for defeat on the actual server clock and checks the automatic return with all seats intact. Inspect `playwright-report/soak` before another Playwright run. Stop the preview with Control-C. Other browser workloads can affect these measurements. Append `--sample-only` for the full build minute followed by about 30 seconds of rescue rendering without waiting for timeout.
 
 ## M4 host review
 

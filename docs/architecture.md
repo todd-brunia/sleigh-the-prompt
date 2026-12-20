@@ -27,6 +27,9 @@ The village supports untimed exploration and a timed rescue on the same server. 
 | 21 | A single active helper can start, finish building, restart and replay | Supersedes the two-player minimum in ADRs 15 and 19. Use the existing starter count for all 1–14 players. No solo flag or separate room is needed, so a friend can join an ongoing rescue. |
 | 22 | One validated scenario per lobby | Keep seat IDs and symbols fixed. Resolve costumes, briefing and tuning from the selected data. Reuse the simulation, sites and controller intents. |
 | 23 | Load a private adventure only at preview startup | The host explicitly supplies an external JSON file. Public builds and normal launches have no private inputs. A separate process lets an adult compare revisions and keep a known-good round running. |
+| 24 | One opt-in TV mix with local synthesis | The TV compares reliable snapshots for action cues. Phones send the same intents as before. Music and effects add no network requests. Only locally advertised English speech voices can read a briefing. |
+| 25 | Rotate approved pickup sites on replay | The server advances an index after a result and resets it at the lobby. The pure scenario transformation leaves the authored data, quotas and difficulty intact. |
+| 26 | Optional lower-resolution rendering | The TV query flag `light` uses a pixel ratio of 0.75 and disables antialiasing on the scene. Labels, QR and controls retain CSS resolution. No changes to simulation frequency. |
 
 ## Module map
 
@@ -73,6 +76,12 @@ Launch transfers confirmed placements into the round. Enemy steps check the prop
 Only an active phone captain can send a successful `selectScenario` in the idle lobby. Unknown IDs and out-of-phase requests have no effect. The server emits a reliable `scenario` event at connection and on change, ahead of the corresponding lobby snapshot. Normal lobby updates carry only the ID, and movement frames carry no content definitions. A recovered seat still uses its original key. Releasing the last seat restores the first public scenario.
 
 `startRound` retains the chosen rules. The target is the number of starters times the wave count. Enemies, structures, power and wave sites use those rules throughout. The browser derives a cast and guide once per selection in `src/client/adventure.ts`. Models bake optional accents into existing instanced shapes. Reuse the [authoring workflow](content.md) for variants.
+
+## M7 gathering
+
+`src/server/mission.ts` adds counts of loose items, frozen items and stunned enemies. The TV derives changes from the reliable lobby stream. Joining a session in progress establishes the baseline without replaying earlier sounds. Simultaneous identical cues merge. A delivery that finishes a wave or round gets the corresponding musical phrase. Effects are best effort and never drive the game. The music scheduler uses the Web Audio clock. A gain control softens it for dialogue and results. Hiding the TV or muting closes the context and clears its timer. Read-aloud remains separately controlled. The presentation uses CSS for the new effects and honors reduced motion without adding 3D draw calls.
+
+A replaced socket loses control and receives a seat-ended event so its tab can return to the picker. Repeated absence does not renew a reservation. Reconnection and foreground pulses check expiry even between cleanup ticks. The phone keeps its stick choice in tab storage when available. A return online prompts a connection attempt. A resize or offline event cancels the current drag. The trusted local server and Wi-Fi are still required. Server restart intentionally starts a new lobby. See the [rehearsal and rollback procedure](gathering.md).
 
 ## M8 packaging plan
 

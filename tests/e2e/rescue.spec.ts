@@ -48,7 +48,7 @@ test('one player can build, rescue all three gifts and replay from the TV', asyn
   page,
   baseURL,
 }, info) => {
-  test.setTimeout(85000)
+  test.setTimeout(230000)
   await page.goto('/')
   const start = page.getByRole('button', { name: 'Start rescue' })
   await expect(start).toBeDisabled()
@@ -59,16 +59,39 @@ test('one player can build, rescue all three gifts and replay from the TV', asyn
     await expect(page.getByRole('listitem')).toHaveCount(1)
     await start.click()
     await page.getByRole('button', { name: 'Skip & start' }).click()
-    await page.getByRole('button', { name: 'Finish building' }).click()
-    await expect(page.locator('.score')).toContainText('0 / 3')
-    await page.screenshot({ path: info.outputPath('solo-rescue.png') })
-    drivePip(player, observer)
-    const replay = page.getByRole('button', { name: 'Play again' })
-    await expect(replay).toBeEnabled({ timeout: 70000 })
-    await expect(page.locator('.result')).toContainText('3 of 3')
-    observer.off('positions')
-    await replay.click()
-    await expect(page.locator('.site')).toHaveCount(14)
+    const openings = new Set<string>()
+    for (let round = 0; round < 3; round++) {
+      const firstSite = new Promise<string>((resolve) => {
+        const inspect: ServerEvents['positions'] = (_, scene) => {
+          if (!scene?.gifts.length) return
+          observer.off('positions', inspect)
+          resolve(JSON.stringify(scene.gifts[0]))
+        }
+        observer.on('positions', inspect)
+      })
+      await page.getByRole('button', { name: 'Finish building' }).click()
+      await expect(page.locator('.score')).toContainText('0 / 3')
+      openings.add(await firstSite)
+      if (round === 0) {
+        await expect(page.locator('#tag-Pip')).toHaveAttribute('data-dock', 'right')
+        await page.waitForTimeout(600)
+        await page.screenshot({ path: info.outputPath('solo-rescue.png') })
+      }
+      drivePip(player, observer)
+      const replay = page.getByRole('button', { name: 'Play again' })
+      await expect(replay).toBeEnabled({ timeout: 70000 })
+      await expect(page.locator('.result')).toContainText('3 of 3')
+      await expect(page.locator('.starlight i')).toHaveCount(24)
+      observer.off('positions')
+      player.off('lobby')
+      if (round === 0) {
+        await page.waitForTimeout(1400)
+        await page.screenshot({ path: info.outputPath('starlight.png') })
+      }
+      await replay.click()
+      await expect(page.locator('.site')).toHaveCount(14)
+    }
+    expect(openings.size).toBe(3)
     await page.getByRole('button', { name: /Lobby/ }).click()
     await expect(start).toBeEnabled()
   } finally {

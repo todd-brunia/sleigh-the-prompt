@@ -35,3 +35,9 @@ The striped barriers, snow-capped lanterns, light rings and patrol dots are orig
 ## M6 provenance
 
 Waffles the rabbit, Crumbot the wind-up vacuum, the cookie, bow, key and flour ring are original procedural models and colors in `src/client/rendering` and `src/game/content/cookie-caper.ts`. The cookie icon in `src/client/Badge.tsx` is an original SVG path. The guide also uses system emoji. The examples are fictional. No reference photographs, external models or generated textures were used. The public journal images `m6-hunt.png` and `m6-captain.png` are unedited local Playwright Chrome captures of Cookie Caper without the join panel.
+
+## M7 provenance
+
+The Lantern waltz, its two variations in the accompaniment and melody, distant bells, wood knocks, snow, pickup and result phrases are original to this project. `src/client/display/sound.ts` contains the note sequences and synthesizes the sounds locally with Web Audio oscillators, envelopes and filtered noise. No recordings, samples, external arrangements or voice files are bundled. Optional read-aloud uses a device-provided local English voice. It stays disabled when none is available.
+
+The Starlight sparks, wave markers, gold stars and result transitions use original CSS, system text glyphs and the existing art. The local comparison sketches used original synthesized music and effects and the M6 hunt screenshot. They are outside the production build. The journal images `m7-opening.png` and `m7-starlight.png` are unedited Chrome Playwright captures of the public adventure without the QR or network address. Original project assets follow the repository MIT license.

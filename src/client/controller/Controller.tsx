@@ -22,10 +22,25 @@ export function Controller() {
     burst,
     build,
     help,
+    recovering,
     visible,
     command,
   } = useLobby()
-  const [floating, setFloating] = useState(false)
+  const [floating, setFloating] = useState(() => {
+    try {
+      return sessionStorage.getItem('sleigh-floating') === 'true'
+    } catch {
+      return false
+    }
+  })
+  function toggleStick() {
+    setFloating(!floating)
+    try {
+      sessionStorage.setItem('sleigh-floating', String(!floating))
+    } catch {
+      // The in-memory choice still lasts until reload.
+    }
+  }
   const [keepAwake, setKeepAwake] = useState(false)
   const [wakeDenied, setWakeDenied] = useState(false)
   const wakeUnavailable = useCallback(() => {
@@ -68,7 +83,10 @@ export function Controller() {
       >
         {!lobby ? (
           <>
-            <h1>Connecting…</h1>
+            <h1>{recovering ? 'Reconnecting…' : 'Connecting…'}</h1>
+            {recovering && (
+              <p>Keep this tab open. Your spot waits about two minutes.</p>
+            )}
             <p>Stay on the same Wi-Fi as the TV.</p>
           </>
         ) : me && !online ? (
@@ -146,9 +164,11 @@ export function Controller() {
                           ? `Take your ${item.name} to the sleigh!`
                           : status.delivered
                             ? 'Delivered! Nice work!'
-                            : mission && scenario.waves[mission.wave].frozen
-                              ? scenario.hints.thaw
-                              : `Walk to a ${item.description}!`}
+                            : mission?.loose === 0
+                              ? 'Protect the carriers! Freeze patrols.'
+                              : mission?.frozen
+                                ? scenario.hints.thaw
+                                : `Walk to a ${item.description}!`}
                     </p>
                     <div className="controls">
                       <Joystick helper={me} steer={steer} floating={floating} />
@@ -185,9 +205,10 @@ export function Controller() {
                   <p>You’re the captain.</p>
                 ) : (
                   <p>
-                    {helpers.find((h) => h.name === lobby.captain)?.label ??
-                      'Your captain'}{' '}
-                    can start from their phone.
+                    {lobby.briefingPage !== undefined
+                      ? scenario.briefing[lobby.briefingPage]
+                      : (helpers.find((h) => h.name === lobby.captain)?.label ??
+                          'Your captain') + ' can start from their phone.'}
                   </p>
                 )}
                 <div className="controller-settings">
@@ -195,7 +216,7 @@ export function Controller() {
                     <input
                       type="checkbox"
                       checked={floating}
-                      onChange={(e) => setFloating(e.target.checked)}
+                      onChange={toggleStick}
                     />{' '}
                     Floating joystick
                   </label>
@@ -232,7 +253,7 @@ export function Controller() {
                 </button>
               )}
               {!asleep && (lobby.exploring || (mission && !mission.result)) && (
-                <button onClick={() => setFloating(!floating)}>
+                <button onClick={toggleStick}>
                   {floating ? 'Fixed stick' : 'Floating stick'}
                 </button>
               )}

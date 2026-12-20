@@ -27,7 +27,7 @@ export function adventure(s: Scenario) {
     building: {
       guide: s.buildingTip,
       instructions:
-        'Pick a tool and a number on your phone · ? Preview · ✓ Built · One per helper',
+        'Pick a tool and number · Tap Build to confirm · One per helper',
       countdown: `Get ready! Drag to collect ${item.plural} when the rescue starts.`,
     },
     buildGuide: [

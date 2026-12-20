@@ -29,6 +29,9 @@ export interface Mission {
   target: number
   delivered: number
   seconds: number
+  loose: number
+  frozen: number
+  stunned: number
   wave: number
   result?: 'won' | 'lost'
   helpers: Partial<Record<HelperName, HelperStatus>>

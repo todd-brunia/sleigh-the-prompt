@@ -51,6 +51,29 @@ export function newcomer(now: number): HelperState {
   }
 }
 
+// Keep the authored opening. On replay, shift along the ordered sites,
+// including the four remaining clear spots so even a full team gets a change.
+export function replayScenario(scenario: Scenario, replay: number): Scenario {
+  if (!replay) return scenario
+  const offset = replay % giftSites.length
+  return {
+    ...scenario,
+    waves: scenario.waves.map((wave) => {
+      const order = [
+        ...wave.sites,
+        ...giftSites.map((_, i) => i).filter((i) => !wave.sites.includes(i)),
+      ]
+      return {
+        ...wave,
+        sites: [...order.slice(offset), ...order.slice(0, offset)].slice(
+          0,
+          wave.sites.length,
+        ),
+      }
+    }),
+  }
+}
+
 export function startRound(
   names: HelperName[],
   now: number,

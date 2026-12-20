@@ -575,3 +575,66 @@ test('only the active captain chooses, only in the lobby, with stable seats and 
   other.emit('selectScenario', 'christmas')
   expect((await back).scenarioId).toBe('christmas')
 })
+
+test('the old tab returns to the picker and cannot steer or end the new session', async () => {
+  const first = await connect(false, true)
+  const token = new Promise<string | undefined>((resolve) =>
+    first.once('joined', (_, key) => resolve(key)),
+  )
+  first.emit('join', 'Pip')
+  const moved = new Promise<void>((resolve) =>
+    first.once('sessionEnded', resolve),
+  )
+  const second: Client = io(url, {
+    auth: { recover: true, token: await token },
+    forceNew: true,
+  })
+  clients.push(second)
+  expect(await nextJoin(second)).toBe('Pip')
+  await moved
+  first.emit('leave')
+  first.emit('captain', 'briefing')
+  const joined = nextJoin(first)
+  first.emit('join', 'Holly')
+  expect(await joined).toBe('Holly')
+  const start = new Promise<Lobby>((resolve) =>
+    second.on('lobby', (s) => {
+      if (s.exploring) resolve(s)
+    }),
+  )
+  second.emit('captain', 'practice')
+  expect(await start).toMatchObject({
+    captain: 'Pip',
+    exploring: true,
+    players: ['Pip', 'Holly'],
+  })
+})
+
+test('renewal after the reservation deadline cannot revive an expired seat', async () => {
+  const phone = await connect(false, true)
+  const joined = nextJoin(phone)
+  phone.emit('join', 'Pip')
+  await joined
+  const asleep = new Promise<void>((resolve) =>
+    phone.on('lobby', (s) => {
+      if (!s.online.length) resolve()
+    }),
+  )
+  phone.emit('presence', false)
+  await asleep
+  const ended = new Promise<void>((resolve) =>
+    phone.once('sessionEnded', resolve),
+  )
+  const clock = vi
+    .spyOn(performance, 'now')
+    .mockReturnValue(performance.now() + 120_001)
+  try {
+    phone.emit('presence', true)
+    await ended
+    const reclaimed = nextJoin(phone)
+    phone.emit('join', 'Holly')
+    expect(await reclaimed).toBe('Holly')
+  } finally {
+    clock.mockRestore()
+  }
+})

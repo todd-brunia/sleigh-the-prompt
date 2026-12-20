@@ -80,6 +80,8 @@ export function Joystick({
     ] as const)
       surface.addEventListener(event, release, options)
     window.addEventListener('blur', stop, options)
+    window.addEventListener('offline', stop, options)
+    window.addEventListener('resize', stop, options)
     window.addEventListener('pagehide', stop, options)
     document.addEventListener('visibilitychange', stop, options)
     return () => {

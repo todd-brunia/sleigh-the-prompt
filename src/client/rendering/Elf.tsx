@@ -161,7 +161,18 @@ export function Elf({
         (dx < 1.8 && behind > 0 && behind < 4.5)
       )
     })
-    tag.classList.toggle('compact', crowded)
+    // When a loose parcel projects just behind a lone helper's hat,
+    // dock the smaller badge alongside the hat, away from the parcel.
+    const behindHat =
+      !crowded &&
+      rescueScene?.current?.gifts.find((gift) => {
+        const gap = target.z - gift.z
+        return gap > 1.15 && gap < 4 && Math.abs(target.x - gift.x) < 1.35
+      })
+    tag.classList.toggle('compact', crowded || !!behindHat)
+    const side = behindHat && (behindHat.x > target.x ? 'left' : 'right')
+    if (side && tag.dataset.dock !== side) tag.dataset.dock = side
+    if (!side && tag.dataset.dock) delete tag.dataset.dock
   })
   return (
     <group

@@ -48,7 +48,7 @@ export function briefing(s: Scenario) {
   return [
     s.introduction,
     `We have ${rescue.durationMs / 60000} minutes to load ${count} ${count === 1 ? item.name : item.plural} for each starting helper. Everyone shares the goal!`,
-    `First we have ${building.durationMs / 1000} seconds to build! Pick a number on your phone. ${structures.barrier.label} turns patrols back. ${structures.lantern.label} slows them down.`,
+    `First we have ${building.durationMs / 1000} seconds to build! Choose a tool and number on your phone, then tap Build. ${structures.barrier.label} turns patrols back. ${structures.lantern.label} slows them down.`,
     s.instructions,
     `Tap ${ability.name} to freeze nearby ${enemy.name} patrols${ice}. If bumped, grab your ${item.name} again when you speed up!`,
   ]

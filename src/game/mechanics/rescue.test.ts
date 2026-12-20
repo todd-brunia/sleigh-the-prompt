@@ -1,3 +1,5 @@
+import { classic } from '../content/scenario'
+import { cookieCaper } from '../content/cookie-caper'
 import { expect, test } from 'vitest'
 import { helpers, type HelperName } from '../content/helpers'
 import { giftSites, rescue } from '../content/rescue'
@@ -6,6 +8,7 @@ import { helperRadius, stepMs, type Point } from './movement'
 import {
   advanceRound,
   atSleigh,
+  replayScenario,
   rescueSteering,
   newcomer,
   releaseGift,
@@ -164,5 +167,27 @@ test('all sites and patrolling enemies stay on clear ground outside the sleigh',
   for (let now = 0; now < rescue.durationMs; now += stepMs) {
     round = advanceRound(round, new Map(), nobody, now)
     if (!round.enemies.every(clear)) throw Error('Blocked patrol at ' + now)
+  }
+})
+
+test('every replay keeps sites clear and distinct, from solo to a full village', () => {
+  for (const story of [classic, cookieCaper]) {
+    expect(replayScenario(story, 0)).toBe(story)
+    for (let n = 1; n <= giftSites.length; n++) {
+      const previous = replayScenario(story, n - 1)
+      const replay = replayScenario(story, n)
+      for (const [i, wave] of replay.waves.entries()) {
+        expect(new Set(wave.sites).size).toBe(14)
+        expect(wave).toEqual({ ...story.waves[i], sites: wave.sites })
+        for (let count = 1; count <= 14; count++) {
+          const sites = wave.sites.slice(0, count)
+          expect(sites).not.toContain(previous.waves[i].sites[0])
+          expect(sites.map((site) => giftSites[site]).some(atSleigh)).toBe(
+            false,
+          )
+        }
+      }
+    }
+    expect(replayScenario(story, giftSites.length)).toEqual(story)
   }
 })

@@ -51,3 +51,11 @@ Reveal the personalized adventure at the gathering. Invite the cousins to invent
 The active phone captain picks in the lobby. The TV shows the title, backstory, objective and new costumes before anyone starts. A helper keeps their symbol through changes. Start locks the choice through briefing, preparation, rescue and replay. Returning to the lobby allows another choice. When the last seat is released the game returns to Save Christmas.
 
 [Cookie Caper](content.md) is the fictional rehearsal. Waffles gives a wind-up vacuum a little too much Christmas magic. Crumbot scatters Santa’s snack. Set a Sugar gate or Honey lamp before Crumbot comes through. Bring one golden cookie per starter to the sleigh, then use Flour Puff to thaw a second batch. The whole team can work on every cookie. The five-minute clock, familiar controls, recovery, Help and optional narration carry over.
+
+## M7 — Gathering Release
+
+The host chose Lantern waltz, bells and wood, Starlight and a familiar first round. The TV starts silent. Enable sound on the TV before handing control to the captain. Music softens during the briefing and result. Turn off music for action sounds alone, or mute the game mix. The separate opt-in narrator uses a local English voice. Instructions and goals remain visible without sound. Phones stay quiet.
+
+The briefing names each step. Everyone can read the current message on their phone. A numbered title introduces each wave without stopping play. Look for sparks on confirmed builds and pickups and a bright count when the sleigh fills. If every remaining item is in someone’s hands, other helpers can cover the carriers. The final delivery brings golden stars and a rising phrase. A timeout gives the shared total and a tip based on ice or progress. Reduced motion keeps the new celebrations still.
+
+**Play again** after either result moves each wave one place along an ordered list of clear sites. A full team gets a different set too. **Restart rescue** keeps the current layout. A trip back to the lobby restores the original opening. All timers, target rules, speeds and protections carry over from M6.

@@ -23,19 +23,35 @@ export function Onboarding({
   const [speechError, setSpeechError] = useState(false)
   const title = useRef<HTMLHeadingElement>(null)
   const card = useRef<HTMLDivElement>(null)
-  const available =
+  const supported =
     typeof window.speechSynthesis !== 'undefined' &&
     typeof window.SpeechSynthesisUtterance !== 'undefined'
+  const [voice, setVoice] = useState<SpeechSynthesisVoice>()
+  useEffect(() => {
+    if (!supported) return
+    const refresh = () =>
+      setVoice(
+        window.speechSynthesis
+          .getVoices()
+          .find((v) => v.localService && /^en(-|$)/i.test(v.lang)),
+      )
+    refresh()
+    window.speechSynthesis.addEventListener('voiceschanged', refresh)
+    return () =>
+      window.speechSynthesis.removeEventListener('voiceschanged', refresh)
+  }, [supported])
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null
     title.current?.focus()
     return () => previous?.focus()
   }, [])
   useEffect(() => {
-    if (!speech || !available || mode !== 'briefing') return
+    if (!speech || !voice || mode !== 'briefing') return
     window.speechSynthesis.cancel()
     try {
       const utterance = new SpeechSynthesisUtterance(scenario.briefing[page])
+      utterance.voice = voice
+      utterance.lang = voice.lang
       utterance.onerror = (event) => {
         if (event.error === 'canceled' || event.error === 'interrupted') return
         setSpeech(false)
@@ -47,7 +63,7 @@ export function Onboarding({
       setSpeechError(true)
     }
     return () => window.speechSynthesis.cancel()
-  }, [speech, available, mode, page, scenario])
+  }, [speech, voice, mode, page, scenario])
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') close()
@@ -108,9 +124,9 @@ export function Onboarding({
         ) : (
           <>
             <h2 id="onboarding-title" ref={title} tabIndex={-1}>
-              A message from the village
+              {scenario.title}
             </h2>
-            <div className="briefing-message">
+            <div className="briefing-message" key={page}>
               <Badge helper={scenario.helpers[0]} />
               <div>
                 <strong>{scenario.speaker}</strong>
@@ -120,7 +136,16 @@ export function Onboarding({
               </div>
             </div>
             <p className="briefing-count">
-              {page + 1} / {scenario.briefing.length}
+              {
+                [
+                  'The story',
+                  'Our goal',
+                  'Build together',
+                  'Load the sleigh',
+                  scenario.ability.name,
+                ][page]
+              }{' '}
+              · {page + 1} / {scenario.briefing.length}
             </p>
             <div className="briefing-actions">
               {page > 0 && (
@@ -148,12 +173,12 @@ export function Onboarding({
             {!canStart && <p>Wake a phone to start.</p>}
             <button
               className="narration"
-              disabled={!available || speechError}
+              disabled={!voice || speechError}
               onClick={() => setSpeech(!speech)}
             >
               {speech ? 'Turn narration off' : 'Read aloud'}
             </button>
-            {(!available || speechError) && (
+            {(!voice || speechError) && (
               <p className="speech-note">
                 Narration unavailable. Read the words above.
               </p>

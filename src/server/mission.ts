@@ -9,6 +9,9 @@ export function mission(round: Round, now: number): Mission {
     target: round.target,
     delivered: round.delivered,
     wave: round.wave,
+    loose: round.gifts.length,
+    frozen: round.gifts.filter((g) => g.frozen).length,
+    stunned: round.enemies.filter((e) => e.stunnedUntil > now).length,
     seconds: secondsUntil(round.returnAt ?? round.deadline),
     result: round.result,
     helpers: Object.fromEntries(

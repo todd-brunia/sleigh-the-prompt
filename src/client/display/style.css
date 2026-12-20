@@ -178,8 +178,8 @@ nav {
 .exploring aside {
   z-index: 1;
   width: 19vh;
-  top: 2vh;
-  right: calc(4vw + 7vh);
+  top: 13vh;
+  right: 3vw;
 }
 .exploring aside strong {
   font-size: 2.9vh;
@@ -324,7 +324,8 @@ progress {
 }
 .result > div {
   box-sizing: border-box;
-  max-width: 92vw;
+  position: relative;
+  max-width: min(92vw, 105vh);
   max-height: 94dvh;
   overflow: auto;
   background: radial-gradient(ellipse at top, #294476, #0a1638);
@@ -545,8 +546,8 @@ progress {
   font-variant-numeric: tabular-nums;
 }
 .workshop button {
-  top: 5vh;
-  right: 10vw;
+  top: 12vh;
+  right: 3vw;
   color: #101d46;
   font: inherit;
   font-size: 2vh;
@@ -593,4 +594,174 @@ progress {
 .workshop .mission-tip {
   top: 18vh;
   bottom: auto;
+}
+
+button:focus-visible {
+  outline: 0.35vh solid white;
+  outline-offset: 0.35vh;
+}
+.sound {
+  position: absolute;
+  right: calc(4vw + 6vh);
+  top: 5vh;
+  display: flex;
+  gap: 0.7vh;
+  z-index: 3;
+}
+.sound button {
+  border: 1px solid #ffdc8399;
+  border-radius: 3vh;
+  background: #101d46ed;
+  color: #ffe39b;
+  cursor: pointer;
+  min-height: max(44px, 6vh);
+  padding: 0 1.5vh;
+  font:
+    700 1.85vh system-ui,
+    sans-serif;
+}
+.sound button:hover {
+  background: #344887;
+}
+
+main:has(.workshop) aside {
+  top: 20vh;
+}
+.exploring li[data-dock='left'] {
+  translate: -4.5vh 2.2vh;
+}
+.exploring li[data-dock='right'] {
+  translate: 4.5vh 2.2vh;
+}
+
+.wave-title {
+  position: absolute;
+  left: 50%;
+  top: 12vh;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 1.3vh;
+  padding: 0.55vh 2.4vh 0.55vh 0.8vh;
+  border: 0.22vh solid #ffdc83;
+  border-radius: 4vh;
+  color: ivory;
+  background: #101d46f7;
+  font:
+    italic bold 3.1vh Georgia,
+    serif;
+  box-shadow: 0 0.6vh 2vh #09153766;
+  animation: announce 3.1s both;
+}
+.wave-title b {
+  border-radius: 3vh;
+  color: #101d46;
+  background: #ffdc83;
+  padding: 0.5vh 1.3vh;
+  font: 800 2vh system-ui;
+}
+@keyframes announce {
+  0% {
+    opacity: 0;
+    transform: translateY(-0.6em);
+  }
+  12%,
+  84% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.result.won > div {
+  background: radial-gradient(ellipse at top, #275978, #102049 75%);
+  box-shadow:
+    0 0 8vh #ffdb7666,
+    0 2vh 6vh #08133999;
+}
+.starlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.starlight i {
+  position: absolute;
+  color: #ffe69c;
+  text-shadow: 0 0 0.6em #ffb624;
+  font-style: normal;
+  animation: twinkle 2.6s ease-out both;
+}
+@keyframes twinkle {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-26vh) rotate(70deg) scale(0.65);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .result > div,
+  .briefing-message,
+  .build-title {
+    animation: welcome 0.35s ease-out;
+  }
+  @keyframes welcome {
+    from {
+      scale: 0.97;
+    }
+  }
+  .build-title {
+    transform-origin: left;
+  }
+  .site.built,
+  .score strong,
+  .exploring li b {
+    animation: glint 0.58s ease-out;
+  }
+  @keyframes glint {
+    35% {
+      color: white;
+      text-shadow: 0 0 0.5em #ffc03f;
+      scale: 1.12;
+    }
+  }
+  .exploring li[data-carrying]::before,
+  .site.built::after {
+    content: '✦';
+    position: absolute;
+    left: -0.6em;
+    color: #ffde70;
+    text-shadow: 0 0 0.15em #965215;
+    animation: sparkle 1s ease-out both;
+  }
+  @keyframes sparkle {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-1.6em) rotate(60deg);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .starlight i {
+    animation: none;
+  }
+  .wave-title {
+    animation: quiet-title 3s steps(1) both;
+  }
+  @keyframes quiet-title {
+    to {
+      visibility: hidden;
+    }
+  }
 }

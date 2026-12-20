@@ -11,8 +11,20 @@ Use the approved order. Budget the original M1–M7 work at 20 hours plus up to 
 | **M4 Save Christmas — approved** | 4 | M3 | Timed collection, delivery, enemy, snowburst, win, loss and replay | Deterministic simulations, Chrome playthroughs and [host playthrough and follow-up checks](testing.md#m4-host-review) |
 | **M5 Build Together — approved** | 2 | M4 | Timed barriers and lanterns on valid sites with consistent conflict handling | Host validated solo play. Automated checks covered a placement race, the full countdown with fourteen simulated builders and Chrome rescue. [Evidence](journey/m5.md) · [Host checklist](testing.md#m5-host-review) |
 | **M6 Family Experiment — approved** | 1.5 | M4 | Secret Christmas Scavenger Hunt. Add a helper and enemy variant through reusable content and scenario data | Automated checks passed. The host manually validated M6 in single-player mode and approved it. [Evidence](journey/m6.md). |
-| M7 Gathering release | 4 | M5 and M6 | Audio, feedback, onboarding, reconnect and offline recovery | Three rounds, 30-minute device rehearsal and rollback within two minutes |
+| **M7 Gathering Release — approved** | 4 | M5 and M6 | Audio, feedback, onboarding, reconnect and offline recovery | Automated rehearsal passed. Host validated and approved single-player play. Physical group rehearsal and rollback timing remain unverified. |
 | M8 Desktop packaging and distribution | TBD | M7 | Standalone Electron installers for Intel and Apple Silicon Macs and Windows, with phone joining intact | Test install, start, scan, play, quit and restart on each target. Verify the release workflow and browser regression suite. |
+
+## M7 implementation and review
+
+After M6 approval, the host selected Lantern waltz, bells and wood, Starlight and a familiar first round with rotated replay locations. The [journal](journey/m7.md) records the choices, captures and evidence. The release adds local TV music, ambience and feedback, local-only optional narration, wave titles, shared endings, phone guidance, seat recovery fixes and a lighter 3D mode.
+
+Node 24 clean installation, production build, public content validation, standalone lint, 69 Vitest checks and all eleven production Chrome flows passed. The two new flows also passed in development. Chrome completed three consecutive solo wins, a team win and the hunt. Checks covered audio signal and mute, blocked external requests, reconnection, reduced motion and 1080p captures. The TV chunk still triggers a size warning at about 935 kB. The approved M6 fallback at `ffca7a7` launched into solo play in 2.6 seconds on loopback.
+
+An M7 candidate kept fourteen simulated seats through five timed rounds in 31 minutes 44 seconds. At 1080p the first two rescues averaged 37.0 and 39.2 FPS alongside other browser tests, with frequent dips. The next three averaged 53.7, 55.7 and 54.3 FPS without another Chrome suite, with no samples below 30. The updated build passed the full production suite after presentation refinements. A separate production-clock test restored a carrier after 95 seconds and released the gift after a second absence of 120.13 seconds.
+
+On the final build, light mode averaged 60.0 FPS across 31 Cookie Caper rescue readings with fourteen moving helpers. Codex reported GPT-6 and about 41 minutes elapsed including automated verification and writing. Reasoning effort, human time and credit consumption were unavailable. The four creative selections were separate from corrective prompts.
+
+The host tested M7 in single-player mode, reported that it looked great and approved the milestone. The [physical gathering rehearsal](gathering.md), group play, sustained HDMI performance, audio balance, real Wi-Fi recovery and group rollback timing remain unverified. The host reported a hiss and HDMI audio routing to the laptop. The continuous synthesized wind was removed as a likely source of the hiss and the production build passed afterward. The host has not reported whether either audio issue is resolved. M8 has not started.
 
 ## M6 implementation and review
 
@@ -22,7 +34,7 @@ A clean install, build, public content validation, lint and 63 Vitest checks pas
 
 Fourteen simulated players filled all sites. The [journal](journey/m6.md) records both 1080p performance samples and limitations. The isolated run averaged 43.9 FPS. Real phone recovery, couch readability, enjoyment and sustained HDMI performance still need host review. The [workflow](content.md) and [prompt](scavenger-prompt.md) use fictional examples. A private session shares the selected definition with connected devices. Keep it on a trusted network. Collection and preparation time are unestimated.
 
-Codex reported GPT-6, about 20 minutes elapsed including checks and documentation, no further user prompts and no available effort, credit or allowance measurement. The host subsequently tested and approved M6 in single-player mode. M7 is the next milestone and has not started.
+Codex reported GPT-6, about 20 minutes elapsed including checks and documentation, no further user prompts and no available effort, credit or allowance measurement. The host subsequently tested and approved M6 in single-player mode. The host then authorized M7.
 
 ## M5 approval
 

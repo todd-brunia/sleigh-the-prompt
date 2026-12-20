@@ -81,6 +81,7 @@ M2 grew an extra step when we made room for fourteen. I’ve listed that work as
 | [M5](m5.md) · Approved after solo playtest | GPT-6 / — | ~15 min² | — | — | 0 | One minute to build barriers and lanterns. Chrome filled fourteen sites and started a 42-gift rescue. Testing the handoff caught leftover controls on the captain’s phone. |
 | [M5 solo follow-up](m5.md#solo-rescue) · Validated and approved | GPT-6 / — | ~9 min² | — | — | 0 | One phone can start and restart. Chrome finished all three gifts and replayed. A friend can join mid-rescue without changing the goal. |
 | [M6](m6.md) · Approved after solo playtest | GPT-6 / — | ~20 min² | — | — | 0 | Cookie Caper, a captain’s adventure picker and a private authoring prompt. Chrome ran a second fictional cast and goal from JSON. I tested the completed adventure in single-player mode and approved M6. |
+| [M7](m7.md) · Approved after solo playtest | GPT-6 / — | ~41 min² | — | — | 1 audio report | I picked the music, sounds, celebration and replay variation. Chrome checked three wins in a row and five timed rounds with fourteen simulated controllers. I tested solo, said it looked great and approved M7. Group rehearsal and HDMI audio remain open. |
 
 ¹ My reported estimates and current Codex settings. Earlier journal entries identify the model only as GPT-6. I haven’t filled in more precise versions or effort levels retroactively. A dash means I don’t have a separate measurement or record. It doesn’t mean zero. For future entries I’ll record elapsed implementation time separately from my own time, usage when I can measure it, and how many follow-up prompts I needed to correct the implementation.
 
@@ -96,7 +97,13 @@ Then I want to let them in on the experiment. What should happen next? We’ll t
 
 For the rehearsal I asked Codex to make everything up. A stuffed rabbit named Waffles gave a toy vacuum the power to tidy Christmas. There went Santa’s cookies. The part of [Cookie Caper](m6.md) I was most curious about is what happens when somebody says, “What if the vacuum broke?” Codex tried that twist in a separate copy of the story. One browser had the original hunt. Another had a slower vacuum and a one-cookie mission. Both used the same game. I have now tested Cookie Caper by myself and approved M6.
 
-I can try the [prompt](../scavenger-prompt.md) again with a different idea and leave the round everyone likes running. The real scavenger hunt is still a surprise. I’m ready for M7 later this afternoon when I have more credits.
+I can try the [prompt](../scavenger-prompt.md) again with a different idea and leave the round everyone likes running. The real scavenger hunt is still a surprise.
+
+## What should saving Christmas sound like?
+
+For [Gathering Release](m7.md) I tried changing step four of my routine. I wanted to be in the room for the creative decisions. Codex put three original music sketches and two sets of sounds in a little listening room. I could click a button and see gold stars rising over the same village I’d been playing in. I chose a waltz, bells and wood, and the stars. I kept the familiar first round and asked for the presents to move on replay.
+
+I still want Codex to work out how to recover a sleeping phone. I want to decide what saving Christmas sounds like. Having something I could play before making that choice gave me a way to do both. My next check is with the TV speakers, the phones and the people who’ll actually be playing.
 
 Eventually I’d like to share a standalone Electron app for Mac and Windows. Someone should be able to install it, open it on the TV and have everybody scan the code on their phones. The browser version will still be there for development and hosting. Both ideas are on the [roadmap](../backlog.md).
 

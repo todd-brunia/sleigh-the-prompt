@@ -15,6 +15,7 @@ import {
 } from '../game/mechanics/movement.ts'
 import {
   rescueSteering,
+  replayScenario,
   startRound,
   advanceRound,
   newcomer,
@@ -56,6 +57,7 @@ export function attachLobby(
   const inputs = new Map<HelperName, Steering>()
   const bursts = new Set<HelperName>()
   const readingHelp = new Set<HelperName>()
+  let replay = 0
   let buildId = 0
   let plan: Preparation | undefined
   let exploring = false
@@ -125,10 +127,17 @@ export function attachLobby(
   }
 
   function reset(mode: 'lobby' | 'explore' | 'build' | 'rescue') {
+    if (mode === 'lobby') replay = 0
+    if (mode === 'build' && round?.result) replay++
     exploring = mode === 'explore'
     round =
       mode === 'rescue'
-        ? startRound(activeNames(), performance.now(), plan?.placed, scenario)
+        ? startRound(
+            activeNames(),
+            performance.now(),
+            plan?.placed,
+            replayScenario(scenario, replay),
+          )
         : undefined
     plan = mode === 'build' ? prepare(++buildId, performance.now()) : undefined
     briefingPage = undefined
@@ -152,7 +161,8 @@ export function attachLobby(
   }
 
   function setActive(seat: Seat, active: boolean, now: number) {
-    seat.seenMs = now
+    // Delayed disconnects and duplicate pagehide events must not renew a sleeping seat.
+    if (active || seat.active) seat.seenMs = now
     if (seat.active === active) return
     stop(seat.name)
     seat.active = active
@@ -261,12 +271,16 @@ export function attachLobby(
       )
     } else if (recover === true && typeof token === 'string') {
       seat = [...seats.values()].find((candidate) => candidate.token === token)
+      if (seat && performance.now() - seat.seenMs >= reservationMs) {
+        release(seat)
+        seat = undefined
+      }
       if (seat) {
         // A refreshed tab can reconnect before the old socket closes.
         const oldId = seat.socketId
         stop(seat.name)
         seat.socketId = socket.id
-        if (oldId) io.sockets.sockets.get(oldId)?.disconnect()
+        if (oldId) io.to(oldId).emit('sessionEnded')
         setActive(seat, visible !== false, performance.now())
         socket.emit('joined', seat.name, seat.token)
       } else socket.emit('sessionEnded')
@@ -357,7 +371,10 @@ export function attachLobby(
       if (typeof active !== 'boolean') return
       phoneVisible = active
       const owned = current()
-      if (owned?.token) setActive(owned, active, performance.now())
+      if (!owned?.token) return
+      const now = performance.now()
+      if (now - owned.seenMs >= reservationMs) release(owned)
+      else setActive(owned, active, now)
     })
     socket.on('join', (name) => {
       const owned = current()

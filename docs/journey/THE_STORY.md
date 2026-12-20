@@ -80,7 +80,7 @@ M2 grew an extra step when we made room for fourteen. I’ve listed that work as
 | [M4](m4.md) · Approved | GPT-6.3 Astra / High¹ | — | — | — | — | Automated win, replay and five-minute timeout. Manual validation led to phone Help, a captain, reconnection and three rescue waves. I confirmed gameplay in a family playtest. |
 | [M5](m5.md) · Approved after solo playtest | GPT-6 / — | ~15 min² | — | — | 0 | One minute to build barriers and lanterns. Chrome filled fourteen sites and started a 42-gift rescue. Testing the handoff caught leftover controls on the captain’s phone. |
 | [M5 solo follow-up](m5.md#solo-rescue) · Validated and approved | GPT-6 / — | ~9 min² | — | — | 0 | One phone can start and restart. Chrome finished all three gifts and replayed. A friend can join mid-rescue without changing the goal. |
-| [M6](m6.md) · Implemented, awaiting my playtest and approval | GPT-6 / — | ~20 min² | — | — | 0 | Cookie Caper, a captain’s adventure picker and a private authoring prompt. Chrome ran a second fictional cast and goal from JSON. The first screenshot showed a cookie hiding behind its helper’s name. |
+| [M6](m6.md) · Approved after solo playtest | GPT-6 / — | ~20 min² | — | — | 0 | Cookie Caper, a captain’s adventure picker and a private authoring prompt. Chrome ran a second fictional cast and goal from JSON. I tested the completed adventure in single-player mode and approved M6. |
 
 ¹ My reported estimates and current Codex settings. Earlier journal entries identify the model only as GPT-6. I haven’t filled in more precise versions or effort levels retroactively. A dash means I don’t have a separate measurement or record. It doesn’t mean zero. For future entries I’ll record elapsed implementation time separately from my own time, usage when I can measure it, and how many follow-up prompts I needed to correct the implementation.
 
@@ -94,9 +94,9 @@ Think Mad Libs meets game development. With a little help from AI, we’ll see i
 
 Then I want to let them in on the experiment. What should happen next? We’ll take their ideas, work with AI and have an adult try out the changes between rounds. I hope the real surprise is how quickly they can go from playing the game to helping create it.
 
-For the rehearsal I asked Codex to make everything up. A stuffed rabbit named Waffles gave a toy vacuum the power to tidy Christmas. There went Santa’s cookies. The part of [Cookie Caper](m6.md) I’m most curious about is what happens when somebody says, “What if the vacuum broke?” Codex tried that twist in a separate copy of the story. One browser had the original hunt. Another had a slower vacuum and a one-cookie mission. Both used the same game.
+For the rehearsal I asked Codex to make everything up. A stuffed rabbit named Waffles gave a toy vacuum the power to tidy Christmas. There went Santa’s cookies. The part of [Cookie Caper](m6.md) I was most curious about is what happens when somebody says, “What if the vacuum broke?” Codex tried that twist in a separate copy of the story. One browser had the original hunt. Another had a slower vacuum and a one-cookie mission. Both used the same game. I have now tested Cookie Caper by myself and approved M6.
 
-I can try the [prompt](../scavenger-prompt.md) again with a different idea and leave the round everyone likes running. I still need to play this version myself. The real scavenger hunt is still a surprise.
+I can try the [prompt](../scavenger-prompt.md) again with a different idea and leave the round everyone likes running. The real scavenger hunt is still a surprise. I’m ready for M7 later this afternoon when I have more credits.
 
 Eventually I’d like to share a standalone Electron app for Mac and Windows. Someone should be able to install it, open it on the TV and have everybody scan the code on their phones. The browser version will still be there for development and hosting. Both ideas are on the [roadmap](../backlog.md).
 

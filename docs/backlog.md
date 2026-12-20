@@ -10,7 +10,7 @@ Use the approved order. Budget the original M1–M7 work at 20 hours plus up to 
 | **M3 Move together — approved** | 3 | M2.1 | Authoritative joystick movement, solid scenery, safe stops after input loss | Movement, collisions, silence and recovery tests passed. Chrome exercised two and fourteen simultaneous touch controllers. The host reported acceptable performance with two players on an HDMI-connected TV. |
 | **M4 Save Christmas — approved** | 4 | M3 | Timed collection, delivery, enemy, snowburst, win, loss and replay | Deterministic simulations, Chrome playthroughs and [host playthrough and follow-up checks](testing.md#m4-host-review) |
 | **M5 Build Together — approved** | 2 | M4 | Timed barriers and lanterns on valid sites with consistent conflict handling | Host validated solo play. Automated checks covered a placement race, the full countdown with fourteen simulated builders and Chrome rescue. [Evidence](journey/m5.md) · [Host checklist](testing.md#m5-host-review) |
-| **M6 Family Experiment — implemented, awaiting host review** | 1.5 | M4 | Secret Christmas Scavenger Hunt. Add a helper and enemy variant through reusable content and scenario data | [Cookie Caper and a private revision](journey/m6.md) passed automated checks. [Host review](testing.md#m6-host-review) and approval pending. |
+| **M6 Family Experiment — approved** | 1.5 | M4 | Secret Christmas Scavenger Hunt. Add a helper and enemy variant through reusable content and scenario data | Automated checks passed. The host manually validated M6 in single-player mode and approved it. [Evidence](journey/m6.md). |
 | M7 Gathering release | 4 | M5 and M6 | Audio, feedback, onboarding, reconnect and offline recovery | Three rounds, 30-minute device rehearsal and rollback within two minutes |
 | M8 Desktop packaging and distribution | TBD | M7 | Standalone Electron installers for Intel and Apple Silicon Macs and Windows, with phone joining intact | Test install, start, scan, play, quit and restart on each target. Verify the release workflow and browser regression suite. |
 
@@ -22,7 +22,7 @@ A clean install, build, public content validation, lint and 63 Vitest checks pas
 
 Fourteen simulated players filled all sites. The [journal](journey/m6.md) records both 1080p performance samples and limitations. The isolated run averaged 43.9 FPS. Real phone recovery, couch readability, enjoyment and sustained HDMI performance still need host review. The [workflow](content.md) and [prompt](scavenger-prompt.md) use fictional examples. A private session shares the selected definition with connected devices. Keep it on a trusted network. Collection and preparation time are unestimated.
 
-Codex reported GPT-6, about 20 minutes elapsed including checks and documentation, no further user prompts and no available effort, credit or allowance measurement. See the [scorecard](journey/THE_STORY.md#my-scorecard). M6 awaits manual validation and approval. M7 has not started.
+Codex reported GPT-6, about 20 minutes elapsed including checks and documentation, no further user prompts and no available effort, credit or allowance measurement. The host subsequently tested and approved M6 in single-player mode. M7 is the next milestone and has not started.
 
 ## M5 approval
 

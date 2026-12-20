@@ -32,9 +32,9 @@ afterEach(async () => {
   await server?.close()
 })
 
-async function connect(display = false) {
+async function connect(display = false, recover = false) {
   const client: Client = io(url, {
-    auth: { display },
+    auth: { display, recover },
     forceNew: true,
     reconnection: false,
   })
@@ -529,4 +529,49 @@ test('a solo rescue waits at expiry only while the phone is asleep and keeps its
   } finally {
     clock.mockRestore()
   }
+})
+
+test('only the active captain chooses, only in the lobby, with stable seats and locked rules', async () => {
+  const tv = await connect(true)
+  const captain = await connect()
+  const other = await connect(false, true)
+  const joined = nextLobby(tv)
+  captain.emit('join', 'Holly')
+  await joined
+  const team = nextLobby(tv)
+  other.emit('selectScenario', 'cookie-caper')
+  other.emit('join', 'Pip')
+  expect((await team).scenarioId).toBe('christmas')
+  const ready = nextLobby(tv)
+  other.emit('selectScenario', 'cookie-caper')
+  other.emit('presence', false)
+  expect((await ready).scenarioId).toBe('christmas')
+  const awake = nextLobby(tv)
+  other.emit('presence', true)
+  expect((await awake).online).toHaveLength(2)
+  const choose = nextLobby(tv)
+  captain.emit('selectScenario', 'cookie-caper')
+  expect(await choose).toMatchObject({
+    scenarioId: 'cookie-caper',
+    players: ['Holly', 'Pip'],
+    captain: 'Holly',
+  })
+  const read = nextLobby(tv)
+  captain.emit('selectScenario', 'missing')
+  captain.emit('captain', 'briefing')
+  expect((await read).briefingPage).toBe(0)
+  for (const command of ['start', 'finish', 'lobby'] as const) {
+    const change = nextLobby(tv)
+    captain.emit('selectScenario', 'christmas')
+    captain.emit('captain', command)
+    const state = await change
+    expect(state.scenarioId).toBe('cookie-caper')
+    if (command === 'finish') expect(state.mission?.target).toBe(4)
+  }
+  const handoff = nextLobby(tv)
+  captain.emit('leave')
+  expect((await handoff).captain).toBe('Pip')
+  const back = nextLobby(tv)
+  other.emit('selectScenario', 'christmas')
+  expect((await back).scenarioId).toBe('christmas')
 })

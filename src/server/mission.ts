@@ -1,4 +1,3 @@
-import { rescue } from '../game/content/rescue.ts'
 import type { Round } from '../game/mechanics/rescue.ts'
 import type { Mission, RescueScene } from '../shared/lobby.ts'
 
@@ -29,7 +28,7 @@ export function mission(round: Round, now: number): Mission {
 export function scene(round: Round, now: number): RescueScene {
   const bursts: RescueScene['bursts'] = []
   for (const { burst, readyAt } of Object.values(round.helpers)) {
-    const progress = (now - (readyAt - rescue.cooldownMs)) / 550
+    const progress = (now - (readyAt - round.scenario.ability.cooldownMs)) / 550
     if (burst && progress < 1) bursts.push({ ...burst, progress })
   }
   return {

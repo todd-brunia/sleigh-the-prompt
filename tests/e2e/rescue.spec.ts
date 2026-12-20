@@ -379,3 +379,86 @@ function nextWaypoint(start: Point, goal: Point, occupied: Point[]): Point {
   }
   return goal
 }
+
+test('captain picks a hunt, keeps the seat through reload, wins and switches back', async ({
+  page,
+  browser,
+  baseURL,
+}, info) => {
+  test.setTimeout(85000)
+  const phone = await browser.newPage({
+    isMobile: true,
+    hasTouch: true,
+    viewport: { width: 375, height: 667 },
+  })
+  const player: Client = io(baseURL)
+  const observer: Client = io(baseURL, { auth: { display: true } })
+  const errors: string[] = []
+  for (const view of [page, phone])
+    view.on('pageerror', (e) => errors.push(e.message))
+  try {
+    await page.goto('/')
+    await phone.goto(baseURL + '/controller')
+    await phone.getByRole('button', { name: /Holly/ }).tap()
+    const select = phone.getByRole('combobox', { name: 'Adventure' })
+    await expect(select).toBeInViewport({ ratio: 1 })
+    await select.selectOption('cookie-caper')
+    await expect(phone.getByRole('heading')).toHaveText('You’re Waffles!')
+    await expect(page.locator('#tag-Holly')).toHaveText('Waffles')
+    await expect(page.getByRole('heading')).toContainText('Cookie Caper')
+    await phone.screenshot({ path: info.outputPath('stories.png') })
+    await page.screenshot({ path: info.outputPath('waffles.png') })
+    await phone.reload()
+    await expect(select).toHaveValue('cookie-caper')
+    await phone.getByRole('button', { name: 'Start rescue' }).tap()
+    await expect(page.getByRole('dialog')).toContainText('toy vacuum')
+    await page.screenshot({ path: info.outputPath('cookie-briefing.png') })
+    await phone.getByRole('button', { name: 'Next' }).tap()
+    await expect(page.getByRole('dialog')).toContainText('2 cookies')
+    await phone.getByRole('button', { name: 'Skip & start' }).tap()
+    await expect(phone.getByRole('heading')).toContainText('Waffles')
+    await phone.getByRole('button', { name: /Honey lamp/ }).tap()
+    await phone.getByRole('button', { name: 'Site 6', exact: true }).tap()
+    await phone.getByRole('button', { name: 'Build at 6' }).tap()
+    await expect(page.locator('#site-6')).toHaveClass(/built/)
+    await page.getByRole('button', { name: 'Finish building' }).click()
+    await expect(page.locator('.score')).toContainText('0 / 2')
+    await phone.getByRole('button', { name: /Flour Puff/ }).tap()
+    await expect(
+      phone.getByRole('button', { name: /Flour Puff/ }),
+    ).toBeDisabled()
+    await page.reload()
+    await expect(page.locator('.score')).toContainText('Find the first batch')
+    await page.waitForTimeout(1300)
+    await page.screenshot({ path: info.outputPath('hunt.png') })
+    await phone.getByRole('button', { name: 'Help' }).tap()
+    await expect(phone.getByText('Find a cookie')).toBeVisible()
+    await expect(phone.getByText('Use Flour Puff')).toBeVisible()
+    await phone.screenshot({ path: info.outputPath('hunt-help.png') })
+    drivePip(player, observer)
+    player.emit('join', 'Pip')
+    await expect(page.locator('#tag-Pip')).toBeVisible()
+    await expect(page.getByRole('heading')).toHaveText('Snack time saved!', {
+      timeout: 55000,
+    })
+    await expect(phone.getByRole('heading')).toHaveText('Snack time saved!')
+    await expect(page.locator('.result')).toContainText('2 of 2')
+    observer.off('positions')
+    await phone.getByRole('button', { name: 'Play again' }).tap()
+    await expect(
+      phone.getByRole('button', { name: /Sugar gate/ }),
+    ).toBeVisible()
+    await phone.getByText('Captain', { exact: true }).tap()
+    phone.once('dialog', (dialog) => dialog.accept())
+    await phone.getByRole('button', { name: 'Back to lobby' }).tap()
+    await expect(select).toHaveValue('cookie-caper')
+    await select.selectOption('christmas')
+    await expect(page.locator('#tag-Holly')).toHaveText('Holly')
+    await expect(page.getByRole('heading')).toContainText('Save Christmas')
+    expect(errors).toEqual([])
+  } finally {
+    player.disconnect()
+    observer.disconnect()
+    await phone.close()
+  }
+})

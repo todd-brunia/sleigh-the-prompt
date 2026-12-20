@@ -2,7 +2,8 @@ import { build, prepare, type Preparation } from '../game/mechanics/building.ts'
 import type { Server as HttpServer } from 'node:http'
 import { Server } from 'socket.io'
 import { helpers, type HelperName } from '../game/content/helpers.ts'
-import { scenario } from '../game/content/scenario.ts'
+import { publicScenarios } from './content.ts'
+import { briefing } from '../game/content/scenario.ts'
 import {
   helperRadius,
   move,
@@ -33,6 +34,7 @@ export function attachLobby(
   server: HttpServer,
   controllerUrl: string,
   reservationMs = defaultReservationMs,
+  scenarios = publicScenarios,
 ) {
   const io = new Server<ClientEvents, ServerEvents>(server, {
     serveClient: false,
@@ -40,6 +42,15 @@ export function attachLobby(
     pingInterval: 5_000,
     pingTimeout: 5_000,
   })
+  const choices = scenarios.map(({ id, title }) => ({ id, title }))
+  let scenario = scenarios[0]
+  function selectScenario(id: string) {
+    const selected = scenarios.find((s) => s.id === id)
+    if (!selected || selected === scenario) return
+    scenario = selected
+    io.emit('scenario', scenario, choices)
+    publish()
+  }
   const seats = new Map<HelperName, Seat>()
   const positions = new Map<HelperName, Point>()
   const inputs = new Map<HelperName, Steering>()
@@ -83,6 +94,7 @@ export function attachLobby(
 
   const snapshot = (): Lobby => ({
     controllerUrl,
+    scenarioId: scenario.id,
     players: [...seats.keys()],
     online: activeNames(),
     captain,
@@ -116,7 +128,7 @@ export function attachLobby(
     exploring = mode === 'explore'
     round =
       mode === 'rescue'
-        ? startRound(activeNames(), performance.now(), plan?.placed)
+        ? startRound(activeNames(), performance.now(), plan?.placed, scenario)
         : undefined
     plan = mode === 'build' ? prepare(++buildId, performance.now()) : undefined
     briefingPage = undefined
@@ -161,8 +173,10 @@ export function attachLobby(
       plan.previews = plan.previews.filter((p) => p.owner !== name)
     }
     positions.delete(name)
-    if (!seats.size) reset('lobby')
-    else publish()
+    if (!seats.size) {
+      reset('lobby')
+      selectScenario(scenarios[0].id)
+    } else publish()
   }
 
   const presence = setInterval(() => {
@@ -230,6 +244,7 @@ export function attachLobby(
   })
 
   io.on('connection', (socket) => {
+    socket.emit('scenario', scenario, choices)
     const { display, recover, token, visible } = socket.handshake.auth
     let seat: Seat | undefined
     const current = () =>
@@ -260,6 +275,18 @@ export function attachLobby(
 
     const canHost = () =>
       display === true || (current()?.active && seat?.name === captain)
+    socket.on('selectScenario', (id) => {
+      if (
+        display === true ||
+        !canHost() ||
+        plan ||
+        exploring ||
+        round ||
+        briefingPage !== undefined
+      )
+        return
+      selectScenario(id)
+    })
     socket.on('captain', (command) => {
       if (!canHost()) return
       switch (command) {
@@ -270,7 +297,7 @@ export function attachLobby(
           if (briefingPage !== undefined)
             briefingPage = Math.min(
               briefingPage + 1,
-              scenario.briefing.length - 1,
+              briefing(scenario).length - 1,
             )
           break
         case 'back':

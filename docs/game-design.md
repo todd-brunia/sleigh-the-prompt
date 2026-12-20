@@ -45,3 +45,9 @@ Before Christmas ask the cousins for photos of toys, animals, ordinary household
 Use AI during private preparation to weave the answers into a funny Christmas backstory, like Mad Libs. Turn the ideas into recognizable original stylized helpers, enemies, abilities, collectibles and objectives. Avoid copying branded characters. Use small typed content definitions and scenario configurations that combine existing behaviors. Keep photographs, identifying details and private adaptations out of the public checkout, tests, screenshots and releases.
 
 Reveal the personalized adventure at the gathering. Invite the cousins to invent twists and participate in AI-assisted creation. An adult reviews and tests each change in a separate build between rounds, keeping the last playable version ready. No AI calls during play.
+
+### Choosing an adventure
+
+The active phone captain picks in the lobby. The TV shows the title, backstory, objective and new costumes before anyone starts. A helper keeps their symbol through changes. Start locks the choice through briefing, preparation, rescue and replay. Returning to the lobby allows another choice. When the last seat is released the game returns to Save Christmas.
+
+[Cookie Caper](content.md) is the fictional rehearsal. Waffles gives a wind-up vacuum a little too much Christmas magic. Crumbot scatters Santa’s snack. Set a Sugar gate or Honey lamp before Crumbot comes through. Bring one golden cookie per starter to the sleigh, then use Flour Puff to thaw a second batch. The whole team can work on every cookie. The five-minute clock, familiar controls, recovery, Help and optional narration carry over.

@@ -1,3 +1,4 @@
+import type { Details } from '../../game/content/schema'
 import { InstancedMesh, Matrix4 } from 'three'
 import {
   cottages,
@@ -286,8 +287,13 @@ export function village(playing = false, rescuing = false) {
   return finish()
 }
 
-export function helper(accent = red) {
-  const { add, finish } = shapes()
+export function helper(
+  accent = red,
+  style: 'elf' | 'rabbit' = 'elf',
+  details?: Details,
+) {
+  const { add, finish, decorate } = shapes()
+  decorate(details)
   const limbs = sides.map((side) => ({
     side,
     boot: add('ball', wood, side * 0.29, 0.2, 0.19, 0.51, 0.42, 0.75),
@@ -307,16 +313,30 @@ export function helper(accent = red) {
   add('cone', '#099672', 0, 1.14, 0, 1.46, 1.48, 1.2)
   add('pole', accent, 0, 1.34, 0, 1.15, 0.28, 1.08)
   add('box', accent, 0.29, 1.09, 0.51, 0.27, 0.73, 0.14, 0.22)
-  add('ball', '#ffc095', 0, 1.91, 0, 1.47, 1.34, 1.3)
-  for (const s of sides) {
-    add('ball', '#281637', s * 0.25, 1.91, 0.59, 0.135, 0.21, 0.1)
-    add('ball', '#ff7970', s * 0.41, 1.76, 0.495, 0.2, 0.12, 0.1)
-    add('cone', '#ffc095', s * 0.7, 1.89, 0, 0.42, 0.62, 0.35, -s * 0.93)
+  if (style === 'rabbit') {
+    add('ball', snow, 0, 1.98, 0, 1.64, 1.42, 1.48)
+    for (const s of sides) {
+      add('ball', snow, s * 0.42, 2.95, 0, 0.51, 1.5, 0.46, -s * 0.24)
+      add('ball', '#ff879f', s * 0.42, 2.97, 0.16, 0.27, 1.05, 0.22, -s * 0.24)
+      add('ball', '#231733', s * 0.29, 2.04, 0.66, 0.17, 0.26, 0.13)
+      add('ball', '#ff94a2', s * 0.45, 1.89, 0.57, 0.22, 0.14, 0.16)
+      add('ball', '#fff7ed', s * 0.14, 1.83, 0.69, 0.37, 0.32, 0.24)
+    }
+    add('ball', '#9f2949', 0, 1.96, 0.81, 0.22, 0.15, 0.15)
+    add('ball', accent, 0, 2.56, 0.13, 1.38, 0.33, 1.16, 0.08)
+    add('ball', snow, 0, 0.77, -0.59, 0.48)
+  } else {
+    add('ball', '#ffc095', 0, 1.91, 0, 1.47, 1.34, 1.3)
+    for (const s of sides) {
+      add('ball', '#281637', s * 0.25, 1.91, 0.59, 0.135, 0.21, 0.1)
+      add('ball', '#ff7970', s * 0.41, 1.76, 0.495, 0.2, 0.12, 0.1)
+      add('cone', '#ffc095', s * 0.7, 1.89, 0, 0.42, 0.62, 0.35, -s * 0.93)
+    }
+    add('ball', '#a3413c', 0, 1.69, 0.59, 0.18, 0.09, 0.07)
+    add('cone', accent, 0, 2.8, 0, 1.63, 1.18, 1.58, 0.24)
+    add('pole', snow, 0.07, 2.31, 0, 1.63, 0.29, 1.58, 0.12)
+    add('ball', snow, -0.18, 3.4, 0, 0.44)
   }
-  add('ball', '#a3413c', 0, 1.69, 0.59, 0.18, 0.09, 0.07)
-  add('cone', accent, 0, 2.8, 0, 1.63, 1.18, 1.58, 0.24)
-  add('pole', snow, 0.07, 2.31, 0, 1.63, 0.29, 1.58, 0.12)
-  add('ball', snow, -0.18, 3.4, 0, 0.44)
   // Keep the walk cycle inside the existing ball batch.
   const model = finish()
   const batch = model.getObjectByName('ball') as InstancedMesh

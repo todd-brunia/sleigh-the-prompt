@@ -2,10 +2,12 @@ import { useRef } from 'react'
 import { Icon } from '../Badge'
 
 export function Snowburst({
+  label,
   seconds,
   floating,
   fire,
 }: {
+  label: string
   seconds: number
   floating: boolean
   fire: () => void
@@ -50,7 +52,7 @@ export function Snowburst({
       }}
     >
       <Icon name="snowflake" />
-      Snowburst
+      {label}
       <small>{seconds ? seconds + 's' : 'Ready'}</small>
     </button>
   )

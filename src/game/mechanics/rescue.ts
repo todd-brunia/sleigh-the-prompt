@@ -1,6 +1,8 @@
-import { building, siteOf, type Placement } from '../content/building.ts'
+import { classic } from '../content/scenario.ts'
+import type { Scenario } from '../content/schema.ts'
+import { siteOf, type Placement } from '../content/building.ts'
 import type { HelperName } from '../content/helpers.ts'
-import { giftSites, giftWaves, patrols, rescue } from '../content/rescue.ts'
+import { giftSites, patrols, rescue } from '../content/rescue.ts'
 import { sleigh } from '../content/square.ts'
 import { stepMs, type Steering, type Point } from './movement.ts'
 
@@ -25,6 +27,7 @@ export interface Gift extends Point {
 }
 
 export interface Round {
+  scenario: Scenario
   placed: Placement[]
   deadline: number
   target: number
@@ -52,15 +55,17 @@ export function startRound(
   names: HelperName[],
   now: number,
   placed: Placement[] = [],
+  scenario: Scenario = classic,
 ): Round {
   const starters = names.length
   return {
     placed,
+    scenario,
     deadline: now + rescue.durationMs,
     delivered: 0,
-    target: names.length * rescue.perHelper,
+    target: starters * scenario.waves.length,
     helpers: Object.fromEntries(names.map((name) => [name, newcomer(now)])),
-    gifts: waveGifts(0, starters),
+    gifts: waveGifts(scenario.waves[0], starters),
     wave: 0,
     starters,
     enemies: patrols.slice(0, Math.ceil(starters / 5)).map(newPatrol),
@@ -71,8 +76,10 @@ function newPatrol(route: Point[]): Enemy {
   return { ...route[0], direction: 1, next: 1, stunnedUntil: 0 }
 }
 
-function waveGifts(wave: number, amount: number): Gift[] {
-  const { sites, frozen } = giftWaves[wave]
+function waveGifts(
+  { sites, frozen }: Scenario['waves'][number],
+  amount: number,
+): Gift[] {
   return sites
     .slice(0, amount)
     .map((index) => ({ ...giftSites[index], frozen }))
@@ -109,8 +116,9 @@ function advanceEnemy(
   enemy: Enemy,
   route: Point[],
   pace: number,
-  placed: Placement[],
+  { placed, scenario }: Round,
 ): Enemy {
+  const building = scenario.structures
   const goal = route[enemy.next]
   const slowed = placed.some(
     (p) =>
@@ -118,7 +126,7 @@ function advanceEnemy(
       distance(enemy, siteOf(p)) <= building.lantern.radius,
   )
   const speed =
-    rescue.enemySpeed * pace * (slowed ? building.lantern.speedFactor : 1)
+    scenario.enemy.speed * pace * (slowed ? building.lantern.speedFactor : 1)
   const step = (speed * stepMs) / 1000
   const remaining = distance(goal, enemy)
   const next =
@@ -175,6 +183,7 @@ export function advanceRound(
   if (now >= previous.deadline)
     return { ...previous, result: 'lost', returnAt: now + rescue.resultMs }
 
+  const { ability, waves } = previous.scenario
   const round = {
     ...previous,
     gifts: [...previous.gifts],
@@ -185,8 +194,8 @@ export function advanceRound(
         : advanceEnemy(
             enemy,
             patrols[i],
-            giftWaves[previous.wave].pace,
-            previous.placed,
+            previous.scenario.waves[previous.wave].pace,
+            previous,
           ),
     ),
   }
@@ -198,16 +207,16 @@ export function advanceRound(
     round.helpers[name] = {
       ...helper,
       burst: p,
-      readyAt: now + rescue.cooldownMs,
+      readyAt: now + ability.cooldownMs,
     }
     round.gifts = round.gifts.map((gift) =>
-      gift.frozen && distance(p, gift) <= rescue.burstRadius
+      gift.frozen && distance(p, gift) <= ability.radius
         ? { ...gift, frozen: false }
         : gift,
     )
     for (const enemy of round.enemies)
-      if (distance(p, enemy) <= rescue.burstRadius)
-        enemy.stunnedUntil = now + rescue.stunMs
+      if (distance(p, enemy) <= ability.radius)
+        enemy.stunnedUntil = now + ability.stunMs
   }
 
   // Stable join order breaks ties for a gift. A hit blocks immediate re-pickup.
@@ -243,7 +252,7 @@ export function advanceRound(
         return { ...round, result: 'won', returnAt: now + rescue.resultMs }
       if (round.delivered % round.starters === 0) {
         round.wave++
-        round.gifts = waveGifts(round.wave, round.starters)
+        round.gifts = waveGifts(waves[round.wave], round.starters)
         if (round.enemies.length < patrols.length)
           round.enemies.push(newPatrol(patrols[round.enemies.length]))
         // The next wave becomes collectible on the next tick.

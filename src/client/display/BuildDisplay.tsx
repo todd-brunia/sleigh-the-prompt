@@ -1,19 +1,21 @@
-import { scenario } from '../../game/content/scenario'
+import type { Adventure } from '../adventure'
 import { sites } from '../../game/content/building'
-import { helpers } from '../../game/content/helpers'
 import type { BuildView } from '../../shared/lobby'
 import { Badge } from '../Badge'
 import { StructureIcon } from '../StructureIcon'
 
 export function BuildDisplay({
+  scenario,
   plan,
   ready,
   finish,
 }: {
+  scenario: Adventure
   plan: BuildView
   ready: boolean
   finish: () => void
 }) {
+  const { helpers } = scenario
   return (
     <section className="mission workshop" aria-label="Build together">
       <div className="build-title">
@@ -26,10 +28,10 @@ export function BuildDisplay({
       <div className="build-guide">
         <Badge helper={helpers[0]} />
         <div>
-          <b>Holly</b> · {scenario.building.guide}
+          <b>{helpers[0].label}</b> · {scenario.building.guide}
         </div>
-        <StructureIcon kind="barrier" /> Turn patrols back
-        <StructureIcon kind="lantern" /> Slow patrols
+        <StructureIcon kind="barrier" /> {scenario.structures.barrier.effect}
+        <StructureIcon kind="lantern" /> {scenario.structures.lantern.effect}
       </div>
       {sites.map(({ id }) => {
         const built = plan.placed.find((p) => p.site === id)

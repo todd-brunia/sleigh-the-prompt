@@ -1,3 +1,4 @@
+import type { Scenario } from '../../game/content/schema'
 import { Structures } from './Structures'
 import type { Placement } from '../../game/content/building'
 import {
@@ -20,6 +21,7 @@ import { Elf, disposeModel } from './Elf'
 // Score and cooldown updates leave the moving scene on the snapshot refs.
 export const Scene = memo(
   function Scene({
+    scenario,
     players,
     playing,
     placed,
@@ -27,6 +29,7 @@ export const Scene = memo(
     rescueScene,
     positions,
   }: {
+    scenario: Scenario
     players: Helper[]
     playing: boolean
     placed?: Placement[]
@@ -114,7 +117,13 @@ export const Scene = memo(
           />
         </group>
         {players.length === 0 && <Elf count={1} index={0} />}
-        {placed && <Structures placed={placed} previews={previews} />}
+        {placed && (
+          <Structures
+            lanternRadius={scenario.structures.lantern.radius}
+            placed={placed}
+            previews={previews}
+          />
+        )}
         {!previews &&
           players.map((player, index) => (
             <Elf
@@ -122,11 +131,12 @@ export const Scene = memo(
               positions={playing ? positions : undefined}
               rescueScene={rescueScene}
               player={player}
+              item={scenario.collectible}
               index={index}
               count={players.length}
             />
           ))}
-        {rescueScene && <Rescue scene={rescueScene} />}
+        {rescueScene && <Rescue scenario={scenario} scene={rescueScene} />}
         <points>
           <bufferGeometry>
             <primitive object={flakes} attach="attributes-position" />
@@ -142,6 +152,7 @@ export const Scene = memo(
     )
   },
   (before, after) =>
+    before.scenario === after.scenario &&
     before.playing === after.playing &&
     before.positions === after.positions &&
     before.rescueScene === after.rescueScene &&

@@ -1,3 +1,4 @@
+import type { Scenario } from '../game/content/schema.ts'
 import type { Placement, Structure } from '../game/content/building.ts'
 import type { HelperName } from '../game/content/helpers.ts'
 import type { Point } from '../game/mechanics/movement.ts'
@@ -53,6 +54,7 @@ export type CaptainCommand =
   | 'invite'
 
 export interface Lobby {
+  scenarioId: string
   controllerUrl: string
   players: HelperName[]
   exploring: boolean
@@ -67,7 +69,10 @@ export interface Lobby {
 
 export type Positions = Partial<Record<HelperName, Point>>
 
+export type ScenarioChoice = Pick<Scenario, 'id' | 'title'>
+
 export interface ServerEvents {
+  scenario: (selected: Scenario, choices: ScenarioChoice[]) => void
   lobby: (state: Lobby) => void
   positions: (players: Positions, scene?: RescueScene) => void
   joined: (name: HelperName, token?: string) => void
@@ -76,6 +81,7 @@ export interface ServerEvents {
 }
 
 export interface ClientEvents {
+  selectScenario: (id: string) => void
   build: (intent: BuildIntent) => void
   join: (name: HelperName) => void
   leave: () => void

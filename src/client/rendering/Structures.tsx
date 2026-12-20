@@ -1,12 +1,16 @@
 import { useEffect, useMemo } from 'react'
 import { useThree } from '@react-three/fiber'
 import { Vector3 } from 'three'
-import { building, sites, type Placement } from '../../game/content/building'
+import { sites, type Placement } from '../../game/content/building'
 import { patrols } from '../../game/content/rescue'
 import { shapes } from './shapes'
 import { disposeModel } from './Elf'
 
-function structures(placed: Placement[], previews?: Placement[]) {
+function structures(
+  lanternRadius: number,
+  placed: Placement[],
+  previews?: Placement[],
+) {
   const { add, group, finish } = shapes()
   if (previews) {
     // Trace the same closed paths the simulation uses, including later waves.
@@ -96,7 +100,7 @@ function structures(placed: Placement[], previews?: Placement[]) {
         add('halo', glow, 0, 1, 0.34, 3.6, 3.6, 1)
         for (let j = 0; j < 48; j++) {
           const a = (Math.PI * j) / 24
-          const r = building.lantern.radius
+          const r = lanternRadius
           add(
             'pole',
             glow,
@@ -117,13 +121,18 @@ function structures(placed: Placement[], previews?: Placement[]) {
 }
 
 export function Structures({
+  lanternRadius,
   placed,
   previews,
 }: {
+  lanternRadius: number
   placed: Placement[]
   previews?: Placement[]
 }) {
-  const model = useMemo(() => structures(placed, previews), [placed, previews])
+  const model = useMemo(
+    () => structures(lanternRadius, placed, previews),
+    [lanternRadius, placed, previews],
+  )
   useEffect(() => () => disposeModel(model), [model])
   const camera = useThree((state) => state.camera)
   const size = useThree((state) => state.size)

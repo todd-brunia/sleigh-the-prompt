@@ -4,7 +4,7 @@ A family experiment in AI-assisted game development. We're building **Operation:
 
 ![The first 3D village with a Christmas helper, sleigh and illuminated tree](docs/journey/m1.png)
 
-The host [tested M5 Build Together in single-player mode and approved it](docs/journey/m5.md#host-validation-and-approval). Play the whole rescue solo or with up to thirteen friends.
+The host [tested M5 Build Together in single-player mode and approved it](docs/journey/m5.md#host-validation-and-approval). M6 adds **Cookie Caper**, a fictional scavenger hunt ready for host review. Play either rescue solo or with up to thirteen friends.
 
 [Read the story behind Sleigh the Prompt and follow the experiment’s scorecard](docs/journey/THE_STORY.md).
 
@@ -21,14 +21,20 @@ npm run preview
 
 1. Open the printed TV URL in Chrome with hardware acceleration enabled. Move the window to the TV and click the top-right fullscreen button. Press Escape to return.
 2. Scan the TV QR and pick a helper. The first available helper is captain. Once the TV is open and fullscreen, the captain can run the game from their phone.
-3. Choose **Start rescue** with one or more active phones, or **Explore village** for untimed practice. The captain can advance or skip Holly’s briefing. During play, the **Captain** menu can show the join QR, restart the rescue or return to the lobby.
+3. Choose an **Adventure** on the captain’s phone. **Save Christmas** is the default. Tap **Start rescue** with one or more active phones, or **Explore village** for untimed practice. The captain can advance or skip the guide’s briefing. During play, the **Captain** menu can show the join QR, restart the rescue or return to the lobby.
 4. Build together for **60 seconds**. Pick a candy cane or lantern, tap a number matching the TV, then tap **Build**. Try a new spot or tool with **Replace mine**. Everyone can build at once. The captain can choose **Finish building** in the Captain menu when the team is ready.
-5. When rescue begins, drag the joystick and lift to stop. Try **Floating joystick** in the lobby or **Floating stick** during play. Put your thumb anywhere on the movement pad, then drag from there. Tap the large Snowburst area with your other thumb. Switch back with **Fixed stick**.
+5. When rescue begins, drag the joystick and lift to stop. Try **Floating joystick** in the lobby or **Floating stick** during play. Put your thumb anywhere on the movement pad, then drag from there. Tap the large snowflake button with your other thumb. Switch back with **Fixed stick**.
 6. If a phone locks or loses Wi-Fi, its helper goes to sleep. Reopen the same controller tab within about two minutes to resume with the same helper and gift. Use **Leave village** in the lobby or Help to free the seat immediately. Control-C stops the host and clears the lobby.
+
+### Try Cookie Caper
+
+Pick **Holly** and change **Adventure** to **Cookie Caper**. You’re now Waffles, the rabbit with the same heart badge. Crumbot vacuumed up Santa’s snack. Build a **Sugar gate** or **Honey lamp**, deliver a golden cookie per starter, then tap **Flour Puff** near the frozen batch and deliver those cookies too. The team shares the goal. Replay keeps the adventure. Return to the lobby to switch stories.
+
+Try [creating a private adventure](docs/content.md) with the [reusable Codex prompt](docs/scavenger-prompt.md). Both public missions work without any private files.
 
 ### Play solo
 
-Pick a helper and tap **Start rescue** on your phone. You’re the captain. For a quick test, tap **Skip & start**, then **Captain → Finish building**. You have five minutes to deliver three gifts, one per wave. Tap **Snowburst** near the last gift to thaw it.
+For **Save Christmas**, pick a helper and tap **Start rescue** on your phone. You’re the captain. For a quick test, tap **Skip & start**, then **Captain → Finish building**. You have five minutes to deliver three gifts, one per wave. Tap **Snowburst** near the last gift to thaw it.
 
 Want company? Choose **Captain → Show QR on TV**. Friends who join before rescue starts count toward the goal. Friends who join during rescue can help with your three gifts. **Play again** gives you a fresh round with the current group.
 
@@ -74,6 +80,7 @@ Use `npm run dev` for Vite development on port 5173. Preview serves the local bu
 - [Development journal — move together](docs/journey/m3.md)
 - [Development journal — save Christmas](docs/journey/m4.md)
 - [Development journal — build together](docs/journey/m5.md)
+- [Development journal — family experiment](docs/journey/m6.md)
 
 ## License
 

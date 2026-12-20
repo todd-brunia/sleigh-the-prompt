@@ -2,9 +2,6 @@ import { Builder } from './Builder'
 import { useCallback, useState } from 'react'
 import { Captain } from './Captain'
 import { useWakeLock } from './useWakeLock'
-import { giftWaves } from '../../game/content/rescue'
-import { scenario } from '../../game/content/scenario'
-import { helpers } from '../../game/content/helpers'
 import { Snowburst } from './Snowburst'
 import { Badge } from '../Badge'
 import { useLobby } from '../network/useLobby'
@@ -14,6 +11,9 @@ import './style.css'
 export function Controller() {
   const {
     lobby,
+    scenario,
+    choices,
+    selectScenario,
     joined,
     message,
     join,
@@ -33,6 +33,7 @@ export function Controller() {
     setWakeDenied(true)
   }, [])
   useWakeLock(Boolean(keepAwake && joined), wakeUnavailable)
+  const { helpers, collectible: item } = scenario
   const me = helpers.find((helper) => helper.name === joined)
   const mission = lobby?.mission
   const status = me && mission?.helpers[me.name]
@@ -59,7 +60,7 @@ export function Controller() {
                 : 'phone'
       }
     >
-      <header>Save Christmas</header>
+      <header>{scenario.title}</header>
       <section
         aria-live={
           lobby?.build || (mission && !mission.result) ? 'off' : 'polite'
@@ -72,13 +73,14 @@ export function Controller() {
           </>
         ) : me && !online ? (
           <>
-            <h1>{me.name} is resting</h1>
+            <h1>{me.label} is resting</h1>
             <p>Waking up when your phone reconnects…</p>
           </>
         ) : me ? (
           <>
             {lobby.build ? (
               <Builder
+                scenario={scenario}
                 key={lobby.build.id}
                 plan={lobby.build}
                 me={me}
@@ -88,17 +90,17 @@ export function Controller() {
               <>
                 <Badge helper={me} />
                 <h1>
-                  {mission.result === 'won' ? 'Christmas saved!' : 'Time’s up!'}
+                  {mission.result === 'won' ? scenario.victory : 'Time’s up!'}
                 </h1>
                 <p>
                   Your team loaded {mission.delivered} of {mission.target}{' '}
-                  presents.
+                  {scenario.itemLabel(mission.target)}.
                 </p>
                 {!captain && <p>Watch the TV for another round.</p>}
               </>
             ) : asleep ? (
               <>
-                <h1>{me.name} is sleeping</h1>
+                <h1>{me.label} is sleeping</h1>
                 <p>
                   You're safe.{' '}
                   {mission
@@ -107,8 +109,8 @@ export function Controller() {
                 </p>
                 {mission && (
                   <strong>
-                    {mission.delivered} of {mission.target} gifts loaded
-                    together
+                    {mission.delivered} of {mission.target}{' '}
+                    {scenario.itemLabel(mission.target)} loaded together
                   </strong>
                 )}
                 <div className="help-steps">
@@ -133,7 +135,7 @@ export function Controller() {
               <>
                 <h1>
                   <Badge helper={me} />
-                  {me.name}
+                  {me.label}
                 </h1>
                 {status ? (
                   <>
@@ -141,16 +143,17 @@ export function Controller() {
                       {status.slowed
                         ? 'Bumped! Slow for a moment.'
                         : status.carrying
-                          ? 'Take your gift to the sleigh!'
+                          ? `Take your ${item.name} to the sleigh!`
                           : status.delivered
                             ? 'Delivered! Nice work!'
-                            : mission?.wave === giftWaves.length - 1
+                            : mission && scenario.waves[mission.wave].frozen
                               ? scenario.hints.thaw
-                              : 'Walk to a red gift!'}
+                              : `Walk to a ${item.description}!`}
                     </p>
                     <div className="controls">
                       <Joystick helper={me} steer={steer} floating={floating} />
                       <Snowburst
+                        label={scenario.ability.name}
                         seconds={status.cooldownSeconds}
                         floating={floating}
                         fire={snowburst}
@@ -172,7 +175,7 @@ export function Controller() {
             ) : (
               <>
                 <Badge helper={me} />
-                <h1>You’re {me.name}!</h1>
+                <h1>You’re {me.label}!</h1>
                 <p>Find your {me.symbol} on the TV.</p>
                 <p>
                   {lobby.players.length} of {helpers.length} helpers in the
@@ -182,8 +185,9 @@ export function Controller() {
                   <p>You’re the captain.</p>
                 ) : (
                   <p>
-                    {lobby.captain ?? 'Your captain'} can start from their
-                    phone.
+                    {helpers.find((h) => h.name === lobby.captain)?.label ??
+                      'Your captain'}{' '}
+                    can start from their phone.
                   </p>
                 )}
                 <div className="controller-settings">
@@ -213,6 +217,9 @@ export function Controller() {
             )}
             {captain && (
               <Captain
+                scenario={scenario}
+                choices={choices}
+                selectScenario={selectScenario}
                 key={lobby.build ? 'building-captain' : 'captain'}
                 lobby={lobby}
                 command={command}
@@ -259,7 +266,7 @@ export function Controller() {
                   >
                     <Badge helper={helper} />
                     <span>
-                      {helper.name}
+                      {helper.label}
                       <small>{taken ? 'Taken' : helper.symbol}</small>
                     </span>
                   </button>

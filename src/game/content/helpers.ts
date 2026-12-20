@@ -1,3 +1,5 @@
+import type { Details } from './schema.ts'
+
 export const helpers = [
   { name: 'Holly', color: '#ff7081', symbol: 'heart' },
   { name: 'Pip', color: '#ffcc52', symbol: 'star' },
@@ -15,5 +17,15 @@ export const helpers = [
   { name: 'Flurry', color: '#e5faff', symbol: 'mitten' },
 ] as const
 
-export type Helper = (typeof helpers)[number]
-export type HelperName = Helper['name']
+type Seat = (typeof helpers)[number]
+export type HelperName = Seat['name']
+
+// The original seat name and symbol stay stable across costume changes.
+export interface Helper {
+  name: HelperName
+  symbol: Seat['symbol']
+  details?: Details
+  label: string
+  color: string
+  style: 'elf' | 'rabbit'
+}

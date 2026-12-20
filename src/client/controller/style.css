@@ -534,3 +534,36 @@
     margin: 0.25rem auto;
   }
 }
+
+.story-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  font-weight: 700;
+  font-size: 0.94rem;
+}
+.story-picker select {
+  min-width: 0;
+  flex: 1;
+  min-height: 44px;
+  border: 1px solid #ffdc83;
+  border-radius: 0.8rem;
+  background: #223566;
+  color: ivory;
+  padding: 0.35rem;
+  font: inherit;
+  font-size: 1rem;
+}
+@media (max-height: 730px) {
+  .phone section:has(.story-picker) > svg {
+    font-size: 5rem;
+  }
+  .phone section:has(.story-picker) p {
+    margin: 0.35rem auto;
+  }
+  .phone section:has(.story-picker) .leave {
+    margin: 1rem auto 0;
+  }
+}

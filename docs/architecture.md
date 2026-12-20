@@ -25,10 +25,12 @@ The village supports untimed exploration and a timed rescue on the same server. 
 | 19 | Server-timed preparation between briefing and rescue | Supersedes direct rescue and replay in ADR 15. The server locks the board at 60 seconds, starts with at least two active seats and computes target and patrols at launch. A captain or TV can finish early. |
 | 20 | One confirmed site and one advisory preview per seat | The server serializes confirmations in arrival order. Invalid moves keep the old site. Static defenses change patrol movement and leave helper navigation intact. |
 | 21 | A single active helper can start, finish building, restart and replay | Supersedes the two-player minimum in ADRs 15 and 19. Use the existing starter count for all 1–14 players. No solo flag or separate room is needed, so a friend can join an ongoing rescue. |
+| 22 | One validated scenario per lobby | Keep seat IDs and symbols fixed. Resolve costumes, briefing and tuning from the selected data. Reuse the simulation, sites and controller intents. |
+| 23 | Load a private adventure only at preview startup | The host explicitly supplies an external JSON file. Public builds and normal launches have no private inputs. A separate process lets an adult compare revisions and keep a known-good round running. |
 
 ## Module map
 
-`src/client/main.tsx` selects the TV at `/` or the picker at `/controller`. Both use `src/client/network` and the wire contract in `src/shared`. The names, symbols and colors in `src/game/content` are the allowlist. Only `src/server` owns the in-memory roster. The socket that claims a name receives confirmation and every connected client receives the ordered list. The quiet lobby needs no simulation tick.
+`src/client/main.tsx` selects the TV at `/` or the picker at `/controller`. Both use `src/client/network` and the wire contract in `src/shared`. The seat names and symbols in `src/game/content` are the allowlist. Only `src/server` owns the in-memory roster. The socket that claims a name receives confirmation and every connected client receives the ordered list. The quiet lobby needs no simulation tick.
 
 `src/client/display` presents the QR, badges, fullscreen controls and optional performance readout. `src/client/rendering` owns the models, fixed camera, idle motion and snow. The lineup is visual staging. For five or more players the scenery sits farther back to clear the helpers. The seeded scenery and capped pixel ratio remain intact.
 
@@ -64,9 +66,13 @@ The reliable lobby update carries the preparation ID, whole seconds, confirmed w
 
 Launch transfers confirmed placements into the round. Enemy steps check the proposed point against a 1.05-unit barrier radius and reverse toward the previous waypoint when blocked. Lanterns check the current point before stepping. The TV batches procedural parts with the existing shape builder and projects build labels from the fixed camera. Placement changes rebuild this small batch. Clock and score changes alone leave the models intact.
 
-## Future content for M6
+## M6 scenarios
 
-Keep a public, generic game that runs independently of any private material. Plan small typed variants and scenario data for names, original artwork, ability parameters, collectibles, objectives and story text. Reuse tested behaviors. Private scenarios and source photos stay in a separate local workspace outside version control and public build inputs. An adult reviews proposed AI-assisted changes and tests the scenario between rounds.
+`src/game/content/schema.ts` defines a strict Zod schema and infers the TypeScript type. Build checks both public scenarios. Only server and authoring tools run validation. `src/server/content.ts` validates the catalog before listening and reads at most one optional external JSON file on production preview. The CLI resolves symlinks and restricts the file to a regular JSON file outside the project. Keep the host on a trusted network. All clients can see the available IDs and titles and receive the selected definition.
+
+Only an active phone captain can send a successful `selectScenario` in the idle lobby. Unknown IDs and out-of-phase requests have no effect. The server emits a reliable `scenario` event at connection and on change, ahead of the corresponding lobby snapshot. Normal lobby updates carry only the ID, and movement frames carry no content definitions. A recovered seat still uses its original key. Releasing the last seat restores the first public scenario.
+
+`startRound` retains the chosen rules. The target is the number of starters times the wave count. Enemies, structures, power and wave sites use those rules throughout. The browser derives a cast and guide once per selection in `src/client/adventure.ts`. Models bake optional accents into existing instanced shapes. Reuse the [authoring workflow](content.md) for variants.
 
 ## M8 packaging plan
 

@@ -1,4 +1,4 @@
-import { scenario } from '../../game/content/scenario'
+import type { Adventure } from '../adventure'
 import { useState } from 'react'
 import { building, type Structure } from '../../game/content/building'
 import type { Helper } from '../../game/content/helpers'
@@ -7,14 +7,18 @@ import { Badge } from '../Badge'
 import { StructureIcon } from '../StructureIcon'
 
 export function Builder({
+  scenario,
   plan,
   me,
   send,
 }: {
+  scenario: Adventure
   plan: BuildView
   me: Helper
   send: (intent: BuildIntent) => void
 }) {
+  const ownerLabel = (name: Helper['name']) =>
+    scenario.helpers.find((h) => h.name === name)!.label
   const built = plan.placed.find((p) => p.owner === me.name)
   const preview = plan.previews.find((p) => p.owner === me.name)
   const [kind, choose] = useState<Structure>(
@@ -35,7 +39,7 @@ export function Builder({
     <div className="builder">
       <h1>
         <Badge helper={me} />
-        {me.name} · {plan.seconds}s
+        {me.label} · {plan.seconds}s
       </h1>
       <p>Pick a tool. Tap a number to preview.</p>
       <div className="tools">
@@ -47,8 +51,8 @@ export function Builder({
             onClick={() => select(tool, site)}
           >
             <StructureIcon kind={tool} />
-            {building[tool].label}
-            <small>{building[tool].effect}</small>
+            {scenario.structures[tool].label}
+            <small>{scenario.structures[tool].effect}</small>
           </button>
         ))}
       </div>
@@ -67,9 +71,9 @@ export function Builder({
                     id +
                     (occupant
                       ? ' · ' +
-                        occupant.owner +
+                        ownerLabel(occupant.owner) +
                         ' · ' +
-                        building[occupant.kind].label
+                        scenario.structures[occupant.kind].label
                       : '')
                   }
                   disabled={
@@ -90,12 +94,12 @@ export function Builder({
           {locked
             ? 'Rescue starting…'
             : taken
-              ? taken.owner + ' built here! Try another number.'
+              ? ownerLabel(taken.owner) + ' built here! Try another number.'
               : changed
-                ? 'Preview · ' + building[kind].label + ' at ' + site
+                ? 'Preview · ' + scenario.structures[kind].label + ' at ' + site
                 : built
                   ? '✓ Built at ' + built.site + '! Tap to move or change.'
-                  : `Holly says “${scenario.building.guide}”`}
+                  : `${scenario.helpers[0].label} says “${scenario.building.guide}”`}
         </strong>
         <button
           className="resume"

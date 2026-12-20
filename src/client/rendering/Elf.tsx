@@ -1,3 +1,4 @@
+import type { Scenario } from '../../game/content/schema'
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as T from 'three'
@@ -5,6 +6,7 @@ import type { Helper } from '../../game/content/helpers'
 import type { Positions, RescueScene } from '../../shared/lobby'
 import { lineup, lobbyCamera } from './lineup'
 import { shapes } from './shapes'
+import { drawCollectible } from './collectible'
 import { helper } from './village'
 
 export function disposeModel(group: T.Group) {
@@ -19,12 +21,14 @@ export function disposeModel(group: T.Group) {
 }
 
 export function Elf({
+  item,
   player,
   index,
   count,
   positions,
   rescueScene,
 }: {
+  item?: Scenario['collectible']
   player?: Helper
   index: number
   count: number
@@ -36,15 +40,16 @@ export function Elf({
   const cargo = useRef<T.Group>(null)
   const pickupAnimation = useRef({ seconds: 0, active: false })
   const root = useRef<T.Group>(null)
-  const elf = useMemo(() => helper(player?.color), [player])
+  const elf = useMemo(
+    () => helper(player?.color, player?.style, player?.details),
+    [player],
+  )
   const parcelModel = useMemo(() => {
-    if (!rescueScene) return
-    const { add, finish } = shapes()
-    add('box', '#ed2448', 0, 0, 0, 0.89, 0.72, 0.8, 0, true)
-    add('box', '#ffdc63', 0, 0, 0, 0.21, 0.74, 0.82, 0, true)
-    add('box', '#ffdc63', 0, 0, 0, 0.91, 0.22, 0.82, 0, true)
-    return finish()
-  }, [rescueScene])
+    if (!rescueScene || !item) return
+    const parts = shapes()
+    drawCollectible(parts, item, true)
+    return parts.finish()
+  }, [rescueScene, item])
   useEffect(
     () => () => {
       if (parcelModel) disposeModel(parcelModel)
@@ -56,13 +61,8 @@ export function Elf({
     add('shadow', '#182457', 0, 0.002, 0, 3.7, 2.3, 1)
     return finish()
   }, [])
-  useEffect(
-    () => () => {
-      disposeModel(elf)
-      disposeModel(shadow)
-    },
-    [elf, shadow],
-  )
+  useEffect(() => () => disposeModel(elf), [elf])
+  useEffect(() => () => disposeModel(shadow), [shadow])
   const walk = useRef({
     ready: false,
     stride: 0,
@@ -132,7 +132,7 @@ export function Elf({
           T.MathUtils.lerp(0.78, 1.24, blend),
           T.MathUtils.lerp((pickup.z - current.z) / 0.63, 0.48, blend),
         )
-        parcel.rotation.y = elf.rotation.y
+        parcel.rotation.y = item?.style === 'cookie' ? 0 : elf.rotation.y
       }
       animation.active = !!pickup
     }

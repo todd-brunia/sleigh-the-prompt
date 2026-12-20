@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { scenario } from '../../game/content/scenario'
-import { helpers } from '../../game/content/helpers'
+import type { Adventure } from '../adventure'
 import { Badge } from '../Badge'
 
 export function Onboarding({
+  scenario,
   mode,
   close,
   start,
@@ -11,6 +11,7 @@ export function Onboarding({
   page = 0,
   turn = () => {},
 }: {
+  scenario: Adventure
   mode: 'guide' | 'briefing'
   close: () => void
   start: () => void
@@ -46,7 +47,7 @@ export function Onboarding({
       setSpeechError(true)
     }
     return () => window.speechSynthesis.cancel()
-  }, [speech, available, mode, page])
+  }, [speech, available, mode, page, scenario])
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') close()
@@ -88,7 +89,7 @@ export function Onboarding({
             <h2 id="onboarding-title" ref={title} tabIndex={-1}>
               How to play
             </h2>
-            <p>Play solo or team up to load the sleigh before time runs out!</p>
+            <p>{scenario.objective}</p>
             <div className="guide-grid">
               {[...scenario.buildGuide, ...scenario.guide].map((step) => (
                 <div key={step.title} className="guide-step">
@@ -110,7 +111,7 @@ export function Onboarding({
               A message from the village
             </h2>
             <div className="briefing-message">
-              <Badge helper={helpers[0]} />
+              <Badge helper={scenario.helpers[0]} />
               <div>
                 <strong>{scenario.speaker}</strong>
                 <p role="status" className="subtitle">

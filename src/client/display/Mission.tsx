@@ -1,14 +1,15 @@
 import type { Mission } from '../../shared/lobby'
-import { giftWaves } from '../../game/content/rescue'
-import { scenario } from '../../game/content/scenario'
+import type { Adventure } from '../adventure'
 import { Icon } from '../Badge'
 
 export function MissionDisplay({
+  scenario,
   mission,
   canReplay,
   replay,
   leave,
 }: {
+  scenario: Adventure
   mission: Mission
   canReplay: boolean
   replay: () => void
@@ -23,18 +24,18 @@ export function MissionDisplay({
           <strong>
             ✦ &nbsp; {won ? 'Sleigh ready for takeoff' : 'Time’s up'} &nbsp; ✦
           </strong>
-          <h2>{won ? 'Christmas saved!' : 'Good effort!'}</h2>
+          <h2>{won ? scenario.victory : 'Good effort!'}</h2>
           <p>
             We loaded{' '}
             <b>
               {delivered} of {target}
             </b>{' '}
-            presents.
+            {scenario.itemLabel(target)}.
           </p>
           <p>
             {won
-              ? 'Santa can fly tonight!'
-              : 'Try freezing troublemakers with Snowburst.'}
+              ? scenario.ending
+              : `Try freezing patrols with ${scenario.ability.name}.`}
           </p>
           <button className="explore" disabled={!canReplay} onClick={replay}>
             Play again
@@ -50,14 +51,18 @@ export function MissionDisplay({
   return (
     <section key="mission" className="mission" aria-label="Christmas rescue">
       <div className="score" id="sleigh-score" aria-label="Sleigh progress">
-        <Icon name="gift" />
+        <Icon name={scenario.collectible.style} />
         <div>
           <strong>
             {delivered} / {target}
           </strong>{' '}
           loaded
-          <small>{giftWaves[mission.wave].title}</small>
-          <progress value={delivered} max={target} aria-label="Gifts loaded" />
+          <small>{scenario.waves[mission.wave].title}</small>
+          <progress
+            value={delivered}
+            max={target}
+            aria-label={scenario.collectible.plural + ' loaded'}
+          />
         </div>
       </div>
       <div className={'clock' + (seconds <= 30 ? ' urgent' : '')}>
@@ -69,7 +74,7 @@ export function MissionDisplay({
       <div className="mission-tip">
         {seconds <= 30
           ? scenario.hints.urgent
-          : mission.wave === giftWaves.length - 1 &&
+          : scenario.waves[mission.wave].frozen &&
               !Object.values(mission.helpers).some((helper) => helper.carrying)
             ? scenario.hints.finale
             : Object.values(mission.helpers).some((helper) => helper.carrying)

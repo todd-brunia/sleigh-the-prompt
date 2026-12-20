@@ -1,3 +1,4 @@
+import type { Details } from '../../game/content/schema'
 import * as T from 'three'
 
 export function seededRandom(seed: number) {
@@ -125,5 +126,9 @@ export function shapes() {
     }
     return result
   }
-  return { add, group, finish }
+  function decorate(details: Details) {
+    for (const part of details ?? [])
+      add(part.shape, part.color, ...part.at, ...part.size, part.tilt)
+  }
+  return { add, group, finish, decorate }
 }

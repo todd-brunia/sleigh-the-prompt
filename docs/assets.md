@@ -31,3 +31,7 @@ The couch refinement reuses the original parcel geometry and colors for carried 
 ## M5 provenance
 
 The striped barriers, snow-capped lanterns, light rings and patrol dots are original procedural geometry in `src/client/rendering/Structures.tsx`. The matching tool icons are original inline SVG in `src/client/StructureIcon.tsx`. The TV and phone also use existing helper badges, CSS and system emoji. The journal images `m5-build.png` and `m5-phone.png` are unedited local Chrome captures with generic players and no join panel. No external assets were added.
+
+## M6 provenance
+
+Waffles the rabbit, Crumbot the wind-up vacuum, the cookie, bow, key and flour ring are original procedural models and colors in `src/client/rendering` and `src/game/content/cookie-caper.ts`. The cookie icon in `src/client/Badge.tsx` is an original SVG path. The guide also uses system emoji. The examples are fictional. No reference photographs, external models or generated textures were used. The public journal images `m6-hunt.png` and `m6-captain.png` are unedited local Playwright Chrome captures of Cookie Caper without the join panel.

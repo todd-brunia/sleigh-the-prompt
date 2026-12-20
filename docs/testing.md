@@ -2,10 +2,24 @@
 
 Use Node 24 and a local installation of Google Chrome. Run `npm ci` from a clean checkout.
 
-- `npm run typecheck` checks strict TypeScript. `npm run build` repeats it and produces dist.
+- `npm run typecheck` checks strict TypeScript. `npm run build` repeats it, validates public adventures and produces dist.
 - `npm test` runs Vitest scene, address selection and live loopback Socket.IO tests. The server tests exercise malformed claims, duplicate joins, races, capacity and release.
 - `npm run test:e2e` starts an isolated development lobby on loopback port 5179. Run `TEST_PREVIEW=1 npm run test:e2e` after building to check the production files. The tests use Chrome at 1080p and touch-enabled phone pages. They check WebGL animation, fullscreen, the optional overlay, decoding a rendered QR, fourteen identities, label spacing at each count, a waiting fifteenth phone, slot reuse and the absence of TV renderer requests on phones.
 - Inspect the PNGs in test-results after each run. The test QR targets loopback. A real scan from a second device needs the LAN server.
+
+## M6 host review
+
+Use the [production preview](../README.md#host-the-village) on a trusted network. One phone is enough. For performance, use the TV path `/?perf` at 1080p and note sustained FPS and any dips below 30. Allow around seven minutes for the first round.
+
+1. Scan and pick **Holly**. On the captain’s phone change **Adventure** to **Cookie Caper**. Find Waffles’ heart, ears and red bow on the TV. Check the text from the couch. Reload the phone. The selection and seat should survive.
+2. Start rescue. Have a new player explain what went wrong, which tool slows Crumbot and how to deliver a cookie. Try the guide, optional narration and the power instructions. Build a Honey lamp at 6. Check the preview, badge and lamp. Try finishing early from the phone.
+3. Expect two cookies solo or two per active starter. Carry the golden cookie into the sleigh outline. Check Crumbot’s key and pace in the glow. Tap **Flour Puff** near the second batch to thaw it. Check the four-second recharge. Try **Help**, resume, lock and reconnect. Confirm the same goal and costume.
+4. Finish, check the punchline, then **Play again**. Expect a fresh board with Sugar gate and Honey lamp. Return to the lobby. Choose **Save Christmas** and verify Holly, gifts, Snowburst and three waves. With another phone, check only the captain can choose. Sleep that phone and check handoff. A late join during rescue should leave the target unchanged.
+5. Follow the [fictional revision exercise](content.md#try-one-change-between-rounds) on loopback. Check the altered goal and key. Keep the previous server available. A normal preview should offer only two stories. Save any private notes outside the repository. Report physical checks, approval and elapsed human time separately.
+
+For a repeatable automated load sample, start `HOST=127.0.0.1 PORT=4184 npm run preview` after building. In another terminal run `node tests/soak.ts --sample-only --hunt`. Use a public server only. The script writes local captures and joins fourteen simulated players. It waits a full minute for the board and samples the rescue at 1080p. Stop the preview afterwards.
+
+The approved M5 fallback on the delivery Mac is `cd dist-m5-approved` followed by `PORT=4175 npm run preview`. It contains matching client and server files and uses the parent dependencies. Open that TV URL and rejoin from its QR. Elsewhere follow [rollback](#rollback) with `d306dc7`.
 
 ## M5 host review
 

@@ -1,10 +1,16 @@
-import type { CaptainCommand, Lobby } from '../../shared/lobby'
-import { scenario } from '../../game/content/scenario'
+import type { CaptainCommand, Lobby, ScenarioChoice } from '../../shared/lobby'
+import type { Adventure } from '../adventure'
 
 export function Captain({
+  scenario,
+  choices,
+  selectScenario,
   lobby,
   command,
 }: {
+  scenario: Adventure
+  choices: ScenarioChoice[]
+  selectScenario: (id: string) => void
   lobby: Lobby
   command: (intent: CaptainCommand) => void
 }) {
@@ -32,6 +38,21 @@ export function Captain({
   if (!lobby.build && !mission && !exploring)
     return (
       <div className="captain-panel captain-buttons">
+        {choices.length > 1 && (
+          <label className="story-picker">
+            Adventure
+            <select
+              value={scenario.id}
+              onChange={(event) => selectScenario(event.target.value)}
+            >
+              {choices.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.title}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <button className="primary" onClick={() => command('briefing')}>
           Start rescue
         </button>

@@ -1,7 +1,10 @@
+import { adventure } from '../adventure'
+import { classic } from '../../game/content/scenario'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { io, type Socket } from 'socket.io-client'
 import type {
   ClientEvents,
+  ScenarioChoice,
   Lobby,
   Positions,
   RescueScene,
@@ -45,10 +48,16 @@ export function useLobby(display = false) {
         }),
     }),
   )
+  const [scenario, setScenario] = useState(() => adventure(classic))
+  const [choices, setChoices] = useState<ScenarioChoice[]>([])
   const [lobby, setLobby] = useState<Lobby>()
   const [joined, setJoined] = useState<HelperName>()
   const [message, setMessage] = useState('')
   useEffect(() => {
+    socket.on('scenario', (selected, options) => {
+      setScenario(adventure(selected))
+      setChoices(options)
+    })
     socket.on('lobby', (state) => {
       if (!state.exploring && !state.mission) positions.current = {}
       setLobby(state)
@@ -77,6 +86,8 @@ export function useLobby(display = false) {
     socket.on('disconnect', () => {
       positions.current = {}
       scene.current = undefined
+      setScenario(adventure(classic))
+      setChoices([])
       setLobby(undefined)
       setJoined(undefined)
       setMessage('')
@@ -136,6 +147,11 @@ export function useLobby(display = false) {
   }
   return {
     visible,
+    scenario,
+    choices,
+    selectScenario(id: string) {
+      if (socket.connected) socket.emit('selectScenario', id)
+    },
     command(command: Parameters<ClientEvents['captain']>[0]) {
       if (socket.connected) socket.emit('captain', command)
     },

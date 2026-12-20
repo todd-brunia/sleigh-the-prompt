@@ -10,9 +10,19 @@ Use the approved order. Budget the original M1–M7 work at 20 hours plus up to 
 | **M3 Move together — approved** | 3 | M2.1 | Authoritative joystick movement, solid scenery, safe stops after input loss | Movement, collisions, silence and recovery tests passed. Chrome exercised two and fourteen simultaneous touch controllers. The host reported acceptable performance with two players on an HDMI-connected TV. |
 | **M4 Save Christmas — approved** | 4 | M3 | Timed collection, delivery, enemy, snowburst, win, loss and replay | Deterministic simulations, Chrome playthroughs and [host playthrough and follow-up checks](testing.md#m4-host-review) |
 | **M5 Build Together — approved** | 2 | M4 | Timed barriers and lanterns on valid sites with consistent conflict handling | Host validated solo play. Automated checks covered a placement race, the full countdown with fourteen simulated builders and Chrome rescue. [Evidence](journey/m5.md) · [Host checklist](testing.md#m5-host-review) |
-| M6 Family experiment — authorized | 1.5 | M4 | Secret Christmas Scavenger Hunt. Add a helper and enemy variant through reusable content and scenario data | Validate definitions, test privately, demonstrate both variants and try a new idea between rounds |
+| **M6 Family Experiment — implemented, awaiting host review** | 1.5 | M4 | Secret Christmas Scavenger Hunt. Add a helper and enemy variant through reusable content and scenario data | [Cookie Caper and a private revision](journey/m6.md) passed automated checks. [Host review](testing.md#m6-host-review) and approval pending. |
 | M7 Gathering release | 4 | M5 and M6 | Audio, feedback, onboarding, reconnect and offline recovery | Three rounds, 30-minute device rehearsal and rollback within two minutes |
 | M8 Desktop packaging and distribution | TBD | M7 | Standalone Electron installers for Intel and Apple Silicon Macs and Windows, with phone joining intact | Test install, start, scan, play, quit and restart on each target. Verify the release workflow and browser regression suite. |
+
+## M6 implementation and review
+
+After the host approved M5 in single-player mode, M6 added a captain’s lobby selector, validated scenario data and a fictional [Secret Christmas Scavenger Hunt](game-design.md#m6--secret-christmas-scavenger-hunt). Cookie Caper introduces Waffles, Crumbot, Flour Puff, golden cookies, two defense variants and a two-wave rescue. Stable seat IDs preserve badges, ownership and recovery. The selected adventure stays fixed through play and replay.
+
+A clean install, build, public content validation, lint and 63 Vitest checks passed. All nine production Chrome flows passed, including phone and TV reloads, late join, win and replay. The new hunt also passed against the development server. An external JSON revision changed both characters, art details, speed, guide and quota while an earlier preview stayed available. A fresh public session exposed only two stories. A review of project changes and build output found no rehearsal identifiers or family inputs. The saved M5 server and client launched a solo rescue.
+
+Fourteen simulated players filled all sites. The [journal](journey/m6.md) records both 1080p performance samples and limitations. The isolated run averaged 43.9 FPS. Real phone recovery, couch readability, enjoyment and sustained HDMI performance still need host review. The [workflow](content.md) and [prompt](scavenger-prompt.md) use fictional examples. A private session shares the selected definition with connected devices. Keep it on a trusted network. Collection and preparation time are unestimated.
+
+Codex reported GPT-6, about 20 minutes elapsed including checks and documentation, no further user prompts and no available effort, credit or allowance measurement. See the [scorecard](journey/THE_STORY.md#my-scorecard). M6 awaits manual validation and approval. M7 has not started.
 
 ## M5 approval
 
@@ -43,10 +53,6 @@ The two-player host playtest praised the village’s charm and found that reachi
 ## Future work
 
 Revisit more distinct scenarios, richer cooperative roles and additional enemy behavior after the next family playtest. Keep building mechanics in M5, personalized scenarios in M6, and longer recovery and device rehearsals in M7.
-
-### M6 — Family experiment
-
-Plan the [Secret Christmas Scavenger Hunt](game-design.md#m6--secret-christmas-scavenger-hunt) before the gathering. Keep the surprise, original photographs, family details and personalized content private. Rehearse one helper, one enemy variant and a scenario using existing behaviors, with generic examples for public tests. Confirm the base game still works without private files and inspect the public changes and artifacts for leaks. Reveal the game at Christmas, then let the cousins suggest changes for an adult to test between rounds. The 1.5 hours above was the original variant experiment budget. Collection and preparation time are unestimated.
 
 ### M8 — Desktop packaging and distribution
 

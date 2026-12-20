@@ -1,6 +1,8 @@
 import type { Helper } from '../game/content/helpers'
 
 const paths = {
+  cookie:
+    'M12 1A11 11 0 1 0 23 12Q17 13 17 8Q12 7 12 1ZM6 8h3v3H6ZM11 14h3v3h-3ZM5 15h2v2H5Z',
   heart: 'M12 21 3 12C-2 5 7 0 12 7C17 0 26 5 21 12Z',
   star: 'M12 1 15 8 23 9 17 15 19 23 12 19 5 23 7 15 1 9 9 8Z',
   tree: 'M12 1 5 10H8L3 16H6L2 20H10V23H14V20H22L18 16H21L16 10H19Z',
@@ -34,10 +36,10 @@ export function Badge({ helper }: { helper: Helper }) {
   )
 }
 
-export function Icon({ name }: { name: 'snowflake' | 'gift' }) {
+export function Icon({ name }: { name: 'snowflake' | 'gift' | 'cookie' }) {
   return (
     <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true">
-      <path d={paths[name]} fill="currentColor" />
+      <path d={paths[name]} fill="currentColor" fillRule="evenodd" />
     </svg>
   )
 }

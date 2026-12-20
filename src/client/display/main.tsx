@@ -1,7 +1,6 @@
 import { BuildDisplay } from './BuildDisplay'
 import { useEffect, useRef, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
-import { helpers } from '../../game/content/helpers'
 import { Onboarding } from './Onboarding'
 import { MissionDisplay } from './Mission'
 import { Badge, Icon } from '../Badge'
@@ -15,7 +14,8 @@ import './style.css'
 const showStats = new URLSearchParams(location.search).has('perf')
 
 export function Display() {
-  const { lobby, positions, scene, command } = useLobby(true)
+  const { lobby, positions, scene, command, scenario } = useLobby(true)
+  const { helpers } = scenario
   const mission = lobby?.mission
   const plan = lobby?.build
   const playing = Boolean(plan || lobby?.exploring || mission)
@@ -45,6 +45,7 @@ export function Display() {
         }
       >
         <Scene
+          scenario={scenario}
           players={players}
           positions={positions}
           playing={playing}
@@ -56,19 +57,21 @@ export function Display() {
       </Canvas>
       {!playing && (
         <h1>
-          <span>Operation</span>Save Christmas
+          <span>Operation</span>
+          {scenario.title}
         </h1>
       )}
       {!playing && players.length > 0 && (
         <p className="story">
-          The Humbug scattered Santa’s presents!
+          {scenario.story}
           <br />
-          Load the sleigh together in five minutes.
+          {scenario.objective}
         </p>
       )}
       {showStats && <output ref={output} />}
       {(guide || briefing !== undefined) && !playing && (
         <Onboarding
+          scenario={scenario}
           mode={briefing === undefined ? 'guide' : 'briefing'}
           key={briefing === undefined ? 'guide' : 'briefing'}
           close={() =>
@@ -87,6 +90,7 @@ export function Display() {
       )}
       {plan && (
         <BuildDisplay
+          scenario={scenario}
           plan={plan}
           ready={online > 0}
           finish={() => command('finish')}
@@ -94,6 +98,7 @@ export function Display() {
       )}
       {mission && (
         <MissionDisplay
+          scenario={scenario}
           mission={mission}
           canReplay={online > 0}
           replay={() => command('start')}
@@ -153,7 +158,8 @@ export function Display() {
           )}
           {!playing && lobby?.captain && (
             <small className="join-hint">
-              Captain {lobby.captain} can start from their phone
+              Captain {helpers.find((h) => h.name === lobby.captain)?.label} can
+              start from their phone
             </small>
           )}
           {!playing && online === 1 && (
@@ -189,11 +195,11 @@ export function Display() {
                 }
               >
                 <Badge helper={player} />
-                <span>{player.name}</span>
+                <span>{player.label}</span>
                 {asleep && <em aria-label="Sleeping">Zzz</em>}
                 {status?.carrying && (
-                  <b aria-label="Carrying a gift">
-                    <Icon name="gift" />
+                  <b aria-label={'Carrying a ' + scenario.collectible.name}>
+                    <Icon name={scenario.collectible.style} />
                   </b>
                 )}
                 {!asleep && status?.slowed && <b aria-label="Slowed">!</b>}

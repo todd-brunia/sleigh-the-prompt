@@ -1,76 +1,55 @@
 import { building } from './building.ts'
-import { rescue } from './rescue.ts'
+import { giftWaves, rescue } from './rescue.ts'
+import type { Scenario } from './schema.ts'
 
-export const scenario = {
-  building: {
-    guide: 'Guard the purple trails!',
-    instructions:
-      'Pick a tool and a number on your phone · ? Preview · ✓ Built · One per helper',
-    countdown: 'Get ready! Drag to collect red gifts when the rescue starts.',
-  },
-  buildGuide: [
-    {
-      icon: '🍬',
-      title: 'Candy-cane barrier',
-      text: 'Turn troublemakers back before they reach the sleigh.',
-    },
-    {
-      icon: '🏮',
-      title: 'Lantern',
-      text: 'Slow troublemakers in the glow. Helpers can run through both!',
-    },
-  ],
-  guide: [
-    {
-      icon: '🕹',
-      title: 'Move together',
-      text: 'Drag your phone joystick. Lift to stop.',
-    },
-    {
-      icon: '🎁',
-      title: 'Find a gift',
-      text: 'Walk into a floating red gift to pick it up.',
-    },
-    {
-      icon: '🛷',
-      title: 'Load the sleigh',
-      text: 'Carry one gift at a time to the gold outline.',
-    },
-    {
-      icon: '❄',
-      title: 'Use Snowburst',
-      text: 'Tap Snowburst to freeze troublemakers or thaw icy gifts. If bumped, your gift drops and you slow briefly.',
-    },
-  ],
-  practice: [
-    {
-      icon: '🕹',
-      title: 'Explore',
-      text: 'Drag to walk. Push farther to go faster. Lift to stop.',
-    },
-    {
-      icon: '🌲',
-      title: 'Practice together',
-      text: 'Walk around the trees and sleigh. Gifts are scenery until a rescue starts.',
-    },
-  ],
-  speaker: 'Holly, your village guide',
-  briefing: [
-    'Oh no! The Humbug’s troublemakers scattered Santa’s presents!',
-    `We have ${rescue.durationMs / 60000} minutes to load ${rescue.perHelper} gifts for each starting helper. Everyone shares the goal!`,
-    `First we have ${building.durationMs / 1000} seconds to build! Pick a number on your phone. A candy-cane barrier turns troublemakers back. A lantern slows them down.`,
+export const classic: Scenario = {
+  id: 'christmas',
+  title: 'Save Christmas',
+  story: 'The Humbug scattered Santa’s presents!',
+  objective: 'Load the sleigh together in five minutes.',
+  introduction: 'Oh no! The Humbug’s troublemakers scattered Santa’s presents!',
+  buildingTip: 'Guard the purple trails!',
+  instructions:
     'Drag your joystick to collect red gifts. Carry them into the gold line around the sleigh.',
-    'Tap Snowburst to freeze troublemakers or thaw icy gifts in the final wave. If bumped, grab your gift again when you speed up!',
-  ],
-  hints: {
-    start: 'Walk to a floating red gift, then carry it to the sleigh!',
-    carrying: 'Gift on your badge? Head for the gold line around the sleigh!',
-    progress:
-      'Keep loading gifts! Snowburst freezes nearby troublemakers.',
-    finale: 'Final wave! Use Snowburst near the ice to free the last gifts.',
-    thaw: 'Tap Snowburst near an icy gift!',
-    urgent: 'Time is nearly up! Bring your gifts to the sleigh!',
-    phone:
-      'Drag to move · Lift to stop · Tap Snowburst to freeze troublemakers or thaw gifts.',
+  victory: 'Christmas saved!',
+  ending: 'Santa can fly tonight!',
+  characters: [],
+  enemy: {
+    name: 'Troublemaker',
+    style: 'horns',
+    color: '#6924ab',
+    accent: '#883cec',
+    speed: rescue.enemySpeed,
   },
-} as const
+  ability: {
+    name: 'Snowburst',
+    color: '#eaffff',
+    radius: rescue.burstRadius,
+    stunMs: rescue.stunMs,
+    cooldownMs: rescue.cooldownMs,
+  },
+  collectible: {
+    name: 'gift',
+    plural: 'gifts',
+    description: 'red gift',
+    style: 'gift',
+    color: '#eb1039',
+    accent: '#ffde53',
+  },
+  structures: { barrier: building.barrier, lantern: building.lantern },
+  waves: giftWaves.map((w) => ({ ...w, sites: [...w.sites] })),
+}
+
+// Derive the spoken goal and controls from the same values used by the round.
+export function briefing(s: Scenario) {
+  const { collectible: item, structures, ability, enemy, waves } = s
+  const count = waves.length
+  const ice = waves.some((w) => w.frozen) ? ' or thaw icy ' + item.plural : ''
+  return [
+    s.introduction,
+    `We have ${rescue.durationMs / 60000} minutes to load ${count} ${count === 1 ? item.name : item.plural} for each starting helper. Everyone shares the goal!`,
+    `First we have ${building.durationMs / 1000} seconds to build! Pick a number on your phone. ${structures.barrier.label} turns patrols back. ${structures.lantern.label} slows them down.`,
+    s.instructions,
+    `Tap ${ability.name} to freeze nearby ${enemy.name} patrols${ice}. If bumped, grab your ${item.name} again when you speed up!`,
+  ]
+}

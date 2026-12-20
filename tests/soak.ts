@@ -7,6 +7,7 @@ import { mkdir } from 'node:fs/promises'
 
 const url = 'http://127.0.0.1:4184'
 const folder = 'test-results/soak'
+const hunt = process.argv.includes('--hunt')
 const sampleOnly = process.argv.includes('--sample-only')
 await mkdir(folder, { recursive: true })
 const browser = await chromium.launch({
@@ -26,6 +27,10 @@ try {
     phones.push(phone)
     phone.emit('join', name)
     await expect(tv.locator('#tag-' + name)).toBeVisible()
+  }
+  if (hunt) {
+    phones[0].emit('selectScenario', 'cookie-caper')
+    await expect(tv.locator('#tag-Holly')).toHaveText('Waffles')
   }
   await tv.screenshot({ path: folder + '/lobby.png' })
   await tv.getByText('Start rescue').click()
@@ -49,7 +54,7 @@ try {
   })
   await expect(tv.locator('.built')).toHaveCount(14)
   await tv.screenshot({ path: folder + '/build.png' })
-  await expect(tv.locator('.score')).toContainText('0 / 42', {
+  await expect(tv.locator('.score')).toContainText(hunt ? '0 / 28' : '0 / 42', {
     timeout: 65_000,
   })
   const start = performance.now()

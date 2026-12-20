@@ -2,7 +2,6 @@
 export const rescue = {
   durationMs: 300_000,
   resultMs: 20_000,
-  perHelper: 3,
   pickupRadius: 1.15,
   giftRadius: 0.46,
   deliveryMargin: 1.15,

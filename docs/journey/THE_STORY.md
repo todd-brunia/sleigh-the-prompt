@@ -84,6 +84,9 @@ M2 grew an extra step when we made room for fourteen. I’ve listed that work as
 | [M7](m7.md) · Approved after solo playtest | GPT-6 / — | ~41 min² | — | — | 1 audio report | I picked the music, sounds, celebration and replay variation. Chrome checked three wins in a row and five timed rounds with fourteen simulated controllers. I tested solo, said it looked great and approved M7. Group rehearsal and HDMI audio remain open. |
 | [M8](m8.md) · Approved after local installation validation | GPT-6 / — | — | — | — | 0 | I chose the lantern-lit tree and unsigned previews. Codex built an Intel Mac DMG and exercised packaged QR joining, two simulated phones, fullscreen and shutdown. I verified the local installation and concluded M8. Three platform CI targets are configured; other-platform testing, signing, remote CI and remaining physical checks are still open. |
 
+
+My first tagged distribution build exposed a Windows path assumption: the runner used separate drives for the checkout and temporary files. Codex corrected the check and retained the original tag. I still need the new remote run to establish whether all installers build successfully.
+
 ¹ My reported estimates and current Codex settings. Earlier journal entries identify the model only as GPT-6. I haven’t filled in more precise versions or effort levels retroactively. A dash means I don’t have a separate measurement or record. It doesn’t mean zero. For future entries I’ll record elapsed implementation time separately from my own time, usage when I can measure it, and how many follow-up prompts I needed to correct the implementation.
 
 ² Elapsed time on the development machine from the first repository check through implementation, automated verification and documentation, rounded to the nearest minute. I don’t have an effort setting, token count or credit reading for this run. Planning and my physical playtest are separate.

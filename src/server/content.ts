@@ -20,7 +20,7 @@ export function loadScenarios(file?: string) {
     const info = statSync(path)
     if (
       !isAbsolute(file) ||
-      !location.startsWith('..' + sep) ||
+      !(isAbsolute(location) || location.startsWith('..' + sep)) ||
       !path.endsWith('.json') ||
       !info.isFile() ||
       info.size > 64 * 1024

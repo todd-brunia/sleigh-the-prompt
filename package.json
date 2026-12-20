@@ -46,7 +46,7 @@
     "fsevents@2.3.2": true,
     "fsevents@2.3.3": true
   },
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "A local Christmas adventure for a shared TV and phone controllers",
   "author": "Sleigh the Prompt contributors",
   "license": "MIT",

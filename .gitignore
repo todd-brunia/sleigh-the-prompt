@@ -23,3 +23,8 @@ dist-m5-approved/
 
 dist-m6-approved/
 dist-m7-studio/
+desktop-dist/
+release/
+THIRD_PARTY_NOTICES.txt
+
+.DS_Store

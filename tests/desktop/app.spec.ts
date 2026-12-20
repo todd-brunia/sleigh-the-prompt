@@ -1,0 +1,79 @@
+import { test, expect, _electron as electron } from '@playwright/test'
+import { createServer } from 'node:http'
+import jsQR from 'jsqr'
+import { PNG } from 'pngjs'
+
+test('desktop serves bundled assets, joins phones, plays offline and releases its port', async ({ browser }, info) => {
+  const conflict = createServer()
+  await new Promise<void>(resolve => conflict.listen(4173, '127.0.0.1', resolve))
+  const executablePath = process.env.DESKTOP_EXECUTABLE
+  const app = await electron.launch({
+    ...(executablePath ? { executablePath, args: [] } : { args: ['.'] }),
+    env: { ...process.env, ELECTRON_ENABLE_LOGGING: '1' },
+  })
+  let origin = ''
+  try {
+    const tv = await app.firstWindow()
+    await expect(tv.getByText('Scan to join', { exact: true })).toBeVisible()
+    origin = new URL(tv.url()).origin
+    expect(new URL(origin).port).not.toBe('4173')
+    expect(await tv.evaluate(() => typeof (globalThis as Record<string, unknown>).require)).toBe('undefined')
+    // Locate the same locally generated QR used by the browser release.
+    const qr = tv.locator('svg').filter({ has: tv.locator('title', { hasText: 'Join with your phone' }) })
+    const image = PNG.sync.read(await qr.screenshot())
+    const code = jsQR(new Uint8ClampedArray(image.data), image.width, image.height)
+    expect(code?.data).toMatch(/^http:\/\/.+:\d+\/controller$/)
+    const phoneOrigin = new URL(code!.data).origin
+    const phones = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true })
+    await phones.route('**/*', route => {
+      const url = new URL(route.request().url())
+      return url.origin === phoneOrigin ? route.continue() : route.abort()
+    })
+    try {
+      const a = await phones.newPage()
+      const b = await phones.newPage()
+      await a.goto(code!.data)
+      await b.goto(code!.data)
+      await a.getByRole('button', { name: /Holly/ }).tap()
+      await b.getByRole('button', { name: /Pip/ }).tap()
+      await a.getByRole('button', { name: 'Start rescue' }).tap()
+      await a.getByRole('button', { name: 'Skip & start' }).tap()
+      await expect(tv.locator('.site')).toHaveCount(14)
+      await a.getByText('Captain', { exact: true }).tap()
+      await a.getByRole('button', { name: 'Finish building' }).tap()
+      await expect(tv.locator('#sleigh-score')).toContainText('0 / 6')
+      await expect(b.getByRole('group', { name: 'Movement joystick' })).toBeVisible()
+      for (const [phone, name] of [[a, 'Holly'], [b, 'Pip']] as const) {
+        const tag = tv.locator('#tag-' + name)
+        await expect(tag).toBeInViewport()
+        let previous = Number.NaN
+        let stable = 0
+        await expect.poll(async () => {
+          const current = (await tag.boundingBox())!.x
+          stable = Math.abs(current - previous) < 1 ? stable + 1 : 0
+          previous = current
+          return stable
+        }, { intervals: [250] }).toBeGreaterThanOrEqual(3)
+        const initial = (await tag.boundingBox())!.x
+        const box = (await phone.getByRole('group', { name: 'Movement joystick' }).boundingBox())!
+        const touch = await phones.newCDPSession(phone)
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width * 0.15, y: box.y + box.height * 0.5 }] })
+        await expect.poll(async () => (await tag.boundingBox())!.x).toBeLessThan(initial - 20)
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      }
+      await tv.screenshot({ path: info.outputPath('desktop-rescue.png') })
+      await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.setFullScreen(true))
+      await expect.poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.isFullScreen())).toBe(true)
+    } finally { await phones.close() }
+  } finally {
+    await app.close()
+    await new Promise<void>(resolve => conflict.close(() => resolve()))
+  }
+  await expect.poll(async () => {
+    try { await fetch(origin); return false } catch { return true }
+  }).toBe(true)
+  const restarted = await electron.launch({ ...(executablePath ? { executablePath, args: [] } : { args: ['.'] }) })
+  try {
+    await expect((await restarted.firstWindow()).getByText('Scan to join', { exact: true })).toBeVisible()
+  } finally { await restarted.close() }
+})

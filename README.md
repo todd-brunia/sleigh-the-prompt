@@ -10,6 +10,16 @@ The host [approved M7 after solo testing](docs/journey/m7.md#time-and-approval).
 
 [Read the story behind Sleigh the Prompt and follow the experiment’s scorecard](docs/journey/THE_STORY.md).
 
+## Install the desktop preview
+
+The host [verified the local installation and approved M8](docs/journey/m8.md#my-local-validation-and-approval). Intel Mac packaging has automated evidence; Apple Silicon, Windows and remote release automation remain unverified. Signing and public launch are deferred.
+
+Download the installer from the project owner's shared release link. On Mac choose **arm64** for Apple Silicon or **x64** for Intel, open the DMG and drag **Sleigh the Prompt** into Applications. On Windows choose **win-x64.exe** and follow the installer. No developer tools are required. Unsigned previews may trigger system warnings; public signed downloads are pending.
+
+Open the app, connect the computer and phones to the same home Wi-Fi and scan the TV QR. Allow incoming connections on your private network if prompted. Move the window to the TV and choose **Game → Fullscreen on / off** (F11). The captain's phone controls the game. Quit the app to stop the village. Gameplay works without internet; keep Wi-Fi connected. **Game → Phone connection help** and **Network address** help with firewall or VPN issues.
+
+[Installation details, platform validation and release procedure](docs/desktop.md). Developers can use `npm run desktop:dev` or `npm run desktop:package` after `npm ci`. The browser commands below remain supported.
+
 ## Host the village
 
 Use Node 24 and npm on the MacBook. Connect the TV and put the Mac and phones on the same trusted home network. From the repository root with nvm installed, run

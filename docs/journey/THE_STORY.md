@@ -82,6 +82,7 @@ M2 grew an extra step when we made room for fourteen. I’ve listed that work as
 | [M5 solo follow-up](m5.md#solo-rescue) · Validated and approved | GPT-6 / — | ~9 min² | — | — | 0 | One phone can start and restart. Chrome finished all three gifts and replayed. A friend can join mid-rescue without changing the goal. |
 | [M6](m6.md) · Approved after solo playtest | GPT-6 / — | ~20 min² | — | — | 0 | Cookie Caper, a captain’s adventure picker and a private authoring prompt. Chrome ran a second fictional cast and goal from JSON. I tested the completed adventure in single-player mode and approved M6. |
 | [M7](m7.md) · Approved after solo playtest | GPT-6 / — | ~41 min² | — | — | 1 audio report | I picked the music, sounds, celebration and replay variation. Chrome checked three wins in a row and five timed rounds with fourteen simulated controllers. I tested solo, said it looked great and approved M7. Group rehearsal and HDMI audio remain open. |
+| [M8](m8.md) · Approved after local installation validation | GPT-6 / — | — | — | — | 0 | I chose the lantern-lit tree and unsigned previews. Codex built an Intel Mac DMG and exercised packaged QR joining, two simulated phones, fullscreen and shutdown. I verified the local installation and concluded M8. Three platform CI targets are configured; other-platform testing, signing, remote CI and remaining physical checks are still open. |
 
 ¹ My reported estimates and current Codex settings. Earlier journal entries identify the model only as GPT-6. I haven’t filled in more precise versions or effort levels retroactively. A dash means I don’t have a separate measurement or record. It doesn’t mean zero. For future entries I’ll record elapsed implementation time separately from my own time, usage when I can measure it, and how many follow-up prompts I needed to correct the implementation.
 
@@ -105,7 +106,7 @@ For [Gathering Release](m7.md) I tried changing step four of my routine. I wante
 
 I still want Codex to work out how to recover a sleeping phone. I want to decide what saving Christmas sounds like. Having something I could play before making that choice gave me a way to do both. My next check is with the TV speakers, the phones and the people who’ll actually be playing.
 
-Eventually I’d like to share a standalone Electron app for Mac and Windows. Someone should be able to install it, open it on the TV and have everybody scan the code on their phones. The browser version will still be there for development and hosting. Both ideas are on the [roadmap](../backlog.md).
+For M8 I asked for a standalone Electron app for Mac and Windows. The Intel Mac preview now bundles the game and starts its own server. I chose a snowy tree icon and asked to begin with unsigned previews. I verified the local installation and asked to conclude M8. Additional phone play checks and the other platforms still need their own evidence. Someone should be able to install it, open it on the TV and have everybody scan the code on their phones. The browser version will still be there for development and hosting. Both ideas are on the [roadmap](../backlog.md).
 
 ## Where I am today
 

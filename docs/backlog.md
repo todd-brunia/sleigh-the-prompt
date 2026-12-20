@@ -12,7 +12,7 @@ Use the approved order. Budget the original M1–M7 work at 20 hours plus up to 
 | **M5 Build Together — approved** | 2 | M4 | Timed barriers and lanterns on valid sites with consistent conflict handling | Host validated solo play. Automated checks covered a placement race, the full countdown with fourteen simulated builders and Chrome rescue. [Evidence](journey/m5.md) · [Host checklist](testing.md#m5-host-review) |
 | **M6 Family Experiment — approved** | 1.5 | M4 | Secret Christmas Scavenger Hunt. Add a helper and enemy variant through reusable content and scenario data | Automated checks passed. The host manually validated M6 in single-player mode and approved it. [Evidence](journey/m6.md). |
 | **M7 Gathering Release — approved** | 4 | M5 and M6 | Audio, feedback, onboarding, reconnect and offline recovery | Automated rehearsal passed. Host validated and approved single-player play. Physical group rehearsal and rollback timing remain unverified. |
-| M8 Desktop packaging and distribution | TBD | M7 | Standalone Electron installers for Intel and Apple Silicon Macs and Windows, with phone joining intact | Test install, start, scan, play, quit and restart on each target. Verify the release workflow and browser regression suite. |
+| **M8 Desktop packaging and distribution — approved after local installation validation** | TBD | M7 | Standalone Electron installers for Intel and Apple Silicon Macs and Windows, with phone joining intact | Host verified local installation and concluded M8. Intel Mac automated checks passed; ARM Mac, Windows and remote release automation remain unverified. [Evidence](journey/m8.md). |
 
 ## M7 implementation and review
 
@@ -24,7 +24,7 @@ An M7 candidate kept fourteen simulated seats through five timed rounds in 31 mi
 
 On the final build, light mode averaged 60.0 FPS across 31 Cookie Caper rescue readings with fourteen moving helpers. Codex reported GPT-6 and about 41 minutes elapsed including automated verification and writing. Reasoning effort, human time and credit consumption were unavailable. The four creative selections were separate from corrective prompts.
 
-The host tested M7 in single-player mode, reported that it looked great and approved the milestone. The [physical gathering rehearsal](gathering.md), group play, sustained HDMI performance, audio balance, real Wi-Fi recovery and group rollback timing remain unverified. The host reported a hiss and HDMI audio routing to the laptop. The continuous synthesized wind was removed as a likely source of the hiss and the production build passed afterward. The host has not reported whether either audio issue is resolved. M8 has not started.
+The host tested M7 in single-player mode, reported that it looked great and approved the milestone. The [physical gathering rehearsal](gathering.md), group play, sustained HDMI performance, audio balance, real Wi-Fi recovery and group rollback timing remain unverified. The host reported a hiss and HDMI audio routing to the laptop. The continuous synthesized wind was removed as a likely source of the hiss and the production build passed afterward. The host has not reported whether either audio issue is resolved. M8 implementation follows below; M7 approval is unchanged.
 
 ## M6 implementation and review
 
@@ -85,3 +85,12 @@ M1 remains approved at `e28bc4d`. The original build was saved separately. M2 pa
 The M2.1 capacity change is separate from the eight-player checkpoint at `351ec71`. Eight Vitest checks passed. Chrome verified that the phone picker fits at 375 × 667 and that labels stay separate at each player count up to fourteen. See [captures and performance](journey/m2-1.md).
 
 The host confirmed that two physical phones joined the lobby and selected characters on M2.1. In a follow-up HDMI TV playtest, three players connected without visible slowdown. The host reported no FPS measurements. The fourteen-player lineup has been [tested in Chrome](journey/m2-1.md) and still needs a [couch readability check](testing.md#m2-host-review). Disconnects release helpers when detected. Rejoining requires a new pick until M7. The host approved M2 including the fourteen-player lobby at `f5dbd08` and authorized M3.
+
+
+## M8 implementation and review
+
+The host authorized M8 after approving M7, selected the lantern-lit tree icon and approved unsigned previews while deferring signing/public launch. Electron Builder packages the Vite renderer/assets and an esbuild server bundle with Electron's runtime. The desktop starts/stops the session, selects a free port, offers adapter selection, connection help and fullscreen, and restricts renderer privileges. Browser hosting commands remain unchanged. [Installation, release and manual checks](desktop.md) · [Journal](journey/m8.md).
+
+Local Intel Mac DMG creation, archive inventory, ad-hoc bundle verification and DMG checksum verification passed. The packaged app decoded its LAN QR, connected two simulated phones, started a rescue, moved both helpers, entered fullscreen, restarted and released the server port after quitting. External web requests were restricted; physical WAN-disconnected Wi-Fi gameplay remains pending. 71 Vitest checks and all eleven browser flows passed against both production and development. Packaged multiplayer checks are recorded in the journal. Workflow YAML parses and defines three native builds, smoke checks and a version-tag-driven draft prerelease; no remote Actions run or release upload has occurred.
+
+Apple Silicon and Windows are configured, not locally built or tested. Clean-machine installation, real phones, firewall denial/recovery, TV/HDMI, signing and notarization remain unverified. Packaging-tool audit advisories remain documented; runtime dependency audit reports zero. The host subsequently reported that the local installation was verified and requested that M8 be concluded, committed and pushed to remote main. M8 is approved on that basis; the report does not establish clean-machine installation, other-platform validation or the remaining physical checks. Signing and public launch remain deferred. Stop here; no next milestone is authorized.

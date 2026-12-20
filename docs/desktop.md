@@ -26,7 +26,7 @@ The last command tests an already unpacked platform build in `release/`. `deskto
 
 ## Release automation
 
-The Desktop previews workflow builds on pull requests affecting implementation, manual dispatch and `v*` tags. It checks matching tag/package versions, installs from the lockfile, tests mechanics, builds unpacked applications, runs the packaged smoke test and produces DMG (Mac Intel and Apple Silicon) and offline NSIS (Windows x64) installers. Native runners avoid cross-platform packaging assumptions; the labels follow [GitHub’s runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners). Successful tag jobs collect installers and SHA-256 checksums in a **draft prerelease**. The release job alone has repository write permission. It refuses to overwrite a published release. No signing secrets are used.
+The Desktop previews workflow builds on pull requests affecting implementation, manual dispatch and `v*` tags. It checks matching tag/package versions, installs from the lockfile, tests mechanics, builds unpacked applications, checks their contents, runs packaged multiplayer smoke tests on Windows and Apple Silicon, and produces DMG (Mac Intel and Apple Silicon) and offline NSIS (Windows x64) installers. Native runners avoid cross-platform packaging assumptions; the labels follow [GitHub’s runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners). Successful tag jobs collect installers and SHA-256 checksums in a **draft prerelease**. The release job alone has repository write permission. It refuses to overwrite a published release. No signing secrets are used.
 
 1. Run the local checks and the platform validation below. Review bundled notices and dependency audit.
 2. Set `package.json` and lockfile version together (currently `0.8.1`), commit, then tag that exact commit `v0.8.1` and push the tag when authorized to release. Do not reuse a released version.
@@ -34,7 +34,7 @@ The Desktop previews workflow builds on pull requests affecting implementation, 
 4. Review the draft's files, hashes, unsigned warning and platform evidence. Publish the prerelease explicitly only after host approval. Copy its release page link for testers. Draft links are not accessible to ordinary family members.
 5. To roll back, return to the previous installer or approved browser build. There is no updater, telemetry or migration. Restart loses the session.
 
-No remote workflow has been triggered by this implementation. A local workflow review cannot establish runner availability, repository permissions or successful GitHub upload; first tag/manual CI execution is required.
+Intel CI checks package contents and builds the installer; its hosted runner could not render the village responsively enough for the interactive smoke test. The Intel packaged multiplayer check passed locally. Check the Actions run for the current release before sharing.
 
 ## Packaging, signing and costs
 

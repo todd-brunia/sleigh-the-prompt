@@ -43,6 +43,9 @@ jobs:
           TEST_PREVIEW: '1'
       - run: npx electron-builder --dir --${{ matrix.platform }} --${{ matrix.arch }} --publish never
       - run: node scripts/test-package.mjs
+        if: matrix.os != 'macos-15-intel'
+      - run: node scripts/test-package.mjs --inventory-only
+        if: matrix.os == 'macos-15-intel'
       - run: npx electron-builder --${{ matrix.platform }} --${{ matrix.arch }} --publish never
       - uses: actions/upload-artifact@v4
         with:

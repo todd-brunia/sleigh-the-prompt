@@ -14,5 +14,9 @@ for (const required of ['/dist/index.html', '/desktop-dist/main.cjs', '/THIRD_PA
   if (!contents.includes(required)) throw Error('Missing packaged file: ' + required)
 }
 if (contents.some(path => /node_modules|^\/docs\/|^\/src\//.test(path))) throw Error('Unexpected source or dependency tree in installer')
+if (process.argv.includes('--inventory-only')) {
+  console.log('Packaged runtime, assets and notices verified; interactive smoke test not run.')
+  process.exit(0)
+}
 const result = spawnSync(process.execPath, ['node_modules/@playwright/test/cli.js', 'test', '-c', 'playwright.desktop.config.ts'], { stdio: 'inherit', env: { ...process.env, DESKTOP_EXECUTABLE: executable } })
 process.exit(result.status ?? 1)

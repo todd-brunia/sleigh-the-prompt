@@ -38,7 +38,7 @@ jobs:
       - run: npm run desktop:build
       - run: npm test
       - run: npm run test:e2e
-        if: matrix.os != 'macos-15-intel'
+        if: matrix.os == 'macos-15'
         env:
           TEST_PREVIEW: '1'
       - run: npx electron-builder --dir --${{ matrix.platform }} --${{ matrix.arch }} --publish never

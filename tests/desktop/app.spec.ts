@@ -20,10 +20,17 @@ test('desktop serves bundled assets, joins phones, plays offline and releases it
     expect(await tv.evaluate(() => typeof (globalThis as Record<string, unknown>).require)).toBe('undefined')
     // Locate the same locally generated QR used by the browser release.
     const qr = tv.locator('svg').filter({ has: tv.locator('title', { hasText: 'Join with your phone' }) })
-    const image = PNG.sync.read(await qr.screenshot())
-    const code = jsQR(new Uint8ClampedArray(image.data), image.width, image.height)
-    expect(code?.data).toMatch(/^http:\/\/.+:\d+\/controller$/)
-    const phoneOrigin = new URL(code!.data).origin
+    let code: ReturnType<typeof jsQR> = null
+    await expect.poll(async () => {
+      try {
+        const image = PNG.sync.read(await qr.screenshot())
+        code = jsQR(new Uint8ClampedArray(image.data), image.width, image.height)
+        return !!code
+      } catch { return false }
+    }, { timeout: 30000 }).toBe(true)
+    const phoneUrl = (code as unknown as { data: string }).data
+    expect(phoneUrl).toMatch(/^http:\/\/.+:\d+\/controller$/)
+    const phoneOrigin = new URL(phoneUrl).origin
     const phones = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true })
     await phones.route('**/*', route => {
       const url = new URL(route.request().url())
@@ -32,8 +39,8 @@ test('desktop serves bundled assets, joins phones, plays offline and releases it
     try {
       const a = await phones.newPage()
       const b = await phones.newPage()
-      await a.goto(code!.data)
-      await b.goto(code!.data)
+      await a.goto(phoneUrl)
+      await b.goto(phoneUrl)
       await a.getByRole('button', { name: /Holly/ }).tap()
       await b.getByRole('button', { name: /Pip/ }).tap()
       await a.getByRole('button', { name: 'Start rescue' }).tap()

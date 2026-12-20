@@ -20,15 +20,16 @@ test('desktop serves bundled assets, joins phones, plays offline and releases it
     expect(await tv.evaluate(() => typeof (globalThis as Record<string, unknown>).require)).toBe('undefined')
     // Locate the same locally generated QR used by the browser release.
     const qr = tv.locator('svg').filter({ has: tv.locator('title', { hasText: 'Join with your phone' }) })
-    let code: ReturnType<typeof jsQR> = null
-    await expect.poll(async () => {
-      try {
-        const image = PNG.sync.read(await qr.screenshot())
-        code = jsQR(new Uint8ClampedArray(image.data), image.width, image.height)
-        return !!code
-      } catch { return false }
-    }, { timeout: 30000 }).toBe(true)
-    const phoneUrl = (code as unknown as { data: string }).data
+    const svg = await qr.evaluate(element => element.outerHTML)
+    const qrPage = await browser.newPage({ viewport: { width: 400, height: 400 } })
+    let phoneUrl: string
+    try {
+      await qrPage.setContent(`<body style="margin:0;background:white">${svg}</body>`)
+      const image = PNG.sync.read(await qrPage.locator('svg').screenshot())
+      const code = jsQR(new Uint8ClampedArray(image.data), image.width, image.height)
+      expect(code).not.toBeNull()
+      phoneUrl = code!.data
+    } finally { await qrPage.close() }
     expect(phoneUrl).toMatch(/^http:\/\/.+:\d+\/controller$/)
     const phoneOrigin = new URL(phoneUrl).origin
     const phones = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true })

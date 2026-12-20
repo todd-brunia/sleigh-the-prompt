@@ -1,3 +1,4 @@
+import { BuildDisplay } from './BuildDisplay'
 import { useEffect, useRef, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { helpers } from '../../game/content/helpers'
@@ -16,7 +17,8 @@ const showStats = new URLSearchParams(location.search).has('perf')
 export function Display() {
   const { lobby, positions, scene, command } = useLobby(true)
   const mission = lobby?.mission
-  const playing = Boolean(lobby?.exploring || mission)
+  const plan = lobby?.build
+  const playing = Boolean(plan || lobby?.exploring || mission)
   const [guide, setGuide] = useState(false)
   const briefing = lobby?.briefingPage
   const invite = Boolean(lobby?.invite)
@@ -46,6 +48,8 @@ export function Display() {
           players={players}
           positions={positions}
           playing={playing}
+          placed={plan?.placed ?? mission?.placed}
+          previews={plan?.previews}
           rescueScene={mission ? scene : undefined}
         />
         {showStats && <FrameStats output={output} />}
@@ -55,7 +59,7 @@ export function Display() {
           <span>Operation</span>Save Christmas
         </h1>
       )}
-      {!playing && players.length >= 2 && (
+      {!playing && players.length > 0 && (
         <p className="story">
           The Humbug scattered Santa’s presents!
           <br />
@@ -73,7 +77,7 @@ export function Display() {
           start={() => command('start')}
           turn={command}
           page={briefing}
-          canStart={online >= 2}
+          canStart={online > 0}
         />
       )}
       {!playing && (
@@ -81,10 +85,17 @@ export function Display() {
           ✦ How to play
         </button>
       )}
+      {plan && (
+        <BuildDisplay
+          plan={plan}
+          ready={online > 0}
+          finish={() => command('finish')}
+        />
+      )}
       {mission && (
         <MissionDisplay
           mission={mission}
-          canReplay={online >= 2}
+          canReplay={online > 0}
           replay={() => command('start')}
           leave={() => command('lobby')}
         />
@@ -126,7 +137,7 @@ export function Display() {
             <>
               <button
                 className="explore"
-                disabled={online < 2}
+                disabled={online === 0}
                 onClick={() => command('briefing')}
               >
                 Start rescue
@@ -145,8 +156,11 @@ export function Display() {
               Captain {lobby.captain} can start from their phone
             </small>
           )}
-          {!playing && lobby && players.length === 1 && (
-            <small className="join-hint">Rescue needs 2 helpers</small>
+          {!playing && online === 1 && (
+            <small className="join-hint">Play solo or invite friends</small>
+          )}
+          {!playing && online === 0 && players.length > 0 && (
+            <small className="join-hint">Wake a phone to start</small>
           )}
           {!playing && lobby && players.length === 0 && (
             <small className="join-hint">Pick a helper to start</small>
@@ -154,41 +168,42 @@ export function Display() {
         </aside>
       )}
       <ul aria-label="Village helpers">
-        {players.map((player, index) => {
-          const asleep = lobby?.sleeping.includes(player.name)
-          const status = mission?.helpers[player.name]
-          const { offsetVh, topVh } = lineup(players.length, index)
-          return (
-            <li
-              key={player.name + playing}
-              data-carrying={status?.carrying || undefined}
-              data-slowed={status?.slowed || undefined}
-              id={`tag-${player.name}`}
-              style={
-                playing
-                  ? undefined
-                  : {
-                      left: `calc(50% + ${offsetVh}vh)`,
-                      top: `${topVh}vh`,
-                    }
-              }
-            >
-              <Badge helper={player} />
-              <span>{player.name}</span>
-              {asleep && <em aria-label="Sleeping">Zzz</em>}
-              {status?.carrying && (
-                <b aria-label="Carrying a gift">
-                  <Icon name="gift" />
-                </b>
-              )}
-              {!asleep && status?.slowed && <b aria-label="Slowed">!</b>}
-              {!asleep &&
-                status?.delivered &&
-                !status.carrying &&
-                !status.slowed && <b aria-label="Delivered">✓</b>}
-            </li>
-          )
-        })}
+        {!plan &&
+          players.map((player, index) => {
+            const asleep = lobby?.sleeping.includes(player.name)
+            const status = mission?.helpers[player.name]
+            const { offsetVh, topVh } = lineup(players.length, index)
+            return (
+              <li
+                key={player.name + playing}
+                data-carrying={status?.carrying || undefined}
+                data-slowed={status?.slowed || undefined}
+                id={`tag-${player.name}`}
+                style={
+                  playing
+                    ? undefined
+                    : {
+                        left: `calc(50% + ${offsetVh}vh)`,
+                        top: `${topVh}vh`,
+                      }
+                }
+              >
+                <Badge helper={player} />
+                <span>{player.name}</span>
+                {asleep && <em aria-label="Sleeping">Zzz</em>}
+                {status?.carrying && (
+                  <b aria-label="Carrying a gift">
+                    <Icon name="gift" />
+                  </b>
+                )}
+                {!asleep && status?.slowed && <b aria-label="Slowed">!</b>}
+                {!asleep &&
+                  status?.delivered &&
+                  !status.carrying &&
+                  !status.slowed && <b aria-label="Delivered">✓</b>}
+              </li>
+            )
+          })}
       </ul>
       {document.fullscreenEnabled && (
         <button

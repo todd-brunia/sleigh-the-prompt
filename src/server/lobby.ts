@@ -1,3 +1,4 @@
+import { build, prepare, type Preparation } from '../game/mechanics/building.ts'
 import type { Server as HttpServer } from 'node:http'
 import { Server } from 'socket.io'
 import { helpers, type HelperName } from '../game/content/helpers.ts'
@@ -44,6 +45,8 @@ export function attachLobby(
   const inputs = new Map<HelperName, Steering>()
   const bursts = new Set<HelperName>()
   const readingHelp = new Set<HelperName>()
+  let buildId = 0
+  let plan: Preparation | undefined
   let exploring = false
   let round: Round | undefined
   let captain: HelperName | undefined
@@ -52,6 +55,7 @@ export function attachLobby(
 
   const activeNames = () =>
     [...seats.values()].filter((seat) => seat.active).map((seat) => seat.name)
+  const canStart = () => activeNames().length > 0
   const asleep = (name: HelperName) =>
     !seats.get(name)?.active || readingHelp.has(name)
 
@@ -86,6 +90,15 @@ export function attachLobby(
     invite,
     exploring,
     sleeping: exploring || round ? [...seats.keys()].filter(asleep) : [],
+    build: plan && {
+      id: plan.id,
+      seconds: Math.max(
+        0,
+        Math.ceil((plan.deadline - performance.now()) / 1000),
+      ),
+      placed: plan.placed,
+      previews: plan.previews.filter((p) => !asleep(p.owner)),
+    },
     mission: round && mission(round, performance.now()),
   })
 
@@ -99,12 +112,13 @@ export function attachLobby(
     io.emit('lobby', state)
   }
 
-  function reset(mode: 'lobby' | 'explore' | 'rescue') {
+  function reset(mode: 'lobby' | 'explore' | 'build' | 'rescue') {
     exploring = mode === 'explore'
     round =
       mode === 'rescue'
-        ? startRound(activeNames(), performance.now())
+        ? startRound(activeNames(), performance.now(), plan?.placed)
         : undefined
+    plan = mode === 'build' ? prepare(++buildId, performance.now()) : undefined
     briefingPage = undefined
     invite = false
     readingHelp.clear()
@@ -142,6 +156,10 @@ export function attachLobby(
     stop(name)
     const p = positions.get(name)
     if (round && p) round = releaseGift(round, name, p)
+    if (plan) {
+      plan.placed = plan.placed.filter((p) => p.owner !== name)
+      plan.previews = plan.previews.filter((p) => p.owner !== name)
+    }
     positions.delete(name)
     if (!seats.size) reset('lobby')
     else publish()
@@ -158,8 +176,13 @@ export function attachLobby(
   }, 250)
 
   const simulation = setInterval(() => {
-    if (!exploring && !round) return
     const now = performance.now()
+    if (plan) {
+      if (now >= plan.deadline && canStart()) reset('rescue')
+      else publish()
+      return
+    }
+    if (!exploring && !round) return
     if (round?.returnAt !== undefined) {
       if (now >= round.returnAt) reset('lobby')
       else publish()
@@ -237,12 +260,11 @@ export function attachLobby(
 
     const canHost = () =>
       display === true || (current()?.active && seat?.name === captain)
-    const canStart = () => activeNames().length >= 2
     socket.on('captain', (command) => {
       if (!canHost()) return
       switch (command) {
         case 'briefing':
-          if (!exploring && !round && canStart()) briefingPage ??= 0
+          if (!plan && !exploring && !round && canStart()) briefingPage ??= 0
           break
         case 'next':
           if (briefingPage !== undefined)
@@ -260,13 +282,17 @@ export function attachLobby(
           break
         case 'start':
           if (canStart() && (briefingPage !== undefined || round?.result))
-            return reset('rescue')
+            return reset('build')
+          break
+        case 'finish':
+          if (plan && canStart()) return reset('rescue')
           break
         case 'restart':
-          if (canStart() && round && !round.result) return reset('rescue')
+          if (canStart() && round && !round.result) return reset('build')
           break
         case 'practice':
           if (
+            !plan &&
             !round &&
             !exploring &&
             briefingPage === undefined &&
@@ -277,7 +303,7 @@ export function attachLobby(
         case 'lobby':
           return reset('lobby')
         case 'invite':
-          if (exploring || (round && !round.result)) invite = !invite
+          if (plan || exploring || (round && !round.result)) invite = !invite
           break
       }
       publish()
@@ -285,15 +311,15 @@ export function attachLobby(
     if (display === true) {
       // Keep the existing display-host commands for the local fallback.
       socket.on('explore', (active) => {
-        if (active === false && (exploring || round)) reset('lobby')
-        if (active === true && !exploring && !round) {
+        if (active === false && (plan || exploring || round)) reset('lobby')
+        if (active === true && !plan && !exploring && !round) {
           if (activeNames().length) reset('explore')
           else socket.emit('lobby', snapshot())
         }
       })
       socket.on('startRescue', () => {
-        if (canStart() && !exploring && (!round || round.result))
-          reset('rescue')
+        if (canStart() && !plan && !exploring && (!round || round.result))
+          reset('build')
         else socket.emit('lobby', snapshot())
       })
       return
@@ -328,6 +354,12 @@ export function attachLobby(
       publish()
     })
 
+    socket.on('build', (intent) => {
+      const owned = current()
+      if (!plan || !owned?.active) return
+      plan = build(plan, owned.name, intent, performance.now())
+      publish()
+    })
     socket.on('help', (open) => {
       const owned = current()
       if (

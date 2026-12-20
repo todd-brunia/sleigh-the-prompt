@@ -27,3 +27,7 @@ The onboarding uses the existing Holly badge, system emoji, CSS and browser spee
 The phone Help screen reuses the scenario illustrations. The Zzz marker uses original CSS and text. `docs/journey/m4-help.png` is an unedited local Playwright Chrome capture.
 
 The couch refinement reuses the original parcel geometry and colors for carried gifts and the existing ice treatment for frozen gifts. The sleigh placard uses original CSS. The couch and floating-control journal images are unedited Chrome captures without the QR panel.
+
+## M5 provenance
+
+The striped barriers, snow-capped lanterns, light rings and patrol dots are original procedural geometry in `src/client/rendering/Structures.tsx`. The matching tool icons are original inline SVG in `src/client/StructureIcon.tsx`. The TV and phone also use existing helper badges, CSS and system emoji. The journal images `m5-build.png` and `m5-phone.png` are unedited local Chrome captures with generic players and no join panel. No external assets were added.

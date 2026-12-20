@@ -71,7 +71,7 @@ export const giftWaves = [
     frozen: false,
   },
   {
-    title: 'Cover your teammates',
+    title: 'Guard the gifts',
     sites: [3, 5, 9, 16, 17, 14, 10, 11, 15, 7, 8, 2, 4, 6],
     pace: 1.12,
     frozen: false,

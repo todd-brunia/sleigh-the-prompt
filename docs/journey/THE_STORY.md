@@ -1,6 +1,6 @@
 # Sleigh the Prompt
 
-*December 19, 2026 · A work in progress*
+*December 20, 2026 · A work in progress*
 
 ## It started on a walk
 
@@ -57,6 +57,14 @@ Then we went from eight players to fourteen. That sounds like changing one numbe
 
 With M4 there’s finally a reason to run across the square. One person can freeze a troublemaker while somebody else gets a present to the sleigh. That’s the kind of cooperation I was hoping for. The automated tests have played through a win and a loss. In my first manual validation I found that new players needed a clearer explanation, so the M4 refinement adds a guide and a briefing before the timer starts. I also wanted someone who missed the explanation to be able to read it on their phone. Now their helper takes a nap while everybody else plays. In a two-player morning test we enjoyed the village and found a different set of interruptions. We kept looking down at our phones or back at the Mac, and a sleeping phone made its helper disappear. The rescue also lost momentum after about 30 seconds. That led to phone captain controls, a score above the sleigh and three waves with a Snowburst finale. In the next playtest, I found the results card was clipped and the fixed joystick could end up off center. I also wanted more space by the tree. The follow-up centered both controls and cleared the tree area during rescue.
 
+I’ve now played through and approved M4. For M5 I wanted the team to have a reason to talk before anybody starts chasing presents. If I put a lantern on the left, can somebody else turn the troublemaker around before it gets to the sleigh? We can each pick a number on our phones and see the plan take shape on the TV.
+
+One detail I like about the design is that changing my mind is safe. If somebody else builds where I was about to move my barrier, I still have my first one. Chrome has already tried the crowded version with fourteen simulated builders. What I haven’t tried yet is asking a roomful of people to agree on a plan in a minute.
+
+I also realized I was asking somebody to help me test every time I wanted to try a rescue. I can’t always talk somebody into that! I asked to open the whole game to one player. Now I can play all three waves on my own, and if someone sees what I’m doing and wants to join, I can put the QR code back on the TV from my phone.
+
+I tried M5 on my own, and it looked good to me. I approved Build Together and I’m ready to move on to M6.
+
 ## My scorecard
 
 My observation so far is that **the first four milestones each took less than an hour to implement and together used less than 20% of my weekly Codex allowance on ChatGPT Plus**. Those are my estimates. The repository doesn’t have independent timing or usage telemetry. I’m talking about implementation here. Planning in ChatGPT and my hands-on validation are separate activities.
@@ -69,9 +77,13 @@ M2 grew an extra step when we made room for fourteen. I’ve listed that work as
 | [M2](m2.md) · Approved | GPT-6 / — | <1 h¹ | — | — | — | QR lobby. Chrome filled eight seats and tested a ninth phone. We checked physical joining on the expanded version. |
 | [M2.1](m2-1.md) · Approved | GPT-6 / — | — | — | — | — | Fourteen in Chrome, three connected on the HDMI TV. A second row made room for names and faces. |
 | [M3](m3.md) · Approved | GPT-6 / — | <1 h¹ | — | — | — | Fourteen simulated joysticks and my two-player HDMI check. Trying the controls solo mattered, too. |
-| [M4](m4.md) · Manually validated | GPT-6.3 Astra / High¹ | — | — | — | — | Automated win, replay and five-minute timeout. Manual validation led to phone Help, a captain, reconnection and three rescue waves. I confirmed gameplay in a family playtest. |
+| [M4](m4.md) · Approved | GPT-6.3 Astra / High¹ | — | — | — | — | Automated win, replay and five-minute timeout. Manual validation led to phone Help, a captain, reconnection and three rescue waves. I confirmed gameplay in a family playtest. |
+| [M5](m5.md) · Approved after solo playtest | GPT-6 / — | ~15 min² | — | — | 0 | One minute to build barriers and lanterns. Chrome filled fourteen sites and started a 42-gift rescue. Testing the handoff caught leftover controls on the captain’s phone. |
+| [M5 solo follow-up](m5.md#solo-rescue) · Validated and approved | GPT-6 / — | ~9 min² | — | — | 0 | One phone can start and restart. Chrome finished all three gifts and replayed. A friend can join mid-rescue without changing the goal. |
 
 ¹ My reported estimates and current Codex settings. Earlier journal entries identify the model only as GPT-6. I haven’t filled in more precise versions or effort levels retroactively. A dash means I don’t have a separate measurement or record. It doesn’t mean zero. For future entries I’ll record elapsed implementation time separately from my own time, usage when I can measure it, and how many follow-up prompts I needed to correct the implementation.
+
+² Elapsed time on the development machine from the first repository check through implementation, automated verification and documentation, rounded to the nearest minute. I don’t have an effort setting, token count or credit reading for this run. Planning and my physical playtest are separate.
 
 ## A surprise for Christmas
 

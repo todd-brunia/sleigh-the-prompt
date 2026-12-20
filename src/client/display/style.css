@@ -515,3 +515,82 @@ progress {
   border: 0.8vh solid transparent;
   border-top-color: #ffdc83;
 }
+
+.workshop .build-title,
+.workshop button,
+.build-guide,
+.site {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  background: #101d46f5;
+  border: 0.22vh solid #ffdc83;
+  border-radius: 2em;
+  padding: 0.45em 0.85em;
+  box-shadow: 0 0.3vh 0.7vh #08133977;
+}
+.build-title,
+.build-guide {
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.build-title {
+  top: 3vh;
+  font-size: 2.8vh;
+}
+.build-title strong {
+  color: #ffdc83;
+  font-variant-numeric: tabular-nums;
+}
+.workshop button {
+  top: 5vh;
+  right: 10vw;
+  color: #101d46;
+  font: inherit;
+  font-size: 2vh;
+  cursor: pointer;
+  pointer-events: auto;
+  background: #ffdc83;
+}
+.workshop button:disabled {
+  opacity: 0.55;
+}
+.build-guide {
+  top: 11vh;
+  border: none;
+  font-size: 2.1vh;
+}
+.build-guide b {
+  color: #ffdc83;
+}
+.build-guide svg {
+  font-size: 1.85em;
+}
+.site {
+  transform: translate(-50%, -5%);
+  padding: 0.24em 0.48em;
+  min-width: 1em;
+  justify-content: center;
+  gap: 0.25em;
+  font-size: 2.6vh;
+  border: 0.27vh solid ivory;
+}
+.site.preview {
+  background: #105176;
+  border-style: dashed;
+  border-color: #98ffff;
+}
+.site.built {
+  background: #124443;
+  border-color: #8dffbe;
+}
+.site svg {
+  font-size: 1.2em;
+}
+
+.workshop .mission-tip {
+  top: 18vh;
+  bottom: auto;
+}

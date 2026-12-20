@@ -29,9 +29,32 @@ try {
   }
   await tv.screenshot({ path: folder + '/lobby.png' })
   await tv.getByText('Start rescue').click()
+  const preparation = new Promise<number>((resolve) => {
+    phones[0].on('lobby', (state) => {
+      if (state.build) resolve(state.build.id)
+    })
+  })
   await tv.getByText('Skip & start').click()
-  await expect(tv.locator('.score')).toContainText('0 / 42')
+  await expect(tv.locator('.site')).toHaveCount(14)
+  const plan = await preparation
+  const buildStarted = performance.now()
+  phones.forEach((phone, i) => {
+    const intent = {
+      id: plan,
+      site: i + 1,
+      kind: i % 2 ? ('lantern' as const) : ('barrier' as const),
+    }
+    phone.emit('build', { ...intent, action: 'preview' })
+    phone.emit('build', { ...intent, action: 'place' })
+  })
+  await expect(tv.locator('.built')).toHaveCount(14)
+  await tv.screenshot({ path: folder + '/build.png' })
+  await expect(tv.locator('.score')).toContainText('0 / 42', {
+    timeout: 65_000,
+  })
   const start = performance.now()
+  console.log('Build-to-rescue observed after', start - buildStarted, 'ms')
+  expect(start - buildStarted).toBeGreaterThan(58_000)
   let tick = 0
   interval = setInterval(() => {
     phones.forEach((phone, i) => {

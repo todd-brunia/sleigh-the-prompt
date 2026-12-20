@@ -9,7 +9,6 @@ export function Captain({
   command: (intent: CaptainCommand) => void
 }) {
   const { briefingPage, exploring, mission } = lobby
-  const ready = lobby.online.length >= 2
   const last = scenario.briefing.length - 1
   if (briefingPage !== undefined)
     return (
@@ -23,40 +22,29 @@ export function Captain({
           {briefingPage < last && (
             <button onClick={() => command('next')}>Next</button>
           )}
-          <button
-            className="primary"
-            disabled={!ready}
-            onClick={() => command('start')}
-          >
-            {briefingPage < last ? 'Skip & start' : 'Start rescue!'}
+          <button className="primary" onClick={() => command('start')}>
+            {briefingPage < last ? 'Skip & start' : 'Start building!'}
           </button>
           <button onClick={() => command('cancel')}>Cancel</button>
         </div>
-        {!ready && <p>Waiting for two active helpers.</p>}
       </div>
     )
-  if (!mission && !exploring)
+  if (!lobby.build && !mission && !exploring)
     return (
       <div className="captain-panel captain-buttons">
-        <button
-          className="primary"
-          disabled={!ready}
-          onClick={() => command('briefing')}
-        >
+        <button className="primary" onClick={() => command('briefing')}>
           Start rescue
         </button>
         <button onClick={() => command('practice')}>Explore village</button>
-        {!ready && <p>Invite a second helper to start a rescue.</p>}
+        {lobby.online.length === 1 && (
+          <p>Play solo or invite friends anytime.</p>
+        )}
       </div>
     )
   if (mission?.result)
     return (
       <div className="captain-panel captain-buttons">
-        <button
-          className="primary"
-          disabled={!ready}
-          onClick={() => command('start')}
-        >
+        <button className="primary" onClick={() => command('start')}>
           Play again
         </button>
         <button onClick={() => command('lobby')}>Back to lobby</button>
@@ -69,12 +57,18 @@ export function Captain({
         <button onClick={() => command('invite')}>
           {lobby.invite ? 'Hide QR' : 'Show QR on TV'}
         </button>
+        {lobby.build && (
+          <button className="primary" onClick={() => command('finish')}>
+            Finish building
+          </button>
+        )}
         {mission && (
           <button
-            disabled={!ready}
             onClick={() => {
               if (
-                window.confirm('Restart the rescue and reset the team score?')
+                window.confirm(
+                  'Start building again and reset all structures and the team score?',
+                )
               )
                 command('restart')
             }}
@@ -85,7 +79,7 @@ export function Captain({
         <button
           onClick={() => {
             if (
-              !mission ||
+              (!mission && !lobby.build) ||
               window.confirm(
                 'End this rescue and return everyone to the lobby?',
               )

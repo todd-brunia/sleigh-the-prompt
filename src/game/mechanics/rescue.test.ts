@@ -91,7 +91,7 @@ test('bursts protect teammates on the same tick, have limited reach and recharge
   expect(fresh.helpers.Pip?.readyAt).toBe(14000)
 })
 
-test.each([2, 14])(
+test.each([1, 2, 14])(
   'a team of %i can finish, freeze its score, and replay with a new roster',
   (count) => {
     const names = helpers.slice(0, count).map((h) => h.name)

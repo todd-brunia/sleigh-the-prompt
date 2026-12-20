@@ -7,6 +7,29 @@ Use Node 24 and a local installation of Google Chrome. Run `npm ci` from a clean
 - `npm run test:e2e` starts an isolated development lobby on loopback port 5179. Run `TEST_PREVIEW=1 npm run test:e2e` after building to check the production files. The tests use Chrome at 1080p and touch-enabled phone pages. They check WebGL animation, fullscreen, the optional overlay, decoding a rendered QR, fourteen identities, label spacing at each count, a waiting fifteenth phone, slot reuse and the absence of TV renderer requests on phones.
 - Inspect the PNGs in test-results after each run. The test QR targets loopback. A real scan from a second device needs the LAN server.
 
+## M5 host review
+
+The host [validated single-player mode and approved M5](journey/m5.md#host-validation-and-approval) on December 20, 2026. The cooperative checks below remain available for a future group playtest.
+
+Use the [production preview](../README.md#host-the-village) with a fullscreen HDMI TV at 1080p. Open `/?perf` to measure FPS. One phone is enough for the complete rescue. For the cooperative checks use two phones, ideally one Safari and one Chrome. Allow about seven minutes per round plus joining and discussion.
+
+**Solo check.** Join with one phone, start the rescue, build a defense and use **Captain → Finish building**. Verify a three-gift goal and a five-minute clock. Deliver one gift per wave, thaw the last with Snowburst, then replay from the phone. Try a restart. Invite a friend during rescue and verify the goal stays at three until the next round.
+
+**Cooperative checks**
+
+1. Pick helpers and let the captain start. Read Holly’s briefing aloud or try optional narration. Check whether a new player can explain each tool. Skip the briefing on a later round and see if the TV still gives enough direction.
+2. On both phones tap **6**. Check the dashed preview and extra count on the TV. Confirm together. Only one structure should appear. The other phone should explain who built there. Check that a replacement leaves the original intact until confirmation. Try both phone orientations.
+3. Put a candy cane at **6** and a lantern at **5**. Look for a check and the correct badge at each. Reload one phone and the TV. Lock the captain’s phone, check the captain handoff and reopen the same tab. Try adding a player through the captain’s QR during the build.
+4. Wait the full minute. The board should clear its numbers, keep both structures and switch phones to movement. Check five full minutes and three gifts per active starter. Try another round with only one active phone at zero. Check that rescue begins automatically. If all phones sleep at zero, wake one to start.
+5. Watch the first purple patrol from the left. It should slow in the lantern ring and turn before crossing the barrier. Walk through the defenses, deliver a gift, try Help, then clear the waves. Check the placard, ice, carrier badges and remaining time from the couch. Compare with a round without any structures using **Captain → Finish building** immediately.
+6. Restart, replay and return to the lobby. Expect a fresh plan on restart and replay, and no structures in solo exploration. Try more phones if available. Record visible lag, sustained FPS (target at least 30), any confusing or obstructed indicators, whether everyone had time to contribute and which strategy felt useful. Record validation and approval separately.
+
+To return to approved M4 on the delivery Mac, stop M5 and run `cd dist-m4-approved` followed by `PORT=4175 npm run preview`. The ignored local copy contains the original client build and matching server sources and can use the parent dependencies. On a fresh checkout use the [rollback procedure](#rollback) with commit `a00f75f` and a separate worktree. Open the other TV URL and rejoin.
+
+## M5 automated checks
+
+Vitest exercises site coverage, validation, atomic replacement, server races, deadlines, a sleeping solo phone, the frozen rescue goal, barrier reflection and non-stacking lanterns. Chrome exercises a solo win and replay, a shared preview, occupied-site feedback, phone and TV reload, early start, steering and Snowburst, full victory with a barrier, replay and restart. The optional performance script below now builds fourteen structures and waits for the actual one-minute transition before measuring rescue.
+
 ## M4 verification
 
 Vitest exercises contested pickup, one gift per helper, scoring, release, late arrivals, temporary protection, slowdown, stun range and recharge, clear patrol paths and sites, two- and fourteen-player scoring, deadlines and result stability. Live Socket.IO tests check start authority, the minimum team, socket-bound bursts and a carrier disconnect.
@@ -23,7 +46,7 @@ HOST=127.0.0.1 PORT=4184 PUBLIC_ORIGIN=http://127.0.0.1:4184 npm run preview
 node tests/soak.ts
 ```
 
-This runs one 1080p Chrome TV with fourteen simulated Socket.IO controllers steering across the starting rows and firing bursts. It samples the overlay about once a second, waits for defeat on the actual server clock and checks the automatic return with all seats intact. Inspect `test-results/soak` before another Playwright run. Stop the preview with Control-C. Other browser workloads can affect these measurements. Append `--sample-only` for about 30 seconds of rendering without waiting for timeout.
+This runs one 1080p Chrome TV with fourteen simulated Socket.IO controllers steering across the starting rows and firing bursts. It samples the overlay about once a second, waits for defeat on the actual server clock and checks the automatic return with all seats intact. Inspect `test-results/soak` before another Playwright run. Stop the preview with Control-C. Other browser workloads can affect these measurements. Append `--sample-only` for the full build minute followed by about 30 seconds of rescue rendering without waiting for timeout.
 
 ## M4 host review
 

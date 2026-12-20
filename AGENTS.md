@@ -1,6 +1,6 @@
 # Sleigh the Prompt
 
-Build a welcoming 2–14 player Christmas adventure for a shared TV and phone controllers. Favor a reliable family playtest and a beautiful village over engine features. Read [game design](docs/game-design.md), [architecture](docs/architecture.md) and [the backlog](docs/backlog.md) before changing behavior.
+Build a welcoming 1–14 player Christmas adventure for a shared TV and phone controllers. Favor a reliable family playtest and a beautiful village over engine features. Read [game design](docs/game-design.md), [architecture](docs/architecture.md) and [the backlog](docs/backlog.md) before changing behavior.
 
 - Deliver one approved increment at a time. Respect the backlog's dependencies and acceptance checks. Stop for human validation before starting the next milestone. Preserve a known-good playable build while testing changes separately.
 - Use Node 24, npm, strict TypeScript, React, Vite and Three.js via React Three Fiber. Use named, focused modules, explicit units and typed data. Keep frame updates out of React state. Use Drei selectively.

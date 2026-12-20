@@ -8,19 +8,33 @@ Use the approved order. Budget the original M1–M7 work at 20 hours plus up to 
 | **M2 Join the village — approved** | 2.5 | M1 | QR join, distinct identities, up to eight phones, graceful ninth rejection | Socket tests and Chrome QR scan with eight simulated controllers, ninth full screen and seat reuse passed. Physical join tested on M2.1. |
 | **M2.1 Room for fourteen — approved** | — | M2 | Keep the original lineup through eight, support fourteen distinct helpers in two rows and let a fifteenth wait | Socket tests, Chrome picker, QR, count transitions, seat reuse and 1080p capture review. The host connected three players with the TV attached via HDMI and observed no rendering slowdown. |
 | **M3 Move together — approved** | 3 | M2.1 | Authoritative joystick movement, solid scenery, safe stops after input loss | Movement, collisions, silence and recovery tests passed. Chrome exercised two and fourteen simultaneous touch controllers. The host reported acceptable performance with two players on an HDMI-connected TV. |
-| **M4 Save Christmas — manually validated** | 4 | M3 | Timed collection, delivery, enemy, snowburst, win, loss and replay | Deterministic simulations, Chrome playthroughs and [host playthrough and follow-up checks](testing.md#m4-host-review) |
-| M5 Build together | 2 | M4 | Timed barriers and lanterns on valid sites with consistent conflict handling | Simultaneous placement tests and a build-to-rescue round |
-| M6 Family experiment | 1.5 | M4 | Secret Christmas Scavenger Hunt. Add a helper and enemy variant through reusable content and scenario data | Validate definitions, test privately, demonstrate both variants and try a new idea between rounds |
+| **M4 Save Christmas — approved** | 4 | M3 | Timed collection, delivery, enemy, snowburst, win, loss and replay | Deterministic simulations, Chrome playthroughs and [host playthrough and follow-up checks](testing.md#m4-host-review) |
+| **M5 Build Together — approved** | 2 | M4 | Timed barriers and lanterns on valid sites with consistent conflict handling | Host validated solo play. Automated checks covered a placement race, the full countdown with fourteen simulated builders and Chrome rescue. [Evidence](journey/m5.md) · [Host checklist](testing.md#m5-host-review) |
+| M6 Family experiment — authorized | 1.5 | M4 | Secret Christmas Scavenger Hunt. Add a helper and enemy variant through reusable content and scenario data | Validate definitions, test privately, demonstrate both variants and try a new idea between rounds |
 | M7 Gathering release | 4 | M5 and M6 | Audio, feedback, onboarding, reconnect and offline recovery | Three rounds, 30-minute device rehearsal and rollback within two minutes |
 | M8 Desktop packaging and distribution | TBD | M7 | Standalone Electron installers for Intel and Apple Silicon Macs and Windows, with phone joining intact | Test install, start, scan, play, quit and restart on each target. Verify the release workflow and browser regression suite. |
 
-## M4 review gate
+## M5 approval
 
-The host reported that new players need clearer instructions. This M4 refinement adds an illustrated guide, a skippable briefing, optional speech and contextual hints. A phone captain can start a rescue with 2–14 active helpers. Each team gets five minutes to deliver three presents per starter. The round accepts late joiners, drops gifts on departure, and offers replay or a return to the lobby. Solo exploration remains available. See the [journal](journey/m4.md) for verification and performance observations.
+The host manually validated and approved M4 and authorized M5. The approved baseline is `a00f75f`. Its local backup served the M4 client and launched a two-player rescue on a separate port.
+
+M5 gives every helper one replaceable defense, fourteen numbered choices and 60 seconds to collaborate. A preview reserves nothing. The first valid confirmation wins. After the solo follow-up, one active phone can launch a full rescue. At zero the board waits only if every phone is asleep. The rescue then receives the confirmed defenses, a fresh five minutes and the goal for that starting team.
+
+Node 24 clean install, strict production build, standalone Oxlint and 38 Vitest checks passed. The tests cover placement races, stale or malformed intent, a locked board, atomic moves, route coverage, reversals and lantern speed. All seven Chrome flows passed in development and production, including a win with a barrier, phone recovery and replay. A short production Chrome run with fourteen simulated phones built all fourteen structures, switched automatically to a 42-gift rescue and averaged 58.4 FPS at 1080p over 31 rescue samples. The TV bundle still triggers the size warning at 927 kB before compression.
+
+Codex reported GPT-6 with exact variant and effort unavailable. Elapsed implementation and automated verification took about 15 minutes including documentation. No credit or allowance measurement was available. See the [scorecard](journey/THE_STORY.md#my-scorecard).
+
+The [solo follow-up](journey/m5.md#solo-rescue) passed a clean install, production build, 39 Vitest checks and all eight production Chrome flows, including a solo win and replay. One simulated phone built a barrier and started automatically after 60.02 seconds with three gifts and five minutes. A late join kept the solo target. The original M5 preview and server are saved locally in `dist-m5-before-solo/`.
+
+On December 20, 2026, the host tested M5 in single-player mode, reported that it looked good, approved the milestone and authorized M6. Physical multiplayer testing and sustained HDMI performance remain unverified for M5.
+
+## M4 approval
+
+The host reported that new players need clearer instructions. This M4 refinement adds an illustrated guide, a skippable briefing, optional speech and contextual hints. M4 originally required 2–14 active helpers. The M5 follow-up allows solo rescue. Each team gets five minutes to deliver three presents per starter. The round accepts late joiners, drops gifts on departure, and offers replay or a return to the lobby. Solo exploration remains available. See the [journal](journey/m4.md) for verification and performance observations.
 
 Node 24 clean install, strict production build, standalone Oxlint and 26 Vitest tests passed. All four Chrome tests passed against development and preview, including touch steering during a burst, a six-gift victory and replay. Two production Chrome runs exercised the five-minute timeout and automatic return with fourteen simulated controllers. The isolated run averaged 54.3 FPS at 1080p, with a minimum of 44.6. The earlier run overlapped other tests and had 14 samples below 30 FPS. The TV chunk still triggers a size warning at 919 kB before compression.
 
-The onboarding refinement passed 26 Vitest tests and all five Chrome tests against development and production. Browser tests covered the guide, briefing navigation, skip, cancellation, timer start and unavailable-speech fallback. The [physical playthrough](testing.md#m4-host-review), couch readability, balance for inexperienced players and sustained target-TV performance are pending. No approval for M5 or any later work is implied.
+The onboarding refinement passed 26 Vitest tests and all five Chrome tests against development and production. Browser tests covered the guide, briefing navigation, skip, cancellation, timer start and unavailable-speech fallback. At that point the [physical playthrough](testing.md#m4-host-review), couch readability, balance for inexperienced players and sustained target-TV performance were pending.
 
 The phone Help extension passed a clean build, 28 Vitest tests and six production Chrome tests. Two simulated phones checked independent and simultaneous sleep. Socket tests covered pass-through, ignored steering and actions, a sleeping carrier and safe wake placement. The host still needs to check Help on real phones.
 

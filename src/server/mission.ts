@@ -6,6 +6,7 @@ export function mission(round: Round, now: number): Mission {
   const secondsUntil = (end: number) =>
     Math.max(0, Math.ceil((end - now) / 1000))
   return {
+    placed: round.placed,
     target: round.target,
     delivered: round.delivered,
     wave: round.wave,

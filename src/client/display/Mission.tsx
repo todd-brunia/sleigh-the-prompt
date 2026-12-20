@@ -23,7 +23,7 @@ export function MissionDisplay({
           <strong>
             ✦ &nbsp; {won ? 'Sleigh ready for takeoff' : 'Time’s up'} &nbsp; ✦
           </strong>
-          <h2>{won ? 'Christmas saved!' : 'Good teamwork!'}</h2>
+          <h2>{won ? 'Christmas saved!' : 'Good effort!'}</h2>
           <p>
             We loaded{' '}
             <b>
@@ -34,7 +34,7 @@ export function MissionDisplay({
           <p>
             {won
               ? 'Santa can fly tonight!'
-              : 'Try freezing the troublemakers for each other.'}
+              : 'Try freezing troublemakers with Snowburst.'}
           </p>
           <button className="explore" disabled={!canReplay} onClick={replay}>
             Play again
@@ -42,7 +42,7 @@ export function MissionDisplay({
           <button className="explore secondary" onClick={leave}>
             Back to lobby · {seconds}s
           </button>
-          {!canReplay && <p>Two helpers needed to replay</p>}
+          {!canReplay && <p>Wake a phone to replay</p>}
         </div>
       </section>
     )

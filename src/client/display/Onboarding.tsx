@@ -88,9 +88,9 @@ export function Onboarding({
             <h2 id="onboarding-title" ref={title} tabIndex={-1}>
               How to play
             </h2>
-            <p>Work together to load the sleigh before time runs out!</p>
+            <p>Play solo or team up to load the sleigh before time runs out!</p>
             <div className="guide-grid">
-              {scenario.guide.map((step) => (
+              {[...scenario.buildGuide, ...scenario.guide].map((step) => (
                 <div key={step.title} className="guide-step">
                   <span aria-hidden="true">{step.icon}</span>
                   <div>
@@ -137,14 +137,14 @@ export function Onboarding({
               )}
               <button className="explore" disabled={!canStart} onClick={start}>
                 {page === scenario.briefing.length - 1
-                  ? 'Start rescue!'
+                  ? 'Start building!'
                   : 'Skip & start'}
               </button>
               <button className="explore secondary" onClick={close}>
                 Cancel
               </button>
             </div>
-            {!canStart && <p>Two connected helpers are needed to start.</p>}
+            {!canStart && <p>Wake a phone to start.</p>}
             <button
               className="narration"
               disabled={!available || speechError}

@@ -1,3 +1,5 @@
+import { Structures } from './Structures'
+import type { Placement } from '../../game/content/building'
 import {
   memo,
   useEffect,
@@ -20,11 +22,15 @@ export const Scene = memo(
   function Scene({
     players,
     playing,
+    placed,
+    previews,
     rescueScene,
     positions,
   }: {
     players: Helper[]
     playing: boolean
+    placed?: Placement[]
+    previews?: Placement[]
     rescueScene?: RefObject<RescueScene | undefined>
     positions: RefObject<Positions>
   }) {
@@ -50,9 +56,10 @@ export const Scene = memo(
       camera.updateProjectionMatrix()
       camera.updateMatrixWorld()
     }, [playing, camera, aspect])
+    const rescueSquare = !!placed
     const world = useMemo(
-      () => village(playing, !!rescueScene),
-      [playing, rescueScene],
+      () => village(playing, rescueSquare),
+      [playing, rescueSquare],
     )
     useEffect(() => () => disposeModel(world), [world])
     const flakes = useMemo(() => {
@@ -107,16 +114,18 @@ export const Scene = memo(
           />
         </group>
         {players.length === 0 && <Elf count={1} index={0} />}
-        {players.map((player, index) => (
-          <Elf
-            key={player.name + playing}
-            positions={playing ? positions : undefined}
-            rescueScene={rescueScene}
-            player={player}
-            index={index}
-            count={players.length}
-          />
-        ))}
+        {placed && <Structures placed={placed} previews={previews} />}
+        {!previews &&
+          players.map((player, index) => (
+            <Elf
+              key={player.name + playing}
+              positions={playing ? positions : undefined}
+              rescueScene={rescueScene}
+              player={player}
+              index={index}
+              count={players.length}
+            />
+          ))}
         {rescueScene && <Rescue scene={rescueScene} />}
         <points>
           <bufferGeometry>
@@ -136,6 +145,8 @@ export const Scene = memo(
     before.playing === after.playing &&
     before.positions === after.positions &&
     before.rescueScene === after.rescueScene &&
+    JSON.stringify(before.placed) === JSON.stringify(after.placed) &&
+    JSON.stringify(before.previews) === JSON.stringify(after.previews) &&
     before.players.length === after.players.length &&
     before.players.every((player, index) => player === after.players[index]),
 )

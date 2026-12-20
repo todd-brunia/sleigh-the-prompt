@@ -1,6 +1,6 @@
 import { createServer } from 'node:http'
 import { once } from 'node:events'
-import { afterEach, beforeEach, expect, test } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { io, type Socket } from 'socket.io-client'
 import { helpers } from '../game/content/helpers.ts'
 import type {
@@ -170,15 +170,15 @@ test('only the TV starts exploration, input is socket-bound and expires on silen
   expect((await reset).exploring).toBe(false)
 })
 
-test('only a display with a team can start, joiners keep the goal and bursts belong to the sender', async () => {
+test('the TV needs an active helper, joiners keep the goal and bursts belong to the sender', async () => {
   const tv = await connect(true)
   const [a, b, c] = await Promise.all([connect(), connect(), connect()])
+  const denied = nextLobby(tv)
+  tv.emit('startRescue')
+  expect((await denied).build).toBeUndefined()
   const first = nextLobby(tv)
   a.emit('join', 'Holly')
   await first
-  const denied = nextLobby(tv)
-  tv.emit('startRescue')
-  expect((await denied).mission).toBeUndefined()
   const second = nextLobby(tv)
   b.emit('join', 'Pip')
   expect((await second).mission).toBeUndefined()
@@ -186,8 +186,11 @@ test('only a display with a team can start, joiners keep the goal and bursts bel
   a.emit('startRescue')
   c.emit('join', 'Spruce')
   expect((await third).mission).toBeUndefined()
-  const started = nextLobby(tv)
+  const prep = nextLobby(tv)
   tv.emit('startRescue')
+  expect((await prep).build?.seconds).toBe(60)
+  const started = nextLobby(tv)
+  tv.emit('captain', 'finish')
   expect((await started).mission).toMatchObject({
     delivered: 0,
     seconds: 300,
@@ -226,8 +229,11 @@ test('disconnecting a carrier puts the gift back on the TV and keeps the startin
   const second = nextLobby(tv)
   b.emit('join', 'Pip')
   await second
-  const started = nextLobby(tv)
+  const prep = nextLobby(tv)
   tv.emit('startRescue')
+  expect((await prep).build?.seconds).toBe(60)
+  const started = nextLobby(tv)
+  tv.emit('captain', 'finish')
   await started
   const carry = new Promise<void>((resolve) => {
     tv.on('lobby', (state) => {
@@ -270,8 +276,11 @@ test('sleep clears held steering, rejects new actions and lets another player pa
     client.emit('join', name)
     await roster
   }
-  const started = nextLobby(tv)
+  const prep = nextLobby(tv)
   tv.emit('startRescue')
+  expect((await prep).build?.seconds).toBe(60)
+  const started = nextLobby(tv)
+  tv.emit('captain', 'finish')
   await started
   const asleep = nextLobby(tv)
   a.emit('steer', { x: -1, z: 0 })
@@ -318,8 +327,11 @@ test('a sleeping carrier ignores a passing patrol and wakes clear of a teammate'
     phone.emit('join', name)
     await roster
   }
-  const start = nextLobby(tv)
+  const prep = nextLobby(tv)
   tv.emit('startRescue')
+  expect((await prep).build?.seconds).toBe(60)
+  const start = nextLobby(tv)
+  tv.emit('captain', 'finish')
   await start
   const carried = new Promise<void>((resolve) => {
     tv.on('lobby', (state) => {
@@ -401,7 +413,120 @@ test('a missed foreground pulse sleeps a reserved seat and passes captain contro
   const wake = nextLobby(tv)
   a.emit('presence', true)
   expect(await wake).toMatchObject({ captain: 'Pip', online: ['Holly', 'Pip'] })
-  const round = nextLobby(tv)
+  const prep = nextLobby(tv)
   b.emit('captain', 'start')
+  expect((await prep).build?.seconds).toBe(60)
+  const round = nextLobby(tv)
+  b.emit('captain', 'finish')
   expect((await round).mission).toMatchObject({ target: 6, delivered: 0 })
 }, 8000)
+
+test('two racing builders share a preview, one wins, and only confirmed work survives launch', async () => {
+  const tv = await connect(true)
+  const [a, b, c] = await Promise.all([connect(), connect(), connect()])
+  for (const [client, name] of [
+    [a, 'Holly'],
+    [b, 'Pip'],
+  ] as const) {
+    const joined = nextLobby(tv)
+    client.emit('join', name)
+    await joined
+  }
+  const beginning = nextLobby(tv)
+  tv.emit('startRescue')
+  const id = (await beginning).build!.id
+  const request = { id, site: 6, kind: 'barrier' as const }
+  const preview = { ...request, action: 'preview' as const }
+  c.emit('build', preview)
+  b.emit('captain', 'finish')
+  b.emit('steer', { x: 1, z: 1 })
+  a.emit('burst')
+  for (const [index, phone] of [a, b].entries()) {
+    const seen = nextLobby(tv)
+    phone.emit('build', preview)
+    expect((await seen).build?.previews).toHaveLength(index + 1)
+  }
+  const contested = nextLobby(tv)
+  for (const phone of [a, b])
+    phone.emit('build', { ...request, action: 'place' })
+  const state = (await contested).build!
+  expect(state.placed).toHaveLength(1)
+  const winner = state.placed[0].owner
+  const loser = winner === 'Holly' ? b : a
+  const retry = nextLobby(tv)
+  loser.emit('build', { ...preview, site: 9, kind: 'lantern' })
+  const next = (await retry).build!
+  expect(next.placed).toEqual(state.placed)
+  expect(next.previews).toMatchObject([{ site: 9, kind: 'lantern' }])
+  const joined = nextLobby(tv)
+  c.emit('join', 'Spruce')
+  expect((await joined).build).toMatchObject({
+    placed: next.placed,
+    previews: next.previews,
+  })
+  const launched = nextLobby(tv)
+  a.emit('captain', 'finish')
+  const rescue = await launched
+  expect(rescue.build).toBeUndefined()
+  expect(rescue.mission).toMatchObject({
+    placed: state.placed,
+    target: 9,
+    seconds: 300,
+    helpers: { Holly: { cooldownSeconds: 0 } },
+  })
+  const restart = nextLobby(tv)
+  a.emit('captain', 'restart')
+  expect((await restart).build).toEqual({
+    id: id + 1,
+    seconds: 60,
+    previews: [],
+    placed: [],
+  })
+})
+
+test('a solo rescue waits at expiry only while the phone is asleep and keeps its goal when a friend joins', async () => {
+  const tv = await connect(true)
+  const phone: Client = io(url, { auth: { recover: true }, forceNew: true })
+  clients.push(phone)
+  await nextLobby(phone)
+  const joined = nextLobby(tv)
+  phone.emit('join', 'Holly')
+  await joined
+  const preparing = nextLobby(tv)
+  tv.emit('startRescue')
+  const id = (await preparing).build!.id
+  const intent = { id, kind: 'lantern' as const, site: 1 }
+  const previewed = nextLobby(tv)
+  phone.emit('build', { ...intent, action: 'preview' })
+  await previewed
+  const asleep = nextLobby(tv)
+  phone.emit('presence', false)
+  expect((await asleep).online).toEqual([])
+  const waiting = nextLobby(tv)
+  const expired = performance.now() + 61_000
+  const clock = vi.spyOn(performance, 'now').mockReturnValue(expired)
+  try {
+    expect((await waiting).build?.seconds).toBe(0)
+    const launch = new Promise<Lobby>((resolve) => {
+      tv.on('lobby', (state) => {
+        if (state.mission) resolve(state)
+      })
+    })
+    phone.emit('presence', true)
+    phone.emit('build', { ...intent, action: 'place' })
+    expect((await launch).mission).toMatchObject({
+      placed: [],
+      seconds: 300,
+      target: 3,
+    })
+    const friend = await connect()
+    const together = nextLobby(tv)
+    friend.emit('join', 'Pip')
+    expect(await together).toMatchObject({
+      online: ['Holly', 'Pip'],
+      mission: { target: 3 },
+    })
+  } finally {
+    clock.mockRestore()
+  }
+})

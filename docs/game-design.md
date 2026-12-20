@@ -4,19 +4,19 @@ The Humbug's troublemakers have scattered the presents. Helpers aged ten through
 
 ## Target round
 
-1. Join the lobby through a TV QR code, pick a helper and find it on the TV. The captain starts with 2–14 active players.
-2. Spend 60 seconds placing candy-cane barriers that block enemies and lanterns that slow them at designated sites. Introduce this phase in M5.
+1. Join the lobby through a TV QR code, pick a helper and find it on the TV. The captain starts with 1–14 active players.
+2. Spend 60 seconds placing candy-cane barriers that block enemies and lanterns that slow them at designated sites.
 3. Rescue presents for up to five minutes. Move with a phone joystick. Automatically collect one gift on contact and deliver it at the sleigh. One large action button releases a short-range snowburst that stuns nearby troublemakers.
 4. Enemy contact drops a carried gift and slows the helper briefly. No elimination. Temporary disconnects put the helper to sleep and reserve their seat. Leaving or letting the reservation expire releases any carried gift.
 5. Deliver three presents per starting player before time runs out. Freeze the target at rescue start. Celebrate or show the team result for 15–30 seconds. Let the host replay or return to the lobby.
 
 ## M3 movement playtest
 
-The host selects **Explore village** on the TV once the first helper joins. Solo exploration is available for testing. The rescue round still calls for 2–14 players. The camera rises to show the whole fenced square. Use the phone joystick to walk around the tree, parcels, cottages, pines and sleigh. Helpers have a personal space and can slide past each other. Follow the matching symbol above each hat. Returning to the lobby keeps the connected team together. Exploration is untimed. The gifts and sleigh remain scenery in this mode.
+The host selects **Explore village** on the TV once the first helper joins. Solo exploration is available for testing. The camera rises to show the whole fenced square. Use the phone joystick to walk around the tree, parcels, cottages, pines and sleigh. Helpers have a personal space and can slide past each other. Follow the matching symbol above each hat. Returning to the lobby keeps the connected team together. Exploration is untimed. The gifts and sleigh remain scenery in this mode.
 
 ## M4 — Save Christmas
 
-**Start rescue** opens a skippable, character-led briefing before the timer starts. The TV also has a **How to play** guide. Narration is optional and the briefing text remains visible. One helper can still practice in **Explore village**. Two or more can start the mission. Children can contribute by steering alone.
+**Start rescue** opens a skippable, character-led briefing before the timer starts. The TV also has a **How to play** guide. Narration is optional and the briefing text remains visible. One helper can play the full mission or practice in **Explore village**. Solo play uses the same rules with one gift per wave. Friends can join during play. In a group, children can contribute by steering alone.
 
 Floating red presents with yellow ribbons can be picked up. The area in front of the tree is open during rescue. Decorative gifts sit there in the lobby and practice mode. Watch the parcel lift into your helper’s hands, then head to the gold outline. A helper who is already carrying a gift can steer around another parcel. A check mark confirms delivery. One player can deliver more than three gifts. Deliver one gift per starter to unlock each successive wave. Later gifts are spread farther across the village. Final gifts are encased in ice and need a nearby Snowburst.
 
@@ -27,6 +27,16 @@ The TV projects the team count and wave above the sleigh and shows time remainin
 ### Phone Help
 
 During exploration or rescue, **Help** swaps the joystick for the current mode’s illustrated guide. A sleeping helper keeps any gift, cannot move, collect, deliver or use Snowburst, and ignores bumps. Everyone can pass through sleepers. The timer, cooldowns and patrols continue even if everyone sleeps. **Resume Playing** wakes the helper in place or at an open starting spot if someone is standing there. Drag again to move. A returning player still reading Help can tap Resume Playing. An explicit departure or an expired seat drops the gift. A new claim starts awake.
+
+## M5 — Build Together
+
+Holly introduces the two tools before the timer. Skipping her briefing still opens building. The TV shows the same rescue square with numbered sites and purple dots tracing all patrol routes. Everyone has 60 seconds to choose one defense. Construction is optional. There is no inventory, cost or turn order.
+
+- Pick a tool, tap a matching number on the phone and check the TV preview. A dashed badge shows a proposal. When previews coincide the TV shows the first model and a count of additional proposals. Each phone shows its own selection.
+- Tap **Build** to confirm. A green check and badge mark a completed defense. The first valid confirmation gets the site. Another helper can try again immediately. Tap a new site or tool and **Replace mine** to change a defense safely.
+- A candy-cane barrier sends troublemakers back the way they came. A lantern slows them to 45% of their current wave speed within three world units. The dotted ring shows its reach. Overlap adds no extra slowdown. Neither structure impedes helpers or gifts.
+- The captain or TV can **Finish building** early. At zero the plan closes and rescue starts automatically with at least one active phone. If everyone is away, the board stays locked until a phone is active. Rescue has its own five minutes and counts active starters at that transition.
+- Reopening a reserved seat restores its work. Releasing the seat during building frees its site. After launch, confirmed structures belong to the village for all three waves, even if the builder leaves. Restart or replay opens a fresh build. Exploration stays unchanged.
 
 ## M6 — Secret Christmas Scavenger Hunt
 

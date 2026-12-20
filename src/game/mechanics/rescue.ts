@@ -1,3 +1,4 @@
+import { building, siteOf, type Placement } from '../content/building.ts'
 import type { HelperName } from '../content/helpers.ts'
 import { giftSites, giftWaves, patrols, rescue } from '../content/rescue.ts'
 import { sleigh } from '../content/square.ts'
@@ -14,6 +15,7 @@ interface HelperState {
 }
 
 interface Enemy extends Point {
+  direction: 1 | -1
   next: number
   stunnedUntil: number
 }
@@ -23,6 +25,7 @@ export interface Gift extends Point {
 }
 
 export interface Round {
+  placed: Placement[]
   deadline: number
   target: number
   delivered: number
@@ -45,9 +48,14 @@ export function newcomer(now: number): HelperState {
   }
 }
 
-export function startRound(names: HelperName[], now: number): Round {
+export function startRound(
+  names: HelperName[],
+  now: number,
+  placed: Placement[] = [],
+): Round {
   const starters = names.length
   return {
+    placed,
     deadline: now + rescue.durationMs,
     delivered: 0,
     target: names.length * rescue.perHelper,
@@ -60,7 +68,7 @@ export function startRound(names: HelperName[], now: number): Round {
 }
 
 function newPatrol(route: Point[]): Enemy {
-  return { ...route[0], next: 1, stunnedUntil: 0 }
+  return { ...route[0], direction: 1, next: 1, stunnedUntil: 0 }
 }
 
 function waveGifts(wave: number, amount: number): Gift[] {
@@ -97,16 +105,48 @@ export function atSleigh(p: Point) {
   )
 }
 
-function advanceEnemy(enemy: Enemy, route: Point[], pace: number): Enemy {
+function advanceEnemy(
+  enemy: Enemy,
+  route: Point[],
+  pace: number,
+  placed: Placement[],
+): Enemy {
   const goal = route[enemy.next]
-  const step = (rescue.enemySpeed * pace * stepMs) / 1000
+  const slowed = placed.some(
+    (p) =>
+      p.kind === 'lantern' &&
+      distance(enemy, siteOf(p)) <= building.lantern.radius,
+  )
+  const speed =
+    rescue.enemySpeed * pace * (slowed ? building.lantern.speedFactor : 1)
+  const step = (speed * stepMs) / 1000
   const remaining = distance(goal, enemy)
-  if (remaining <= step)
-    return { ...enemy, ...goal, next: (enemy.next + 1) % route.length }
+  const next =
+    remaining <= step
+      ? goal
+      : {
+          x: enemy.x + ((goal.x - enemy.x) * step) / remaining,
+          z: enemy.z + ((goal.z - enemy.z) * step) / remaining,
+        }
+  // Reverse along the current segment. Never cut across scenery on a turn.
+  const waypoint = (delta: number) =>
+    (enemy.next + delta + route.length) % route.length
+  if (
+    placed.some(
+      (p) =>
+        p.kind === 'barrier' &&
+        distance(next, siteOf(p)) <= building.barrier.radius,
+    )
+  )
+    return {
+      ...enemy,
+      next: waypoint(-enemy.direction),
+      direction: enemy.direction === 1 ? -1 : 1,
+    }
   return {
     ...enemy,
-    x: enemy.x + ((goal.x - enemy.x) * step) / remaining,
-    z: enemy.z + ((goal.z - enemy.z) * step) / remaining,
+    ...next,
+    next: next === goal ? waypoint(enemy.direction) : enemy.next,
   }
 }
 
@@ -142,7 +182,12 @@ export function advanceRound(
     enemies: previous.enemies.map((enemy, i) =>
       enemy.stunnedUntil > now
         ? { ...enemy }
-        : advanceEnemy(enemy, patrols[i], giftWaves[previous.wave].pace),
+        : advanceEnemy(
+            enemy,
+            patrols[i],
+            giftWaves[previous.wave].pace,
+            previous.placed,
+          ),
     ),
   }
   // Every teammate's burst takes effect before anyone is hit.

@@ -7,6 +7,76 @@ import {
 } from '../../src/game/content/square'
 import type { Point } from '../../src/game/mechanics/movement'
 
+type Client = Socket<ServerEvents, ClientEvents>
+
+// Drive one helper with ordinary steering and burst requests using TV updates.
+function drivePip(teammate: Client, observer: Client) {
+  let lobby: Lobby | undefined
+  teammate.on('lobby', (state) => {
+    lobby = state
+  })
+  observer.on('positions', ({ Pip: p, Holly }, scene) => {
+    const status = lobby?.mission?.helpers.Pip
+    if (!scene || !p || !status || lobby?.mission?.result) return
+    const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z)
+    const gift = [...scene.gifts].sort(
+      (a, b) => distance(a, p) - distance(b, p),
+    )[0]
+    if (
+      !status.cooldownSeconds &&
+      (scene.enemies.some((e) => !e.stunned && distance(e, p) < 2.7) ||
+        (gift?.frozen && distance(gift, p) < 3.1))
+    )
+      teammate.emit('burst')
+    const goal = status.carrying ? { x: 4.6, z: 5.1 } : gift
+    if (!goal) return
+    const obstacles = Holly ? [Holly] : []
+    if (status.carrying) obstacles.push(...scene.gifts)
+    if (!status.carrying && gift?.frozen && distance(gift, p) < 2.8) {
+      teammate.emit('steer', { x: 0, z: 0 })
+      return
+    }
+    const waypoint = nextWaypoint(p, goal, obstacles)
+    teammate.emit('steer', {
+      x: 2 * (waypoint.x - p.x),
+      z: 2 * (waypoint.z - p.z),
+    })
+  })
+}
+
+test('one player can build, rescue all three gifts and replay from the TV', async ({
+  page,
+  baseURL,
+}, info) => {
+  test.setTimeout(85000)
+  await page.goto('/')
+  const start = page.getByRole('button', { name: 'Start rescue' })
+  await expect(start).toBeDisabled()
+  const player: Client = io(baseURL)
+  const observer: Client = io(baseURL, { auth: { display: true } })
+  try {
+    player.emit('join', 'Pip')
+    await expect(page.getByRole('listitem')).toHaveCount(1)
+    await start.click()
+    await page.getByRole('button', { name: 'Skip & start' }).click()
+    await page.getByRole('button', { name: 'Finish building' }).click()
+    await expect(page.locator('.score')).toContainText('0 / 3')
+    await page.screenshot({ path: info.outputPath('solo-rescue.png') })
+    drivePip(player, observer)
+    const replay = page.getByRole('button', { name: 'Play again' })
+    await expect(replay).toBeEnabled({ timeout: 70000 })
+    await expect(page.locator('.result')).toContainText('3 of 3')
+    observer.off('positions')
+    await replay.click()
+    await expect(page.locator('.site')).toHaveCount(14)
+    await page.getByRole('button', { name: /Lobby/ }).click()
+    await expect(start).toBeEnabled()
+  } finally {
+    player.disconnect()
+    observer.disconnect()
+  }
+})
+
 test('a touch player and teammate fill the sleigh, celebrate and replay', async ({
   page,
   browser,
@@ -26,21 +96,22 @@ test('a touch player and teammate fill the sleigh, celebrate and replay', async 
   await phone.getByRole('button', { name: /Holly/ }).tap()
   const start = page.getByRole('button', { name: 'Start rescue' })
   await expect(page.getByRole('listitem')).toHaveCount(1)
-  await expect(start).toBeDisabled()
+  await expect(start).toBeEnabled()
   const teammate: Socket<ServerEvents, ClientEvents> = io(baseURL)
   const observer: Socket<ServerEvents, ClientEvents> = io(baseURL, {
     auth: { display: true },
   })
-  let lobby: Lobby | undefined
-  teammate.on('lobby', (value) => {
-    lobby = value
-  })
   try {
     teammate.emit('join', 'Pip')
+    await expect(page.getByRole('listitem')).toHaveCount(2)
     await start.click()
     await expect(page.getByRole('dialog')).toContainText('The Humbug')
     await expect(page.locator('.score')).toHaveCount(0)
     await page.getByRole('button', { name: 'Skip & start' }).click()
+    await phone.getByRole('button', { name: 'Site 6', exact: true }).tap()
+    await phone.getByRole('button', { name: 'Build at 6' }).tap()
+    await expect(page.locator('#site-6')).toHaveClass(/built/)
+    await page.getByRole('button', { name: 'Finish building' }).click()
     await expect(page.locator('.score')).toContainText('0 / 6')
     await expect(page.locator('.clock')).toHaveText(/(5:00|4:5\d) left/)
     const pad = phone.getByRole('group', { name: 'Movement joystick' })
@@ -101,34 +172,7 @@ test('a touch player and teammate fill the sleigh, celebrate and replay', async 
     await page.reload()
     await expect(page.locator('.score')).toContainText('1 / 6')
 
-    // Drive the teammate through normal inputs across all three waves.
-    observer.on('positions', ({ Pip: p, Holly }, scene) => {
-      const status = lobby?.mission?.helpers.Pip
-      if (!scene || !p || !status || lobby?.mission?.result) return
-      const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z)
-      const gift = [...scene.gifts].sort(
-        (a, b) => distance(a, p) - distance(b, p),
-      )[0]
-      if (
-        !status.cooldownSeconds &&
-        (scene.enemies.some((e) => !e.stunned && distance(e, p) < 2.7) ||
-          (gift?.frozen && distance(gift, p) < 3.1))
-      )
-        teammate.emit('burst')
-      const goal = status.carrying ? { x: 4.6, z: 5.1 } : gift
-      if (!goal) return
-      const obstacles = Holly ? [Holly] : []
-      if (status.carrying) obstacles.push(...scene.gifts)
-      if (!status.carrying && gift?.frozen && distance(gift, p) < 2.8) {
-        teammate.emit('steer', { x: 0, z: 0 })
-        return
-      }
-      const waypoint = nextWaypoint(p, goal, obstacles)
-      teammate.emit('steer', {
-        x: 2 * (waypoint.x - p.x),
-        z: 2 * (waypoint.z - p.z),
-      })
-    })
+    drivePip(teammate, observer)
     const replay = page.getByRole('button', { name: 'Play again' })
     await expect(replay).toBeVisible({ timeout: 70000 })
     await expect(page.getByRole('heading')).toHaveText('Christmas saved!')
@@ -141,6 +185,9 @@ test('a touch player and teammate fill the sleigh, celebrate and replay', async 
     await page.screenshot({ path: info.outputPath('win.png') })
     observer.off('positions')
     await replay.click()
+    await expect(page.locator('.site')).toHaveCount(14)
+    await expect(page.locator('.built')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Finish building' }).click()
     await expect(page.locator('.score')).toContainText('0 / 6')
     await expect(page.locator('.clock')).toContainText(/5:00|4:59/)
     await expect(burst).toBeEnabled()
@@ -192,9 +239,13 @@ test('guide and briefing explain the mission before the clock starts', async ({
       page.getByRole('button', { name: 'Start rescue' }),
     ).toBeVisible()
     await page.getByRole('button', { name: 'Start rescue' }).click()
-    for (let i = 0; i < 3; i++)
+    for (let i = 0; i < 4; i++) {
       await page.getByRole('button', { name: 'Next' }).click()
-    await page.getByRole('button', { name: 'Start rescue!' }).click()
+      if (i === 1) await expect(dialog).toContainText('60 seconds to build')
+    }
+    await page.getByRole('button', { name: 'Start building!' }).click()
+    await expect(page.locator('.build-title')).toContainText('Build together')
+    await page.getByRole('button', { name: 'Finish building' }).click()
     await expect(page.locator('.clock')).toContainText(/5:00|4:59/)
   } finally {
     a.disconnect()
@@ -227,6 +278,7 @@ test('phone Help sleeps only its helper while the team plays', async ({
     }
     await page.getByText('Start rescue').click()
     await page.getByText('Skip & start').click()
+    await page.getByRole('button', { name: 'Finish building' }).click()
     const help = a.getByRole('button', { name: 'Help' })
     const resume = a.getByRole('button', { name: 'Resume Playing' })
     const sleep = page.getByLabel('Sleeping')

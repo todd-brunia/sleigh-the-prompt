@@ -1,3 +1,4 @@
+import { Builder } from './Builder'
 import { useCallback, useState } from 'react'
 import { Captain } from './Captain'
 import { useWakeLock } from './useWakeLock'
@@ -19,6 +20,7 @@ export function Controller() {
     leave,
     steer,
     burst,
+    build,
     help,
     visible,
     command,
@@ -46,17 +48,23 @@ export function Controller() {
   return (
     <main
       className={
-        asleep
-          ? 'phone reading'
-          : online && me && mission && !mission.result
-            ? 'phone playing rescuing'
-            : online && me && lobby?.exploring
-              ? 'phone playing'
-              : 'phone'
+        online && lobby?.build
+          ? 'phone building'
+          : asleep
+            ? 'phone reading'
+            : online && me && mission && !mission.result
+              ? 'phone playing rescuing'
+              : online && me && lobby?.exploring
+                ? 'phone playing'
+                : 'phone'
       }
     >
       <header>Save Christmas</header>
-      <section aria-live={mission && !mission.result ? 'off' : 'polite'}>
+      <section
+        aria-live={
+          lobby?.build || (mission && !mission.result) ? 'off' : 'polite'
+        }
+      >
         {!lobby ? (
           <>
             <h1>Connecting…</h1>
@@ -69,7 +77,14 @@ export function Controller() {
           </>
         ) : me ? (
           <>
-            {mission?.result ? (
+            {lobby.build ? (
+              <Builder
+                key={lobby.build.id}
+                plan={lobby.build}
+                me={me}
+                send={build}
+              />
+            ) : mission?.result ? (
               <>
                 <Badge helper={me} />
                 <h1>
@@ -196,7 +211,13 @@ export function Controller() {
                 </div>
               </>
             )}
-            {captain && <Captain lobby={lobby} command={command} />}
+            {captain && (
+              <Captain
+                key={lobby.build ? 'building-captain' : 'captain'}
+                lobby={lobby}
+                command={command}
+              />
+            )}
             <div className="phone-actions">
               {!asleep && (lobby.exploring || (mission && !mission.result)) && (
                 <button className="help" onClick={() => help(true)}>

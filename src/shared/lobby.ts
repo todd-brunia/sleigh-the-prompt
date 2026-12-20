@@ -1,5 +1,20 @@
+import type { Placement, Structure } from '../game/content/building.ts'
 import type { HelperName } from '../game/content/helpers.ts'
 import type { Point } from '../game/mechanics/movement.ts'
+
+export interface BuildView {
+  id: number
+  seconds: number
+  placed: Placement[]
+  previews: Placement[]
+}
+
+export interface BuildIntent {
+  id: number
+  site: number
+  kind: Structure
+  action: 'preview' | 'place'
+}
 
 export interface HelperStatus {
   carrying: boolean
@@ -9,6 +24,7 @@ export interface HelperStatus {
 }
 
 export interface Mission {
+  placed: Placement[]
   target: number
   delivered: number
   seconds: number
@@ -30,6 +46,7 @@ export type CaptainCommand =
   | 'back'
   | 'cancel'
   | 'start'
+  | 'finish'
   | 'practice'
   | 'lobby'
   | 'restart'
@@ -44,6 +61,7 @@ export interface Lobby {
   captain?: HelperName
   briefingPage?: number
   invite: boolean
+  build?: BuildView
   mission?: Mission
 }
 
@@ -58,6 +76,7 @@ export interface ServerEvents {
 }
 
 export interface ClientEvents {
+  build: (intent: BuildIntent) => void
   join: (name: HelperName) => void
   leave: () => void
   presence: (visible: boolean) => void

@@ -22,6 +22,9 @@ The village supports untimed exploration and a timed rescue on the same server. 
 | 16 | Server time for deadlines, fixed steps for movement | Server monotonic time controls the five-minute limit, ability timers and 20-second result. A delayed tick cannot add time or move a helper through scenery. The deadline takes priority over a simultaneous delivery. |
 | 17 | Predictable routes and automatic interactions | A handful of clear paths and gift sites suffice for this square. Snowbursts resolve before contact, then helpers interact in join order. A hit prevents immediate pickup by the same helper. Each delivery replenishes the supply until victory. |
 | 18 | Reliable mission updates and expendable TV frames | Broadcast the scoreboard, statuses and roster when their values change. Include moving rescue objects only with the TV position snapshots. A new display can reconstruct the active game without restarting it. |
+| 19 | Server-timed preparation between briefing and rescue | Supersedes direct rescue and replay in ADR 15. The server locks the board at 60 seconds, starts with at least two active seats and computes target and patrols at launch. A captain or TV can finish early. |
+| 20 | One confirmed site and one advisory preview per seat | The server serializes confirmations in arrival order. Invalid moves keep the old site. Static defenses change patrol movement and leave helper navigation intact. |
+| 21 | A single active helper can start, finish building, restart and replay | Supersedes the two-player minimum in ADRs 15 and 19. Use the existing starter count for all 1–14 players. No solo flag or separate room is needed, so a friend can join an ongoing rescue. |
 
 ## Module map
 
@@ -35,7 +38,7 @@ The TV receives position snapshots in a ref. It smooths movement and turns each 
 
 ## M4 onboarding
 
-The server publishes the briefing page and the captain seat. It accepts phone commands only from the currently active captain. The next available seat takes over when the captain is absent, and a returning captain can keep playing without interrupting the new captain. At least two active phones are required for rescue and replay. The TV projects the server’s briefing and retains local controls and the optional narration button. Starting the round starts the clock.
+The server publishes the briefing page and the captain seat. It accepts phone commands only from the currently active captain. The next available seat takes over when the captain is absent, and a returning captain can keep playing without interrupting the new captain. The M5 solo follow-up allows rescue and replay with one active phone. The TV projects the server’s briefing and retains local controls and the optional narration button. Starting the round starts the clock.
 
 `src/game/content/scenario.ts` holds the guide, character dialogue and contextual TV and phone hints. It uses the existing rescue constants for the goal and duration. The display offers opt-in browser speech synthesis, cancels speech on navigation or dismissal, and always shows the current words. Speech availability and voices depend on the browser and operating system. It is presentation only and does not affect the simulation.
 
@@ -52,6 +55,14 @@ The floating stick shares the fixed stick’s capture and release behavior. In f
 `src/game/content/rescue.ts` defines tuning, gift sites and patrol routes in world units and milliseconds. `src/game/mechanics/rescue.ts` takes the previous round, current positions, a set of burst requests and the server time. It returns the next round without reading a clock or using transport or rendering APIs. The host may end the session early. If the last player leaves, the server clears the square. Otherwise departure removes steering and pending actions and returns any carried gift to the last known position.
 
 `src/server/lobby.ts` handles session transitions and deduplicates bursts per socket-bound helper per tick. `src/server/mission.ts` projects the round into the shared wire types. The reliable lobby snapshot carries team progress, whole seconds, result and helper status. The TV additionally gets positions, loose gifts, enemies and active rings at 15 Hz. The scene uses refs and a shared set of instanced meshes for the floating gifts. A fixed 3D anchor projects the score and wave at the sleigh. The screen-space text stays sharp and adds no graphics draw calls. Cargo uses one batch per carrier and ice uses one shared batch. Scoreboard changes alone leave the 3D scene intact. Phones render controls and send intent.
+
+## M5 construction
+
+`src/game/content/building.ts` defines the countdown, tool labels, effect parameters and numbered rows in world units. Guide copy lives in `scenario.ts`. Site tests check route coverage, capacity, scenery, gift clearance and enemy starts. Keep the phone rows in TV order when adjusting coordinates.
+
+The reliable lobby update carries the preparation ID, whole seconds, confirmed work and visible previews. A phone sends only that ID, an action, site number and tool. The server derives the owner from the active socket. The pure building function checks the current plan, deadline, configured site, tool, matching preview and occupancy before swapping a structure. Sleeping seats keep their structures and hide their drafts. Departure clears both during preparation. Motion and bursts are ignored until rescue. A board at zero waits only while every reserved seat is inactive. The first active phone starts the rescue.
+
+Launch transfers confirmed placements into the round. Enemy steps check the proposed point against a 1.05-unit barrier radius and reverse toward the previous waypoint when blocked. Lanterns check the current point before stepping. The TV batches procedural parts with the existing shape builder and projects build labels from the fixed camera. Placement changes rebuild this small batch. Clock and score changes alone leave the models intact.
 
 ## Future content for M6
 

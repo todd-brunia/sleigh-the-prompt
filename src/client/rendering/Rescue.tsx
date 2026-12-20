@@ -142,7 +142,8 @@ export function Rescue({ scene }: { scene: SceneRef }) {
       ? score.current
       : (score.current = document.getElementById('sleigh-score'))
     if (element) {
-      anchor.set(sleigh.x, 3.5, sleigh.z).project(camera)
+      // Keep the score above badges even when the rear patrol lane fills up.
+      anchor.set(sleigh.x, 8.1, sleigh.z).project(camera)
       const x = Math.round(((anchor.x + 1) * size.width) / 2)
       const y = Math.round(((1 - anchor.y) * size.height) / 2)
       const transform = `translate3d(${x}px,${y}px,0) translate(-50%,-100%)`

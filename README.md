@@ -1,10 +1,10 @@
 # Sleigh the Prompt
 
-A family experiment in AI-assisted game development. We're building **Operation: Save Christmas**, a cooperative adventure for 2–14 people sharing one television, with a phone in each player's hands.
+A family experiment in AI-assisted game development. We're building **Operation: Save Christmas**, an adventure for 1–14 people sharing one television, with a phone in each player's hands.
 
 ![The first 3D village with a Christmas helper, sleigh and illuminated tree](docs/journey/m1.png)
 
-**M4 Save Christmas** has been [playtested by the host](docs/journey/m4.md). Rescue Santa’s presents with 2–14 helpers, or explore at your own pace with 1–14. The host approved M3 at `5f94d6b`.
+The host [tested M5 Build Together in single-player mode and approved it](docs/journey/m5.md#host-validation-and-approval). Play the whole rescue solo or with up to thirteen friends.
 
 [Read the story behind Sleigh the Prompt and follow the experiment’s scorecard](docs/journey/THE_STORY.md).
 
@@ -21,9 +21,22 @@ npm run preview
 
 1. Open the printed TV URL in Chrome with hardware acceleration enabled. Move the window to the TV and click the top-right fullscreen button. Press Escape to return.
 2. Scan the TV QR and pick a helper. The first available helper is captain. Once the TV is open and fullscreen, the captain can run the game from their phone.
-3. Choose **Explore village** for solo practice or **Start rescue** with two or more active phones. The captain can advance or skip Holly’s briefing. During play, the **Captain** menu can show the join QR, restart the rescue or return to the lobby.
-4. Drag the joystick and lift to stop. Try **Floating joystick** in the lobby or **Floating stick** during play. Put your thumb anywhere on the movement pad, then drag from there. Tap the large Snowburst area with your other thumb. Switch back with **Fixed stick**.
-5. If a phone locks or loses Wi-Fi, its helper goes to sleep. Reopen the same controller tab within about two minutes to resume with the same helper and gift. Use **Leave village** in the lobby or Help to free the seat immediately. Control-C stops the host and clears the lobby.
+3. Choose **Start rescue** with one or more active phones, or **Explore village** for untimed practice. The captain can advance or skip Holly’s briefing. During play, the **Captain** menu can show the join QR, restart the rescue or return to the lobby.
+4. Build together for **60 seconds**. Pick a candy cane or lantern, tap a number matching the TV, then tap **Build**. Try a new spot or tool with **Replace mine**. Everyone can build at once. The captain can choose **Finish building** in the Captain menu when the team is ready.
+5. When rescue begins, drag the joystick and lift to stop. Try **Floating joystick** in the lobby or **Floating stick** during play. Put your thumb anywhere on the movement pad, then drag from there. Tap the large Snowburst area with your other thumb. Switch back with **Fixed stick**.
+6. If a phone locks or loses Wi-Fi, its helper goes to sleep. Reopen the same controller tab within about two minutes to resume with the same helper and gift. Use **Leave village** in the lobby or Help to free the seat immediately. Control-C stops the host and clears the lobby.
+
+### Play solo
+
+Pick a helper and tap **Start rescue** on your phone. You’re the captain. For a quick test, tap **Skip & start**, then **Captain → Finish building**. You have five minutes to deliver three gifts, one per wave. Tap **Snowburst** near the last gift to thaw it.
+
+Want company? Choose **Captain → Show QR on TV**. Friends who join before rescue starts count toward the goal. Friends who join during rescue can help with your three gifts. **Play again** gives you a fresh round with the current group.
+
+### Guard the purple trails
+
+Holly shows where the troublemakers will patrol, including in later waves. Each helper can build one structure. Try a **candy-cane barrier** at 6 to turn back the first patrol before it reaches the sleigh. Try a **lantern** at 5 to slow it on the approach. Run straight through both.
+
+Look for your badge and a dashed preview on the TV. A check means the structure is built. If two helpers want the same spot, the first confirmation the server accepts wins. Pick another number if yours is taken. Your previous structure stays until you successfully replace it. Unconfirmed previews vanish when rescue begins.
 
 ### Save Christmas together
 
@@ -60,6 +73,7 @@ Use `npm run dev` for Vite development on port 5173. Preview serves the local bu
 - [Development journal — room for fourteen](docs/journey/m2-1.md)
 - [Development journal — move together](docs/journey/m3.md)
 - [Development journal — save Christmas](docs/journey/m4.md)
+- [Development journal — build together](docs/journey/m5.md)
 
 ## License
 

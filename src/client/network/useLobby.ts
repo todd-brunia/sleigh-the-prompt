@@ -142,6 +142,9 @@ export function useLobby(display = false) {
     help(open: boolean) {
       if (socket.connected) socket.emit('help', open)
     },
+    build(intent: Parameters<ClientEvents['build']>[0]) {
+      if (socket.connected) socket.emit('build', intent)
+    },
     burst,
     scene,
     lobby,

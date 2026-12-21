@@ -84,7 +84,10 @@ M2 grew an extra step when we made room for fourteen. I’ve listed that work as
 | [M7](m7.md) · Approved after solo playtest | GPT-6 / — | ~41 min² | — | — | 1 audio report | I picked the music, sounds, celebration and replay variation. Chrome checked three wins in a row and five timed rounds with fourteen simulated controllers. I tested solo, said it looked great and approved M7. Group rehearsal and HDMI audio remain open. |
 | [M8](m8.md) · Approved after local installation validation | GPT-6 / — | — | — | — | 0 | I chose the lantern-lit tree and unsigned previews. Codex built an Intel Mac DMG and exercised packaged QR joining, two simulated phones, fullscreen and shutdown. I verified the local installation and concluded M8. Three platform CI targets are configured; other-platform testing, signing, remote CI and remaining physical checks are still open. |
 | [0.9 About](v0-9.md) · Host review pending | GPT-6.1 Terra / — | — | — | — | 0 | I asked Holly to tell the village’s origin, thank the people and tools behind it, show the licenses and invite ideas and contributions. Physical review remains pending; the 0.9.2 prerelease has three CI-built installers. |
-| [Phase 2 planning](phase-2-plan.md) · Awaiting my decision | GPT-6 / — | Planning only | — | — | 0 | I supplied the vision and collected ideas. Codex reviewed the game and local inputs, checked privacy and proposed M9–M13. My first choice is how to get a whole room in on the ending. |
+| [Phase 2 planning](phase-2-plan.md) · Plan approved | GPT-6 / — | Planning only | — | — | 0 | I supplied the vision and collected ideas. Codex reviewed the game and local inputs, checked privacy and proposed M9–M13. I approved the roadmap and architecture and authorized M9. |
+| [M9](m9.md) · Approved December 21, 2026 | GPT-6 / — | 20 min 17 s | — | — | 0 | I picked Ditto, the mix-up, the order puzzle and the trail. 79 Vitest checks, 15 production browser flows, two fourteen-seat timeouts and Intel Mac smoke passed. Holding the result kept the room together. |
+
+My M9 implementation clock ran from 08:53:21 to 09:13:38 CST on December 21 after my four creative choices. It includes automated checks and notes. I have no separate effort, allowance, credit or human time readings. I reported a stuck character during my review and approved M9 after the reset correction.
 
 My first tagged distribution build exposed a Windows path assumption. The runner used separate drives for the checkout and temporary files. Codex corrected the check and retained the original tag. The [next run](v0-9.md) built all three installers.
 
@@ -122,7 +125,17 @@ Picture one of the kids getting a question on the TV. Instead of looking down at
 
 That's the moment I want to build [The Great Christmas Quest](../game-design.md#phase-2--the-great-christmas-quest) around. I want somebody to recognize an idea they sent in, laugh at what it's doing in the village and then discover it's useful. The surprise belongs to the family. I can share how we built it here and keep their part of the story private.
 
-Christmas is a few days away. I asked for a [plan](phase-2-plan.md) that gets us all the way to an ending as early as possible. I still want a say in the villain, the board and the games, just as I did with the music. I haven't picked them or played a quest yet. I'll keep the desktop game ready while we try each new piece in its own session.
+Christmas is a few days away. I asked for a [plan](phase-2-plan.md) that gets us all the way to an ending as early as possible. I still want a say in the villain, the board and the games, just as I did with the music. I’ve now picked the villain, board and ending for the first trip. I played the quest, reported a reset problem and approved M9 after the correction. I'll keep the desktop game ready while we try each new piece in its own session.
+
+## One order for the whole world
+
+I picked Inspector Ditto. He checked the list twice, found socks on both lines and decided he could save a lot of time by sending everybody socks. I wanted the family to outsmart him with one instruction.
+
+[The One-Gift Mix-Up](m9.md) starts with one sleigh on a [lantern trail over our village](m9-map.png). There’s a reason to remember what happened at the last stop. If somebody built a barrier, the light is bright enough to spot a fake order. And if we didn’t save any gifts, we still have a torn label to work with.
+
+Here’s why I wanted an end-to-end test. After five minutes, the simulated team had missed the goal. Twenty seconds later the old game would have sent everybody back to the lobby. This time all fourteen helpers still had a mystery to solve. They voted and got the sleigh in the air.
+
+What I haven’t learned yet is whether the person sitting on the couch without a phone will be the first one to figure it out. That’s a question for my playtest. I’ll make that call before we add any more stops.
 
 ## Where I am today
 
@@ -133,3 +146,5 @@ The amount of intelligence available to an individual at such an accessible cost
 What excites me is that I could imagine something ambitious in a field I knew very little about, learn enough to make informed decisions, describe what I wanted and see it take shape so quickly. I can have a conversation to learn, give a coding agent a real piece of work and then pick up my phone and decide for myself how it feels.
 
 That’s the shift I want to share with my family. And if we can save Christmas together in the process, even better.
+
+In my first M9 review I hit a stuck character. The first reset button failed in the quest. Codex corrected the command and verified the recovery in Chrome. I approved M9 on December 21 after the correction. I didn’t provide a separate physical retest report. I also clarified that I want the finished Phase 2 game to open into the quest, with our family material reviewed privately in M11.

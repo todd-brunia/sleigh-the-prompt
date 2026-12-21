@@ -2,7 +2,7 @@
 
 ## Phase 2 roadmap
 
-**December 21, 2026 · Proposal awaiting host approval.** Documentation only. No Phase 2 implementation, host playtest or milestone approval yet. See [design and creative options](game-design.md#phase-2--the-great-christmas-quest), [technical plan](architecture.md#phase-2-quest-proposal) and [planning evidence](journey/phase-2-plan.md).
+**December 21, 2026 · Roadmap and architecture approved.** The host authorized M9 and selected the story, villain, ending and map. [M9 implementation](#m9-implementation-and-review) was approved by the host on December 21. M10 has not started. See [design and creative options](game-design.md#phase-2--the-great-christmas-quest), [technical plan](architecture.md#phase-2-quest-proposal) and [planning evidence](journey/phase-2-plan.md).
 
 Protect the installed M8 game and [v0.9.2 prerelease](desktop.md#release-automation). Keep the installers, tags and matching builds intact. Develop in a separate clean worktree without local inputs. Save a matched server and client at each approved stop. One fresh session per authorized milestone. Record results, stop for human validation and wait for explicit approval before the next session. Roadmap agreement does not authorize all five builds.
 
@@ -43,6 +43,8 @@ These are Codex planning ranges for implementation, automated verification and n
 
 ### M13 · Christmas Adventure Release
 
+- **Player experience** open into the quest lobby and offer only the quest on the TV and controllers. Keep the earlier adventures available through the preserved fallback release. The public quest uses fictional content. The private gathering launch uses the approved M11 material.
+
 - **Must** freeze the chosen route and private data revision, tune pacing, check the release inventory and rehearse on the actual host. Keep a private local launch procedure separate from any public installer. No release upload or tag without explicit authorization.
 - **Accept** after a clean public build, package inventory and smoke test on the gathering platform, plus an adult-reviewed private launch if selected. Verify a fresh public session has only fictional choices. Check Git changes, build output, archives, notices, captures, logs and release attachments for leakage. Retain a tested version and local launch instructions for each fallback.
 - **Host gate** adapt the [gathering checklist](gathering.md) to a full quest and at least 30 minutes of device play. Check QR with two or more physical phones, captain transfer, lock/resume, Wi-Fi recovery, play without WAN, readable muted instructions, HDMI audio and sustained ≥30 FPS at 1080p. Record player count, duration, completion and enjoyment. Time a switch to the preserved desktop and a fresh QR through playable movement in under two minutes. Report untested platforms separately. A shorter M9 fallback requires explicit host acceptance of its duration.
@@ -58,6 +60,22 @@ Run Node 24 clean install, build, Vitest and production Playwright. Inspect fict
 | Village rendering, map labels or audio compete with conversation | Keep one camera and lightweight overlays. Test light graphics, muted cues and HDMI routing. |
 | Private files appear in development serving or packaged output | Use a clean isolated tree and synthetic test data. Inspect actual bundles. Stop distribution on any match. |
 | Calendar, Codex allowance or packaging tool changes consume rehearsal time | Check remaining time at each approval. Keep the frozen desktop available. Defer new platform work and optional content. |
+
+## M9 implementation and review
+
+I chose The One-Gift Mix-Up, Inspector Ditto, one clever order and the live village lantern trail. I can start the short route from the captain’s phone, keep my defenses into rescue, use the shared clues at dispatch, celebrate and replay. [Journal and captures](journey/m9.md) · [Manual validation](testing.md#m9-host-review).
+
+| Check | Evidence on December 21 |
+| --- | --- |
+| Clean install and build | Node 24.18.0, npm ci, strict production build, both public definitions and desktop bundle passed. Vite still warns about the TV chunk at about 947 kB before compression. |
+| Rules and recovery | 79 Vitest checks passed. Seeded teams of 1–14 held the invitation gap to one, with distinct partners and fresh equally fair pairs. Tests covered passes, sleep, replacement, late join, released votes, old sockets, last seat, forbidden TV commands, stale turns and deadline priority. Existing tests check patrol reversals and slowdowns. |
+| Browser | All 15 production Chrome flows passed. A solo win survived 21 seconds and TV reload, carrying a barrier into rescue and eliminating two orders. Touch play covered two trips, wrong orders, passes, no bonuses, guided completion, QR, Help and reduced motion. Two phones switched captains, checked different addresses and voted. Both standalone adventures and exploration passed. |
+| Fourteen seats | Fourteen simulated builders carried all fourteen defenses into a 42-gift rescue. A real timeout stayed on the map after 21.5 seconds and TV reload. The group checked the label, cast fourteen votes, finished, replayed and exited. Isolated normal graphics averaged 51.1 FPS, light mode 60.0. The normal graphics sample with concurrent tests dipped to 8.6. See the journal for conditions. |
+| Privacy and desktop | Clean separate worktree, fictional fixtures, no tracked history under the local input directory, no staged changes. Inspected build files and ASAR inventory. Unpacked Intel Mac smoke passed including QR, quest launch and exit, ordinary rescue, fullscreen and restart. No new installer, tag, upload or installation. v0.9.2 still points to `cec8468`. |
+
+**Session.** GPT-6, 20 min 17 s after four creative decisions. No corrective prompts. Model variant, effort, usage, credit consumption and human time unknown. [Scorecard](journey/THE_STORY.md#my-scorecard).
+
+**Host approved M9 on December 21, 2026.** The host reported a stuck character and a TV reset that failed during the quest. The corrected reset ends the round, clears every seat and returns controllers to character selection after confirmation. A production Chrome check covered cancel, confirm and reclaiming the same character after reload. The host approved after the correction. No separate physical retest results were reported. This is a short route with three initial featured invitations, one fixed puzzle and an in-memory session. Actual phone Wi-Fi and lock recovery, sustained TV performance, HDMI audio, couch readability, pacing, enjoyment and rollback timing are open. Apple Silicon and Windows were not tested for M9. M10 requires a fresh session after M9 approval and game selection.
 
 ## Phase 1 delivery record
 

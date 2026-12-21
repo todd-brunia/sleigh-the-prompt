@@ -62,7 +62,7 @@ The briefing names each step. Everyone can read the current message on their pho
 
 ## Phase 2 — The Great Christmas Quest
 
-**Proposal for December 2026.** The rules above describe the playable village. The [roadmap](backlog.md#phase-2-roadmap) adds a separate captain choice for a shared adventure. Keep Save Christmas, Cookie Caper and Explore village available. The first question for the couch test is whether someone with both hands full of Christmas cookies can still help save the day.
+**Roadmap approved December 21, 2026. M9 approved.** The rules above describe the playable village. The [roadmap](backlog.md#phase-2-roadmap) adds a separate captain choice for a shared adventure. Keep Save Christmas, Cookie Caper and Explore village available. The first question for the couch test is whether someone with both hands full of Christmas cookies can still help save the day.
 
 ### A trip around one board
 
@@ -84,6 +84,12 @@ The captain starts from the phone. Each stop shows a brief line of story, the se
 
 **M9 takes the short route.** Travel from departure through building and rescue directly to a playable dispatch office. Treat building and rescue as adjoining stops. Their handoff keeps the existing timing and placements. Introduce a randomly chosen reader and a pair at the office. Use just the lantern, label and a choice of orders. Finish with the sleigh taking off even after a missed rescue. Expect a shorter game until M10. Never pad it with waiting.
 
+### M9 playtest rules
+
+The captain starts **The One-Gift Mix-Up** from a separate lobby button. One sleigh follows the host’s chosen lantern trail over the village. The group receives a pocket lantern even with an empty board. Any confirmed defense upgrades it to a bright lantern and rules out sending every gift to one house. Saving every gift also preserves a seal that rules out copying the first wish. Either way the torn label points to door 8 on Star Lane.
+
+The reader reveals the difference between one instruction and one gift. Both detectives tap an address. One phone can do the job alone. A miss or pass still uncovers two different wishes at the same house. The room can debate the orders and every phone can vote. The captain selects and sends an order, with a chance to try again after a mistake. Holly can finish the puzzle on request. The team celebrates together, then replays or returns to the lobby. The short route has three special invitations before passes or replacements. The longer route and private material await their own milestones.
+
 ### Giving everyone a turn
 
 Draw among awake, connected volunteers with the fewest individual or paired invitations, breaking ties randomly. Show both badges before a pair starts. Avoid the last pairing when an equally fair alternative exists. Everyone can coach. Give spectators something specific to watch or remember, then rotate roles within a stop so a large group gets more chances. Group actions don't count as special turns. With a stable group, aim for at most one invitation's difference. A short trip may have fewer invitations than players.
@@ -98,7 +104,7 @@ Let anyone pass without explanation or penalty. A pass counts as an invitation. 
 
 ### How to outsmart a Christmas villain
 
-**Recommended fictional pitch, awaiting the host's choice.** Inspector Ditto has found a way to finish Christmas ahead of schedule. His printing press has approved one present for absolutely everyone. “I've checked the list twice. It's the same line both times.” He'll accept only one instruction for the entire world.
+**Selected for M9 · The One-Gift Mix-Up.** Inspector Ditto has found a way to finish Christmas ahead of schedule. His printing press has approved one present for absolutely everyone. “I've checked the list twice. It's the same line both times.” He'll accept only one instruction for the entire world.
 
 At the office the reader uses the lantern to expose the rule on the order. A pair compares the shipping label with two destinations. On the full route, someone in the room can recall the witness answer, the workshop pair spots the genuine seal and a well-timed swing stops the press for another look. Leave the clue cards visible. Let everyone indicate a choice on their phones and have the captain confirm after discussion. Which single instruction could give everybody a different gift? **“Send each person their own favorite thing.”** The press obeys. Ditto carefully files the resulting avalanche of different parcels under “Identical Instructions.”
 
@@ -110,7 +116,7 @@ Privately give each participating contributor a recognizable first appearance an
 
 ### Creative choices for the host
 
-These alternatives are independent. The first column of ideas is the recommendation. Choose the premise and board before M9, the games before M10 and the private treatment before M11. Compare short examples together as in M7. Confirm actual adaptations privately.
+The host chose the first story, Inspector Ditto, one clever order and the first board for M9. The challenge set and private treatment still need separate decisions. Compare short examples together as in M7. Confirm actual adaptations privately.
 
 | Choice | Recommended and why | Alternative | Another possibility |
 | --- | --- | --- | --- |

@@ -1,3 +1,4 @@
+import type { QuestView, QuestIntent, Scope } from './quest.ts'
 import type { Scenario } from '../game/content/schema.ts'
 import type { Placement, Structure } from '../game/content/building.ts'
 import type { HelperName } from '../game/content/helpers.ts'
@@ -57,6 +58,8 @@ export type CaptainCommand =
   | 'invite'
 
 export interface Lobby {
+  quest?: QuestView
+  departureId?: number
   scenarioId: string
   controllerUrl: string
   players: HelperName[]
@@ -84,6 +87,8 @@ export interface ServerEvents {
 }
 
 export interface ClientEvents {
+  resetGame: () => void
+  quest: (intent: QuestIntent) => void
   selectScenario: (id: string) => void
   build: (intent: BuildIntent) => void
   join: (name: HelperName) => void
@@ -92,7 +97,7 @@ export interface ClientEvents {
   captain: (command: CaptainCommand) => void
   explore: (active: boolean) => void
   startRescue: () => void
-  help: (open: boolean) => void
-  burst: () => void
-  steer: (direction: Point) => void
+  help: (open: boolean, scope?: Scope) => void
+  burst: (scope?: Scope) => void
+  steer: (direction: Point, scope?: Scope) => void
 }

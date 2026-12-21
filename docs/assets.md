@@ -45,3 +45,7 @@ The Starlight sparks, wave markers, gold stars and result transitions use origin
 ## M8 provenance
 
 `desktop/branding/icon.svg` is original project vector artwork: a snowy tree, gold star and lantern-like gold lights in the existing midnight blue, green and warm gold palette. The host selected this direction from tree, parcel and cottage options. `icon.png`, `icon.icns` and `icon.ico` are local raster exports of that SVG, without external artwork or fonts. Installer branding uses the product name and this icon with native installer layouts. `scripts/notices.mjs` collects dependency license files into the packaged notices; Electron supplies its runtime and Chromium notices alongside the application.
+
+## M9 provenance
+
+The lantern trail, parcel sleigh and Inspector Ditto portrait are original inline SVG in `src/client/rendering/QuestArt.tsx`. They use project icons, CSS, system text and the existing Three.js village. The office and ending reuse the TV sound palette and Starlight treatment. No outside media, fonts or recordings were added. The project MIT license applies. The journal images `m9-map.png`, `m9-pair.png` and `m9-vote.png` are unedited production Chrome captures of fictional play without a QR or address.

@@ -3,11 +3,13 @@ import type { Adventure } from '../adventure'
 
 export function Captain({
   scenario,
+  startQuest,
   choices,
   selectScenario,
   lobby,
   command,
 }: {
+  startQuest: () => void
   scenario: Adventure
   choices: ScenarioChoice[]
   selectScenario: (id: string) => void
@@ -38,6 +40,9 @@ export function Captain({
   if (!lobby.build && !mission && !exploring)
     return (
       <div className="captain-panel captain-buttons">
+        <button className="start-quest" onClick={startQuest}>
+          ✦ Start Christmas quest
+        </button>
         {choices.length > 1 && (
           <label className="story-picker">
             Adventure

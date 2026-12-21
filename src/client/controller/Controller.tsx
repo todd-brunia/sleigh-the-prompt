@@ -1,3 +1,4 @@
+import { QuestPhone, QuestMenu } from './QuestPhone'
 import { Builder } from './Builder'
 import { useCallback, useState } from 'react'
 import { Captain } from './Captain'
@@ -13,6 +14,7 @@ export function Controller() {
     lobby,
     scenario,
     choices,
+    questAction,
     selectScenario,
     joined,
     message,
@@ -51,6 +53,7 @@ export function Controller() {
   const { helpers, collectible: item } = scenario
   const me = helpers.find((helper) => helper.name === joined)
   const mission = lobby?.mission
+  const quest = lobby?.quest
   const status = me && mission?.helpers[me.name]
   const online = Boolean(me && lobby?.online.includes(me.name) && visible)
   const asleep = online && me && lobby?.sleeping.includes(me.name)
@@ -72,10 +75,12 @@ export function Controller() {
               ? 'phone playing rescuing'
               : online && me && lobby?.exploring
                 ? 'phone playing'
-                : 'phone'
+                : quest && me
+                  ? 'phone quest-phone'
+                  : 'phone'
       }
     >
-      <header>{scenario.title}</header>
+      <header>{quest ? quest.stops[quest.index].name : scenario.title}</header>
       <section
         aria-live={
           lobby?.build || (mission && !mission.result) ? 'off' : 'polite'
@@ -96,7 +101,14 @@ export function Controller() {
           </>
         ) : me ? (
           <>
-            {lobby.build ? (
+            {quest && !mission && !lobby.build ? (
+              <QuestPhone
+                q={quest}
+                me={me}
+                captain={captain}
+                send={questAction}
+              />
+            ) : lobby.build ? (
               <Builder
                 scenario={scenario}
                 key={lobby.build.id}
@@ -236,9 +248,18 @@ export function Controller() {
                 </div>
               </>
             )}
-            {captain && (
+            {captain && quest && !asleep && (
+              <QuestMenu
+                key={quest.turn}
+                q={quest}
+                invite={lobby.invite}
+                send={questAction}
+              />
+            )}
+            {captain && !quest && (
               <Captain
                 scenario={scenario}
+                startQuest={() => questAction({ action: 'start' })}
                 choices={choices}
                 selectScenario={selectScenario}
                 key={lobby.build ? 'building-captain' : 'captain'}

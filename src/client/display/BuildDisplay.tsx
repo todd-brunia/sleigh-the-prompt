@@ -13,7 +13,7 @@ export function BuildDisplay({
   scenario: Adventure
   plan: BuildView
   ready: boolean
-  finish: () => void
+  finish?: () => void
 }) {
   const { helpers } = scenario
   return (
@@ -22,9 +22,11 @@ export function BuildDisplay({
         Build together · {plan.placed.length} built
         <strong>{plan.seconds}s</strong>
       </div>
-      <button disabled={!ready} onClick={finish}>
-        Finish building
-      </button>
+      {finish && (
+        <button disabled={!ready} onClick={finish}>
+          Finish building
+        </button>
+      )}
       <div className="build-guide">
         <Badge helper={helpers[0]} />
         <div>

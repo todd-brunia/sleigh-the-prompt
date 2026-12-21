@@ -66,6 +66,23 @@ h1 span::after {
 .fullscreen svg {
   width: 65%;
 }
+.reset-game {
+  position: absolute;
+  z-index: 6;
+  right: 3vw;
+  bottom: 3vh;
+  min-height: 44px;
+  padding: 0.55em 1em;
+  border: 2px solid #ffe09a;
+  border-radius: 2em;
+  color: ivory;
+  background: #101d46ed;
+  box-shadow: 0 0.35em 1em #08133977;
+  font: 700 clamp(14px, 1.65vh, 20px) system-ui, sans-serif;
+  cursor: pointer;
+}
+.reset-game:hover { background: #9e163f; }
+.reset-game:focus-visible { outline: 3px solid white; outline-offset: 3px; }
 aside {
   position: absolute;
   top: 18vh;

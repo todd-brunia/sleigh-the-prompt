@@ -1,3 +1,15 @@
+import { route } from '../game/content/quest.ts'
+import {
+  closeBuild,
+  depart,
+  playOffice,
+  reconcile,
+  retire,
+  settleRescue,
+  type Quest,
+} from '../game/mechanics/quest.ts'
+import { questView } from './quest.ts'
+import type { Scope } from '../shared/quest.ts'
 import { build, prepare, type Preparation } from '../game/mechanics/building.ts'
 import type { Server as HttpServer } from 'node:http'
 import { Server } from 'socket.io'
@@ -45,18 +57,24 @@ export function attachLobby(
   })
   const choices = scenarios.map(({ id, title }) => ({ id, title }))
   let scenario = scenarios[0]
-  function selectScenario(id: string) {
+  function selectScenario(id: string, publishChange = true) {
     const selected = scenarios.find((s) => s.id === id)
     if (!selected || selected === scenario) return
     scenario = selected
     io.emit('scenario', scenario, choices)
-    publish()
+    if (publishChange) publish()
   }
   const seats = new Map<HelperName, Seat>()
   const positions = new Map<HelperName, Point>()
   const inputs = new Map<HelperName, Steering>()
   const bursts = new Set<HelperName>()
   const readingHelp = new Set<HelperName>()
+  let departureId = 1
+  let quest: Quest | undefined
+  const inScope = (scope?: Scope) =>
+    quest
+      ? scope?.run === quest.run && scope.turn === quest.turn
+      : scope == null || typeof scope !== 'object'
   let replay = 0
   let buildId = 0
   let plan: Preparation | undefined
@@ -97,6 +115,11 @@ export function attachLobby(
   const snapshot = (): Lobby => ({
     controllerUrl,
     scenarioId: scenario.id,
+    departureId:
+      !quest && !plan && !round && !exploring && briefingPage === undefined
+        ? departureId
+        : undefined,
+    quest: quest && questView(quest),
     players: [...seats.keys()],
     online: activeNames(),
     captain,
@@ -119,6 +142,12 @@ export function attachLobby(
   let lastState = ''
   function publish() {
     if (!captain || !seats.get(captain)?.active) captain = activeNames()[0]
+    if (quest && (quest.phase === 'reader' || quest.phase === 'pair'))
+      quest = reconcile(
+        quest,
+        activeNames().filter((n) => !asleep(n)),
+        Math.random(),
+      )
     const state = snapshot()
     const key = JSON.stringify(state)
     if (key === lastState) return
@@ -126,8 +155,12 @@ export function attachLobby(
     io.emit('lobby', state)
   }
 
-  function reset(mode: 'lobby' | 'explore' | 'build' | 'rescue') {
-    if (mode === 'lobby') replay = 0
+  function reset(mode: 'map' | 'lobby' | 'explore' | 'build' | 'rescue') {
+    if (mode === 'lobby') {
+      replay = 0
+      quest = undefined
+      departureId++
+    }
     if (mode === 'build' && round?.result) replay++
     exploring = mode === 'explore'
     round =
@@ -173,6 +206,7 @@ export function attachLobby(
   function release(seat: Seat) {
     const { name, socketId } = seat
     seats.delete(name)
+    if (quest) quest = retire(quest, name)
     if (socketId) io.to(socketId).emit('sessionEnded')
     readingHelp.delete(name)
     stop(name)
@@ -199,10 +233,22 @@ export function attachLobby(
     }
   }, 250)
 
+  function launch(skipped = false) {
+    if (quest) quest = closeBuild(quest, plan?.placed.length ?? 0, skipped)
+    if (skipped) plan = undefined
+    reset('rescue')
+  }
+
+  function settle(outcome: 'success' | 'timeout' | 'skipped') {
+    if (!quest || !round) return
+    quest = settleRescue(quest, outcome, round.delivered, round.target)
+    reset('map')
+  }
+
   const simulation = setInterval(() => {
     const now = performance.now()
     if (plan) {
-      if (now >= plan.deadline && canStart()) reset('rescue')
+      if (now >= plan.deadline && canStart()) launch()
       else publish()
       return
     }
@@ -234,6 +280,8 @@ export function attachLobby(
     }
     if (round) {
       round = advanceRound(round, awake, bursts, now)
+      if (round.result && quest)
+        return settle(round.result === 'won' ? 'success' : 'timeout')
       if (round.result) readingHelp.clear()
       bursts.clear()
       publish()
@@ -292,6 +340,7 @@ export function attachLobby(
     socket.on('selectScenario', (id) => {
       if (
         display === true ||
+        quest ||
         !canHost() ||
         plan ||
         exploring ||
@@ -302,7 +351,7 @@ export function attachLobby(
       selectScenario(id)
     })
     socket.on('captain', (command) => {
-      if (!canHost()) return
+      if (quest || !canHost()) return
       switch (command) {
         case 'briefing':
           if (!plan && !exploring && !round && canStart()) briefingPage ??= 0
@@ -350,8 +399,17 @@ export function attachLobby(
       publish()
     })
     if (display === true) {
+      socket.on('resetGame', () => {
+        for (const { socketId } of seats.values())
+          if (socketId) io.to(socketId).emit('sessionEnded')
+        seats.clear()
+        captain = undefined
+        selectScenario(scenarios[0].id, false)
+        reset('lobby')
+      })
       // Keep the existing display-host commands for the local fallback.
       socket.on('explore', (active) => {
+        if (quest) return
         if (active === false && (plan || exploring || round)) reset('lobby')
         if (active === true && !plan && !exploring && !round) {
           if (activeNames().length) reset('explore')
@@ -359,12 +417,82 @@ export function attachLobby(
         }
       })
       socket.on('startRescue', () => {
+        if (quest) return
         if (canStart() && !plan && !exploring && (!round || round.result))
           reset('build')
         else socket.emit('lobby', snapshot())
       })
       return
     }
+
+    socket.on('quest', (intent) => {
+      const owned = current()
+      if (
+        !owned?.active ||
+        asleep(owned.name) ||
+        !intent ||
+        typeof intent !== 'object'
+      )
+        return
+      const host = owned.name === captain
+      if (!quest) {
+        if (
+          !host ||
+          intent.action !== 'start' ||
+          intent.run !== departureId ||
+          intent.turn !== 0 ||
+          exploring ||
+          plan ||
+          round ||
+          briefingPage !== undefined ||
+          !scenarios.some((s) => s.id === route.scenario)
+        )
+          return
+        quest = depart(departureId)
+        selectScenario(route.scenario)
+        return reset('map')
+      }
+      if (!inScope(intent)) return
+      const now = performance.now()
+      if (plan && now >= plan.deadline) return launch()
+      if (round && now >= round.deadline) return settle('timeout')
+      if (host) {
+        switch (intent.action) {
+          case 'showQR':
+          case 'hideQR':
+            invite = intent.action === 'showQR'
+            return publish()
+          case 'exit':
+            return reset('lobby')
+          case 'replay':
+            if (quest.phase !== 'complete') return
+            replay++
+            quest = depart(++departureId)
+            return reset('map')
+          case 'finish':
+            if (plan) launch()
+            return
+          case 'skip':
+            if (plan || quest.phase === 'intro') return launch(true)
+            if (round) return settle('skipped')
+            break
+        }
+      }
+      if (plan || round) return
+      const next = playOffice(
+        quest,
+        owned.name,
+        host,
+        intent,
+        activeNames(),
+        Math.random(),
+      )
+      if (next === quest) return
+      if (next.turn !== quest.turn) invite = false
+      quest = next
+      if (quest.phase === 'building') return reset('build')
+      publish()
+    })
 
     let phoneVisible = visible !== false
     socket.on('presence', (active) => {
@@ -404,7 +532,8 @@ export function attachLobby(
       plan = build(plan, owned.name, intent, performance.now())
       publish()
     })
-    socket.on('help', (open) => {
+    socket.on('help', (open, scope) => {
+      if (!inScope(scope)) return
       const owned = current()
       if (
         !owned?.active ||
@@ -423,12 +552,14 @@ export function attachLobby(
       }
       publish()
     })
-    socket.on('burst', () => {
+    socket.on('burst', (scope) => {
+      if (!inScope(scope)) return
       const owned = current()
       if (owned && !asleep(owned.name) && round && !round.result)
         bursts.add(owned.name)
     })
-    socket.on('steer', (direction) => {
+    socket.on('steer', (direction, scope) => {
+      if (!inScope(scope)) return
       const owned = current()
       if (
         !owned ||

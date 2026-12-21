@@ -638,3 +638,129 @@ test('renewal after the reservation deadline cannot revive an expired seat', asy
     clock.mockRestore()
   }
 })
+
+test('quest rejects legacy TV control, stale or duplicate commands and late input, then releases the last seat', async () => {
+  const tv = await connect(true)
+  const a = await connect()
+  const b = await connect()
+  let state!: Lobby
+  tv.on('lobby', (s) => (state = s))
+  a.emit('join', 'Holly')
+  await vi.waitFor(() => expect(state?.captain).toBe('Holly'))
+  b.emit('join', 'Pip')
+  await vi.waitFor(() => expect(state.players.length).toBe(2))
+  const start = { action: 'start' as const, run: state.departureId!, turn: 0 }
+  b.emit('quest', start)
+  tv.emit('quest', start)
+  a.emit('selectScenario', 'cookie-caper')
+  await vi.waitFor(() => expect(state.scenarioId).toBe('cookie-caper'))
+  expect(state.quest).toBeUndefined()
+  a.emit('quest', start)
+  const phase = (phase: string) =>
+    vi.waitFor(() => expect(state.quest?.phase).toBe(phase))
+  const stamp = () => ({ run: state.quest!.run, turn: state.quest!.turn })
+  await phase('departure')
+  expect(state.scenarioId).toBe('christmas')
+  expect(JSON.stringify(state.quest)).not.toMatch(
+    /favorite thing|Star Lane|solution|drums/,
+  )
+  tv.emit('explore', true)
+  tv.emit('startRescue')
+  tv.emit('captain', 'lobby')
+  a.emit('selectScenario', 'cookie-caper')
+  a.emit('captain', 'practice')
+  b.emit('quest', { ...stamp(), action: 'exit' })
+  const old = stamp()
+  for (let i = 0; i < 2; i++) a.emit('quest', { ...old, action: 'advance' })
+  await phase('intro')
+  a.emit('quest', { ...stamp(), action: 'advance' })
+  await phase('building')
+  const placement = { id: state.build!.id, site: 6, kind: 'barrier' as const }
+  a.emit('build', { ...placement, action: 'preview' })
+  a.emit('build', { ...placement, action: 'place' })
+  await vi.waitFor(() => expect(state.build?.placed.length).toBe(1))
+  for (let i = 0; i < 2; i++) a.emit('quest', { ...stamp(), action: 'skip' })
+  await phase('rescue')
+  expect(state.mission).toMatchObject({ target: 6, placed: [] })
+  const late = await connect()
+  late.emit('join', 'Spruce')
+  await vi.waitFor(() => expect(state.players.length).toBe(3))
+  expect(state.mission?.target).toBe(6)
+  a.emit('help', true, old)
+  a.emit('burst', old)
+  a.emit('captain', 'restart')
+  a.emit('quest', { ...stamp(), action: 'showQR' })
+  await vi.waitFor(() => expect(state.invite).toBe(true))
+  expect(state.sleeping).toEqual([])
+  expect(state.mission?.helpers.Holly?.cooldownSeconds).toBe(0)
+  const before = stamp()
+  const clock = vi
+    .spyOn(performance, 'now')
+    .mockReturnValue(performance.now() + 301000)
+  try {
+    a.emit('quest', { ...before, action: 'skip' })
+    await phase('result')
+    expect(state.quest?.results).toMatchObject({
+      square: 'skipped',
+      sleigh: 'timeout',
+    })
+    expect(state.quest?.inventory).toHaveLength(3)
+    clock.mockReturnValue(performance.now() + 25000)
+    a.emit('quest', { ...before, action: 'advance' })
+    const reload = await connect(true)
+    const changed = nextLobby(reload)
+    a.emit('leave')
+    expect((await changed).quest).toEqual(state.quest)
+    await phase('result')
+    b.emit('leave')
+    late.emit('leave')
+    await vi.waitFor(() => expect(state.players.length).toBe(0))
+    expect(state.quest).toBeUndefined()
+    expect(state.departureId).not.toBe(start.run)
+  } finally {
+    clock.mockRestore()
+  }
+})
+
+test('replacing a live socket restores its quest reader and ignores the old tab', async () => {
+  const a = await connect(false, true)
+  const token = new Promise<string | undefined>((resolve) =>
+    a.once('joined', (_, t) => resolve(t)),
+  )
+  let state!: Lobby
+  a.on('lobby', (s) => (state = s))
+  a.emit('join', 'Pip')
+  await vi.waitFor(() => expect(state?.captain).toBe('Pip'))
+  for (const action of [
+    'start',
+    'advance',
+    'skip',
+    'skip',
+    'advance',
+    'advance',
+  ] as const) {
+    const turn = state.quest?.turn ?? 0
+    a.emit('quest', {
+      run: state.quest?.run ?? state.departureId!,
+      turn,
+      action,
+    })
+    await vi.waitFor(() => expect(state.quest?.turn).toBeGreaterThan(turn))
+  }
+  const q = state.quest!
+  expect(q.phase).toBe('reader')
+  const fresh: Client = io(url, {
+    auth: { recover: true, token: await token },
+    forceNew: true,
+  })
+  clients.push(fresh)
+  expect((await nextLobby(fresh)).quest).toEqual(q)
+  const next = nextLobby(fresh)
+  const stamp = { run: q.run, turn: q.turn }
+  a.emit('quest', { ...stamp, action: 'pass' })
+  fresh.emit('quest', { ...stamp, action: 'showQR' })
+  expect((await next).quest).toEqual(q)
+  const lit = nextLobby(fresh)
+  fresh.emit('quest', { ...stamp, action: 'light' })
+  expect((await lit).quest?.story).toContain('Pip lit')
+})

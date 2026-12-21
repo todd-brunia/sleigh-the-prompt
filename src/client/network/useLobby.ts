@@ -1,6 +1,7 @@
+import type { QuestAction } from '../../shared/quest'
 import { adventure } from '../adventure'
 import { classic } from '../../game/content/scenario'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useMemo, useCallback, useEffect, useRef, useState } from 'react'
 import { io, type Socket } from 'socket.io-client'
 import type {
   ClientEvents,
@@ -145,23 +146,39 @@ export function useLobby(display = false) {
     setJoined(undefined)
     setMessage('')
   }
+  const run = lobby?.quest?.run
+  const turn = lobby?.quest?.turn
+  const scope = useMemo(
+    () => (run && turn ? { run, turn } : undefined),
+    [run, turn],
+  )
   const steer = useCallback<ClientEvents['steer']>(
     (direction) => {
       if (!socket.connected) return
       if (direction.x === 0 && direction.z === 0)
-        socket.emit('steer', direction)
-      else socket.volatile.emit('steer', direction)
+        socket.emit('steer', direction, scope)
+      else socket.volatile.emit('steer', direction, scope)
     },
-    [socket],
+    [socket, scope],
   )
   function burst() {
-    if (socket.connected) socket.emit('burst')
+    if (socket.connected) socket.emit('burst', scope)
   }
   return {
     recovering: !lobby && !!token.current,
     visible,
     scenario,
     choices,
+    resetGame() {
+      if (display && socket.connected) socket.emit('resetGame')
+    },
+    questAction(action: QuestAction) {
+      const stamp =
+        scope ??
+        (lobby?.departureId ? { run: lobby.departureId, turn: 0 } : undefined)
+      if (socket.connected && stamp)
+        socket.emit('quest', { ...stamp, ...action })
+    },
     selectScenario(id: string) {
       if (socket.connected) socket.emit('selectScenario', id)
     },
@@ -169,7 +186,7 @@ export function useLobby(display = false) {
       if (socket.connected) socket.emit('captain', command)
     },
     help(open: boolean) {
-      if (socket.connected) socket.emit('help', open)
+      if (socket.connected) socket.emit('help', open, scope)
     },
     build(intent: Parameters<ClientEvents['build']>[0]) {
       if (socket.connected) socket.emit('build', intent)

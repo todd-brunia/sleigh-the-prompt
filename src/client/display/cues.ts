@@ -17,6 +17,12 @@ export type Cue =
 // Compare reliable snapshots only. Attaching a display midway is silent.
 export function soundCues(previous: Lobby | undefined, current: Lobby): Cue[] {
   if (!previous || previous.scenarioId !== current.scenarioId) return []
+  if (current.quest && previous.quest?.phase !== current.quest.phase) {
+    if (current.quest.phase === 'complete') return ['won']
+    if (current.quest.phase === 'result')
+      return [current.quest.results.sleigh === 'success' ? 'won' : 'deliver']
+    if (!current.build && !current.mission) return ['wave']
+  }
   const plan = current.build
   if (plan) {
     if (previous.build?.id !== plan.id) return ['build']

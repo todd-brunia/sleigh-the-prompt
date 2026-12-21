@@ -1,3 +1,4 @@
+import { QuestDisplay } from './QuestDisplay'
 import { About } from './About'
 import { SoundControls } from './SoundControls'
 import { BuildDisplay } from './BuildDisplay'
@@ -18,14 +19,18 @@ const showStats = options.has('perf')
 const light = options.has('light')
 
 export function Display() {
-  const { lobby, positions, scene, command, scenario } = useLobby(true)
+  const { lobby, positions, scene, command, resetGame, scenario } = useLobby(true)
   const { helpers } = scenario
   const mission = lobby?.mission
   const plan = lobby?.build
-  const playing = Boolean(plan || lobby?.exploring || mission)
+  const quest = lobby?.quest
+  const square = Boolean(plan || lobby?.exploring || mission)
+  const playing = square || !!quest
   const [guide, setGuide] = useState(false)
   const [about, setAbout] = useState(false)
-  useEffect(() => { if (playing || lobby?.briefingPage !== undefined) setAbout(false) }, [playing, lobby?.briefingPage])
+  useEffect(() => {
+    if (playing || lobby?.briefingPage !== undefined) setAbout(false)
+  }, [playing, lobby?.briefingPage])
   const briefing = lobby?.briefingPage
   const invite = Boolean(lobby?.invite)
   const online = lobby?.online.length ?? 0
@@ -40,7 +45,7 @@ export function Display() {
     return () => document.removeEventListener('fullscreenchange', update)
   }, [])
   return (
-    <main className={playing ? 'exploring' : ''}>
+    <main className={square ? 'exploring' : ''}>
       <div className="moon" />
       <Canvas
         dpr={light ? 0.75 : 1}
@@ -52,9 +57,9 @@ export function Display() {
       >
         <Scene
           scenario={scenario}
-          players={players}
+          players={quest && !square ? [] : players}
           positions={positions}
-          playing={playing}
+          playing={square}
           placed={plan?.placed ?? mission?.placed}
           previews={plan?.previews}
           rescueScene={mission ? scene : undefined}
@@ -89,9 +94,13 @@ export function Display() {
           canStart={online > 0}
         />
       )}
-      {about && !playing && briefing === undefined && <About close={() => setAbout(false)} />}
+      {about && !playing && briefing === undefined && (
+        <About close={() => setAbout(false)} />
+      )}
       {!playing && briefing === undefined && !guide && (
-        <button className="about-button" onClick={() => setAbout(true)}>About the app</button>
+        <button className="about-button" onClick={() => setAbout(true)}>
+          About the app
+        </button>
       )}
       {!playing && (
         <button className="how-to" onClick={() => setGuide(true)}>
@@ -103,7 +112,7 @@ export function Display() {
           scenario={scenario}
           plan={plan}
           ready={online > 0}
-          finish={() => command('finish')}
+          finish={quest ? undefined : () => command('finish')}
         />
       )}
       {mission && (
@@ -115,13 +124,27 @@ export function Display() {
           leave={() => command('lobby')}
         />
       )}
-      {playing && !mission?.result && (
+      {quest && (
+        <QuestDisplay q={quest} helpers={helpers} captain={lobby?.captain} />
+      )}
+      {playing && !quest && !mission?.result && (
         <nav>
           <button onClick={() => command('lobby')}>‹ Lobby</button>
           <button onClick={() => command('invite')} aria-expanded={invite}>
             {invite ? 'Hide QR' : 'Invite'} · {players.length}/{helpers.length}
           </button>
         </nav>
+      )}
+      {lobby && (playing || briefing !== undefined || players.length > 0) && (
+        <button
+          className="reset-game"
+          onClick={() => {
+            if (window.confirm('End this game and clear all player seats? Everyone will need to pick their character again.'))
+              resetGame()
+          }}
+        >
+          Reset game
+        </button>
       )}
       {(!playing || (invite && !mission?.result)) && (
         <aside aria-label="Join the village">
@@ -185,6 +208,7 @@ export function Display() {
       )}
       <ul aria-label="Village helpers">
         {!plan &&
+          (!quest || square) &&
           players.map((player, index) => {
             const asleep = lobby?.sleeping.includes(player.name)
             const status = mission?.helpers[player.name]

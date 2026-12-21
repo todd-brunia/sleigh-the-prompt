@@ -16,7 +16,10 @@ export function SoundControls({ lobby }: { lobby?: Lobby }) {
     previous.current = lobby
   }, [lobby])
   const quiet =
-    !lobby || lobby.briefingPage !== undefined || !!lobby.mission?.result
+    !lobby ||
+    lobby.briefingPage !== undefined ||
+    !!lobby.mission?.result ||
+    (!!lobby.quest && !lobby.build && !lobby.mission)
   useEffect(() => audio.current?.mix(music, quiet), [music, quiet, enabled])
   useEffect(() => {
     const visibility = () => {

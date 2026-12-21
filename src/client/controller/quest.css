@@ -1,0 +1,67 @@
+.phone .start-quest {
+  justify-content: center;
+  background: linear-gradient(120deg, #9e163f, #c32b47);
+  border: 1px solid #ffdb87;
+  width: 100%;
+  font-size: 1.1rem;
+}
+.quest-phone section {
+  padding: 0.4rem 0;
+}
+.dispatch > strong,
+.office-actions {
+  display: flex;
+  gap: 0.55rem;
+  justify-content: center;
+  align-items: center;
+}
+.dispatch > strong {
+  margin-bottom: 0.6rem;
+}
+.dispatch svg {
+  font-size: 2rem;
+}
+.dispatch h1 {
+  font-size: clamp(1.8rem, 8vw, 2.35rem);
+}
+.dispatch p {
+  margin: 0.6rem auto;
+  line-height: 1.33;
+}
+.dispatch-tip,
+.dispatch > b {
+  color: #ffe4a2;
+  font-weight: bold;
+}
+.office-actions {
+  flex-direction: column;
+  margin: 0.7rem auto;
+}
+.office-actions button,
+.phone .quest-exit {
+  justify-content: center;
+  width: 100%;
+  min-height: 46px;
+  font-size: 1rem;
+}
+.office-actions button[aria-pressed] {
+  justify-content: flex-start;
+}
+.office-actions button[aria-pressed='true'] {
+  background: #146158;
+  outline: 2px solid #ffdc83;
+}
+.office-actions b {
+  color: #ffdc83;
+}
+.phone.quest-phone .leave {
+  margin: 0.6rem auto;
+  padding: 0.6rem 1.4rem;
+}
+.phone.playing:has(.captain-menu[open]) {
+  touch-action: pan-y;
+}
+.phone .captain-menu[open] {
+  position: relative;
+  z-index: 1;
+}

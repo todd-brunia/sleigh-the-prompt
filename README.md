@@ -10,7 +10,7 @@ The host [approved M7 after solo testing](docs/journey/m7.md#time-and-approval).
 
 [Read the story behind Sleigh the Prompt and follow the experiment’s scorecard](docs/journey/THE_STORY.md).
 
-[Phase 2 · The Great Christmas Quest](docs/backlog.md#phase-2-roadmap) is a proposal for a shared board-game adventure. The commands below run the existing village.
+[Phase 2 · The Great Christmas Quest](docs/backlog.md#phase-2-roadmap) has an approved M9 adventure in this checkout. Use the browser host below for the [short fictional quest](#play-the-one-gift-mix-up). The published v0.9.2 desktop remains the earlier village fallback.
 
 ## Install the desktop preview
 
@@ -37,10 +37,16 @@ npm run preview
 
 1. Open the printed TV URL in Chrome with hardware acceleration enabled. Move the window to the TV. Click **Enable sound**, then the top-right fullscreen button. **Music on** switches to effects alone. **Mute** stops the game mix. Enable sound again after hiding or reloading the TV tab. Press Escape to return.
 2. Scan the TV QR and pick a helper. The first available helper is captain. Once the TV is open and fullscreen, the captain can run the game from their phone.
-3. Choose an **Adventure** on the captain’s phone. **Save Christmas** is the default. Tap **Start rescue** with one or more active phones, or **Explore village** for untimed practice. The captain can advance or skip the guide’s briefing. During play, the **Captain** menu can show the join QR, restart the rescue or return to the lobby.
+3. For M9, tap **Start Christmas quest**. For a standalone game choose an **Adventure** on the captain’s phone. **Save Christmas** is the default. Tap **Start rescue** with one or more active phones, or **Explore village** for untimed practice. The captain can advance or skip the guide’s briefing. During play, the **Captain** menu can show the join QR, restart the rescue or return to the lobby.
 4. Build together for **60 seconds**. Pick a candy cane or lantern, tap a number matching the TV, then tap **Build**. Try a new spot or tool with **Replace mine**. Everyone can build at once. The captain can choose **Finish building** in the Captain menu when the team is ready.
 5. When rescue begins, drag the joystick and lift to stop. Try **Floating joystick** in the lobby or **Floating stick** during play. Put your thumb anywhere on the movement pad, then drag from there. Tap the large snowflake button with your other thumb. Switch back with **Fixed stick**.
 6. If a phone locks or loses Wi-Fi, its helper goes to sleep. Reopen the same controller tab within about two minutes to resume with the same helper and gift. Use **Leave village** in the lobby or Help to free the seat immediately. Control-C stops the host and clears the lobby.
+
+### Play The One-Gift Mix-Up
+
+On the captain’s phone, tap **Start Christmas quest**. One sleigh carries the whole room. Follow the lit trail, visit the square and start building when everyone is ready. **Captain → Finish building** keeps your defenses. **Skip task** discards them. The rescue starts immediately with its own five minutes. Win, miss or skip and the shipping label still comes along. The result waits for you.
+
+At the office, draw a reader and then detectives. Watch the TV for your badge and use your own phone or pass. One phone can handle both jobs. Anyone in the room can suggest an order. Each phone can vote and the captain confirms the team’s choice. A wrong order narrows the list. **Captain → Guided finish** lets Holly help. Use **Play quest again** for a fresh trip or confirm **Back to lobby**. [Couch checklist and automated rehearsal](docs/testing.md#m9-host-review).
 
 ### Try Cookie Caper
 
@@ -100,6 +106,7 @@ Use `npm run dev` for Vite development on port 5173. Preview serves the local bu
 - [Development journal — build together](docs/journey/m5.md)
 - [Development journal — family experiment](docs/journey/m6.md)
 - [Development journal — gathering release](docs/journey/m7.md)
+- [Development journal — The Quest](docs/journey/m9.md)
 
 ## License
 

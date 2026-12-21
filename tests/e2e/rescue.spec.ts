@@ -18,6 +18,10 @@ function drivePip(teammate: Client, observer: Client) {
   observer.on('positions', ({ Pip: p, Holly }, scene) => {
     const status = lobby?.mission?.helpers.Pip
     if (!scene || !p || !status || lobby?.mission?.result) return
+    const scope = lobby?.quest && {
+      run: lobby.quest.run,
+      turn: lobby.quest.turn,
+    }
     const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z)
     const gift = [...scene.gifts].sort(
       (a, b) => distance(a, p) - distance(b, p),
@@ -27,20 +31,24 @@ function drivePip(teammate: Client, observer: Client) {
       (scene.enemies.some((e) => !e.stunned && distance(e, p) < 2.7) ||
         (gift?.frozen && distance(gift, p) < 3.1))
     )
-      teammate.emit('burst')
+      teammate.emit('burst', scope)
     const goal = status.carrying ? { x: 4.6, z: 5.1 } : gift
     if (!goal) return
     const obstacles = Holly ? [Holly] : []
     if (status.carrying) obstacles.push(...scene.gifts)
     if (!status.carrying && gift?.frozen && distance(gift, p) < 2.8) {
-      teammate.emit('steer', { x: 0, z: 0 })
+      teammate.emit('steer', { x: 0, z: 0 }, scope)
       return
     }
     const waypoint = nextWaypoint(p, goal, obstacles)
-    teammate.emit('steer', {
-      x: 2 * (waypoint.x - p.x),
-      z: 2 * (waypoint.z - p.z),
-    })
+    teammate.emit(
+      'steer',
+      {
+        x: 2 * (waypoint.x - p.x),
+        z: 2 * (waypoint.z - p.z),
+      },
+      scope,
+    )
   })
 }
 
@@ -73,7 +81,10 @@ test('one player can build, rescue all three gifts and replay from the TV', asyn
       await expect(page.locator('.score')).toContainText('0 / 3')
       openings.add(await firstSite)
       if (round === 0) {
-        await expect(page.locator('#tag-Pip')).toHaveAttribute('data-dock', 'right')
+        await expect(page.locator('#tag-Pip')).toHaveAttribute(
+          'data-dock',
+          'right',
+        )
         await page.waitForTimeout(600)
         await page.screenshot({ path: info.outputPath('solo-rescue.png') })
       }
@@ -483,5 +494,58 @@ test('captain picks a hunt, keeps the seat through reload, wins and switches bac
     player.disconnect()
     observer.disconnect()
     await phone.close()
+  }
+})
+
+test('a solo victory stays on the map past the old deadline and earns both deductions', async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(110000)
+  await page.goto('/')
+  const player: Client = io(baseURL)
+  const tv: Client = io(baseURL, { auth: { display: true } })
+  let state!: Lobby
+  player.on('lobby', (s) => (state = s))
+  try {
+    player.emit('join', 'Pip')
+    await expect(page.locator('#tag-Pip')).toBeVisible()
+    player.emit('quest', { run: state.departureId!, turn: 0, action: 'start' })
+    const advance = async (
+      action: 'advance' | 'finish' | 'light',
+      phase: string,
+    ) => {
+      const { run, turn } = state.quest!
+      player.emit('quest', { run, turn, action })
+      await expect.poll(() => state.quest?.turn).toBeGreaterThan(turn)
+      expect(state.quest?.phase).toBe(phase)
+    }
+    await expect(page.locator('.lantern-trail')).toBeVisible()
+    await advance('advance', 'intro')
+    await advance('advance', 'building')
+    const placement = { id: state.build!.id, kind: 'barrier' as const, site: 6 }
+    player.emit('build', { ...placement, action: 'preview' })
+    player.emit('build', { ...placement, action: 'place' })
+    await expect(page.locator('#site-6')).toHaveClass(/built/)
+    drivePip(player, tv)
+    await advance('finish', 'rescue')
+    expect(state.mission?.placed[0]).toMatchObject({ site: 6, owner: 'Pip' })
+    await expect(page.locator('.quest-tv')).toContainText('Loaded! 3 of 3', {
+      timeout: 70000,
+    })
+    await page.waitForTimeout(21000)
+    await page.reload()
+    await expect(page.locator('.quest-tv')).toContainText('Intact seal')
+    await advance('advance', 'office')
+    await advance('advance', 'reader')
+    await advance('light', 'reader')
+    await advance('advance', 'pair')
+    const { run, turn } = state.quest!
+    player.emit('quest', { run, turn, action: 'check', choice: 'star' })
+    await expect(page.locator('.eliminated')).toHaveCount(2)
+    expect(state.quest?.results.sleigh).toBe('success')
+  } finally {
+    player.disconnect()
+    tv.disconnect()
   }
 })

@@ -111,7 +111,7 @@ The packaging toolchain is pinned to Electron Builder 27.0.0-alpha.18 with its v
 
 ## Phase 2 quest proposal
 
-**Pending approval.** These are proposed extensions to ADRs 02, 07, 18, 21–23 and 27. The current game has no quest mode. Keep one server, one roster, one simulation loop and one in-memory adventure. Server restart still loses the session. No save service, script interpreter, plug-in system or live AI.
+**Plan approved December 21, 2026.** The plan extends ADRs 02, 07, 18, 21–23 and 27. See [ADR 28](#m9--a-quest-around-the-existing-village-adr-28) for the implemented short route. Later stops and private packs remain future work. Keep one server, one roster, one simulation loop and one in-memory adventure. Server restart still loses the session. No save service, script interpreter, plug-in system or live AI.
 
 ### One owner for each decision
 
@@ -144,3 +144,15 @@ Accept a new action only for the current run, turn, phase, active socket and per
 - **Gathering.** Recommend a rehearsed production browser host with its private pack stored separately. Package only the fictional game for distribution. If a desktop launch is essential for the private night, scope a separately approved local file selection path and test it before relying on it. Preserve the installed desktop fallback, installers and tag. Use a separate worktree, output directory and port for candidates. Switching servers needs a new QR and fresh seats.
 
 See the [roadmap and verification gates](backlog.md#phase-2-roadmap) and [current scenario workflow](content.md). No new CLI option ships with this plan.
+
+## M9 · A quest around the existing village (ADR 28)
+
+The captain starts a separate quest in the idle lobby. The host selects the public Christmas rules even if the previous selection was Cookie Caper. A strict four-entry tuple in `src/game/content/quest.ts` fixes the stage IDs, kinds, audiences and order for this increment. It binds the two timers to the existing game constants. The office has no timer. The fixed layout is specific to this short route.
+
+The server binds a run and turn to the socket’s intent. A new departure, phase change or replacement invalidates earlier controls. Building already has its own unique plan ID. Quest steering, bursts and Help carry scope too. Ordinary TV controls and scenario changes are unavailable during a trip. Only the captain advances the team. Reader and detective actions require a live assignment. Each current helper can change one advisory vote, and sending requires the captain’s current choice. Releasing a badge clears its vote. The LAN trust model is unchanged.
+
+`invitations.ts` ranks all possible single seats or distinct pairs by total previous invitations, then avoids a repeated pair among tied candidates. With fourteen helpers there are at most 91 pairs. The server supplies the random fraction. A role draw freezes its replacement pool until the next turn. Passes consume an invitation. Submitted detective choices stay put. A missed role falls back to an available partner or Holly. With everyone away, deadlines still settle and interactive play waits for a phone. Reconnecting a reservation preserves its history.
+
+Quest building and rescue share the normal placement transfer, patrol physics, frozen goal and clocks. The introduction previews both tasks so nothing interrupts the handoff. Skipping building empties the plan. A quest result clears the square and old return timer immediately. The exhaustive phase projection in `src/server/quest.ts` derives one inventory entry per reward ID from settled outcomes and revealed clues. The browser gets only current choices and visible results. Both partners share the label so there is no secret role channel to maintain. Replaying rotates the gift layout, clears the inventory and draws again. Exiting or losing the last seat clears the run.
+
+The map is a screen-space SVG over the live lobby camera. The playing camera, 20 Hz game loop and 15 Hz TV movement channel stay intact. The marker and takeoff use presentation-only CSS with a reduced-motion fallback. The short fictional quest needs no new server flag, storage, desktop permission, network service or private pack.

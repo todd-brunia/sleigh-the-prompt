@@ -22,6 +22,6 @@ The package inventory check passed on the unpacked Intel Mac preview. The instal
 
 ## Session record
 
-Codex reported GPT-6. Exact variant, reasoning effort, planning duration, my time and allowance usage are unknown. I provided the brief and the submissions. No corrective prompts. This was a documentation session. No implementation clock, clean install, build, game tests, rendering review or physical rehearsal. My creative choices, roadmap approval and permission to start M9 are pending.
+Codex reported GPT-6. Exact variant, reasoning effort, planning duration, my time and allowance usage are unknown. I provided the brief and the submissions. No corrective prompts. This was a documentation session. No implementation clock, clean install, build, game tests, rendering review or physical rehearsal. At the end of planning, my creative choices, roadmap approval and permission to start M9 were pending. I subsequently approved the plan and architecture, authorized [M9](m9.md) and made the four choices in that session.
 
 For each fresh milestone session I'll record the prompt, actual model and effort when available, elapsed implementation including automated checks, my own time, observed usage, creative choices and corrections separately. I'll record what shipped, test results, limitations and a lesson before adding my playtest and approval as separate events.

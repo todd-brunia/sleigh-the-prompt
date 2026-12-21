@@ -18,6 +18,16 @@ test('desktop serves bundled assets, joins phones, plays offline and releases it
     origin = new URL(tv.url()).origin
     expect(new URL(origin).port).not.toBe('4173')
     expect(await tv.evaluate(() => typeof (globalThis as Record<string, unknown>).require)).toBe('undefined')
+    await tv.getByRole('button', { name: 'About the app' }).click()
+    const about = tv.getByRole('dialog', { name: 'About the app' })
+    await about.getByRole('button', { name: 'Next' }).click()
+    const [notices] = await Promise.all([
+      app.waitForEvent('window'),
+      about.getByRole('link', { name: 'Read bundled third-party notices' }).click(),
+    ])
+    await expect(notices.locator('body')).toContainText('qrcode.react')
+    await notices.close()
+    await about.getByRole('button', { name: 'Close' }).click()
     // Locate the same locally generated QR used by the browser release.
     const qr = tv.locator('svg').filter({ has: tv.locator('title', { hasText: 'Join with your phone' }) })
     const svg = await qr.evaluate(element => element.outerHTML)

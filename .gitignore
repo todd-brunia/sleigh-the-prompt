@@ -28,3 +28,5 @@ release/
 THIRD_PARTY_NOTICES.txt
 
 .DS_Store
+
+public/third-party-notices.txt

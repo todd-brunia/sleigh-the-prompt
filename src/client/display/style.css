@@ -765,3 +765,21 @@ main:has(.workshop) aside {
     }
   }
 }
+.about-button {
+  position: absolute;
+  top: 39vh;
+  left: 4vw;
+  border: 1px solid #ffdc83;
+  border-radius: 2vh;
+  background: #101d46db;
+  color: #ffdc83;
+  padding: 1vh 1.5vh;
+  font: 700 2vh system-ui, sans-serif;
+  cursor: pointer;
+}
+.about-card { width: min(90vw, 110vh); }
+.about-card h3 { color: #ffdc83; margin: 1.4vh 0; font-size: 3vh; }
+.about-eyebrow { color: #ffdc83; font-size: 1.8vh; }
+.about-copy { min-height: 28vh; }
+.about-copy a { color: #ffdc83; text-decoration: underline; }
+.about-license { max-height: 35vh; overflow: auto; white-space: pre-wrap; text-align: left; font: 1.7vh/1.4 monospace; padding: 1.5vh; background: #081339; }

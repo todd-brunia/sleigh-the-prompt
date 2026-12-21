@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, Menu, session } from 'electron'
+import { app, BrowserWindow, dialog, Menu, session, shell } from 'electron'
 import { networkInterfaces } from 'node:os'
 import { join } from 'node:path'
 import { startDesktopServer } from '../src/server/desktop.ts'
@@ -16,7 +16,16 @@ async function openVillage() {
     title: 'Sleigh the Prompt', width: 1600, height: 900, backgroundColor: '#102335',
     webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true },
   })
-  window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  window.webContents.setWindowOpenHandler(({ url }) => {
+    const target = new URL(url)
+    if (target.origin === origin && target.pathname === '/third-party-notices.txt')
+      return { action: 'allow', overrideBrowserWindowOptions: { webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true } } }
+    if (target.protocol === 'https:' && target.hostname === 'github.com' &&
+        (target.pathname === '/todd-brunia' || target.pathname === '/todd-brunia/sleigh-the-prompt' || target.pathname.startsWith('/todd-brunia/sleigh-the-prompt/'))) {
+      void shell.openExternal(target.href)
+    }
+    return { action: 'deny' }
+  })
   window.webContents.on('will-navigate', (event, url) => {
     if (new URL(url).origin !== origin) event.preventDefault()
   })

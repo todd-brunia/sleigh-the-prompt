@@ -100,3 +100,7 @@ The TV uses sandboxing, context isolation and no Node integration or preload bri
 The host chose unsigned previews and deferred signing/public launch. Draft tag releases require three successful native platform build/smoke jobs. [Desktop procedures](desktop.md) describe installation, signing costs, dependency review, release and physical validation. This supersedes the future-only M8 plan above; signed builds and public distribution are still pending.
 
 The host subsequently verified the local installation and requested that M8 be concluded. Milestone approval does not extend the recorded platform evidence: Intel Mac automated checks and host-reported local installation are established; ARM Mac, Windows, remote release execution and remaining physical checks are still unverified.
+
+## 0.9 About the app
+
+The display lobby opens a local four-page About dialog with project story, named owner, anonymous family, reported model attribution, MIT license, component credits and contribution guidance. The full generated third-party notices are bundled with the renderer; Electron and Chromium supply their own notices alongside the runtime. External links are explicit GitHub project/profile links; Electron opens only that allowlist in the system browser and permits a sandboxed local notices window. Nothing is fetched merely by opening About. Internet is required for external pages. The phone captain can still start a round; a briefing or gameplay closes About.

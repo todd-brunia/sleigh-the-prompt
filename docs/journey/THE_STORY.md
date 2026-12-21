@@ -87,6 +87,8 @@ M2 grew an extra step when we made room for fourteen. I’ve listed that work as
 
 My first tagged distribution build exposed a Windows path assumption: the runner used separate drives for the checkout and temporary files. Codex corrected the check and retained the original tag. I still need the new remote run to establish whether all installers build successfully.
 
+| [0.9 About](v0-9.md) · Host review pending | GPT-6.1 Terra / — | — | — | — | 0 | I asked Holly to tell the village’s origin, thank the people and tools behind it, show the licenses and invite ideas and contributions. Physical review and release remain pending. |
+
 ¹ My reported estimates and current Codex settings. Earlier journal entries identify the model only as GPT-6. I haven’t filled in more precise versions or effort levels retroactively. A dash means I don’t have a separate measurement or record. It doesn’t mean zero. For future entries I’ll record elapsed implementation time separately from my own time, usage when I can measure it, and how many follow-up prompts I needed to correct the implementation.
 
 ² Elapsed time on the development machine from the first repository check through implementation, automated verification and documentation, rounded to the nearest minute. I don’t have an effort setting, token count or credit reading for this run. Planning and my physical playtest are separate.

@@ -1,3 +1,4 @@
+import { About } from './About'
 import { SoundControls } from './SoundControls'
 import { BuildDisplay } from './BuildDisplay'
 import { useEffect, useRef, useState } from 'react'
@@ -23,6 +24,8 @@ export function Display() {
   const plan = lobby?.build
   const playing = Boolean(plan || lobby?.exploring || mission)
   const [guide, setGuide] = useState(false)
+  const [about, setAbout] = useState(false)
+  useEffect(() => { if (playing || lobby?.briefingPage !== undefined) setAbout(false) }, [playing, lobby?.briefingPage])
   const briefing = lobby?.briefingPage
   const invite = Boolean(lobby?.invite)
   const online = lobby?.online.length ?? 0
@@ -85,6 +88,10 @@ export function Display() {
           page={briefing}
           canStart={online > 0}
         />
+      )}
+      {about && !playing && briefing === undefined && <About close={() => setAbout(false)} />}
+      {!playing && briefing === undefined && !guide && (
+        <button className="about-button" onClick={() => setAbout(true)}>About the app</button>
       )}
       {!playing && (
         <button className="how-to" onClick={() => setGuide(true)}>

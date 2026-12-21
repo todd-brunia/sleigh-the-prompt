@@ -20,6 +20,8 @@ Open the app, connect the computer and phones to the same home Wi-Fi and scan th
 
 [Installation details, platform validation and release procedure](docs/desktop.md). Developers can use `npm run desktop:dev` or `npm run desktop:package` after `npm ci`. The browser commands below remain supported.
 
+The TV lobby’s **About the app** button opens Holly’s story, credits, licenses and contribution links. See the [contribution guide](.github/CONTRIBUTING.md) to suggest an idea or send a pull request.
+
 ## Host the village
 
 Use Node 24 and npm on the MacBook. Connect the TV and put the Mac and phones on the same trusted home network. From the repository root with nvm installed, run

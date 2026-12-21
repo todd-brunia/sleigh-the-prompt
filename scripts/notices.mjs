@@ -13,3 +13,5 @@ async function visit(root) {
 }
 await visit('node_modules')
 await writeFile('THIRD_PARTY_NOTICES.txt', notices.join('\n'))
+await (await import('node:fs/promises')).mkdir('public', { recursive: true })
+await writeFile('public/third-party-notices.txt', notices.join('\n'))

@@ -87,10 +87,10 @@ M2 grew an extra step when we made room for fourteen. I’ve listed that work as
 
 My first tagged distribution build exposed a Windows path assumption: the runner used separate drives for the checkout and temporary files. Codex corrected the check and retained the original tag. I still need the new remote run to establish whether all installers build successfully.
 
-| [0.9 About](v0-9.md) · Host review pending | GPT-6.1 Terra / — | — | — | — | 0 | I asked Holly to tell the village’s origin, thank the people and tools behind it, show the licenses and invite ideas and contributions. Physical review and release remain pending. |
+| [0.9 About](v0-9.md) · Host review pending | GPT-6.1 Terra / — | — | — | — | 0 | I asked Holly to tell the village’s origin, thank the people and tools behind it, show the licenses and invite ideas and contributions. Physical review remains pending; the 0.9.2 prerelease has three CI-built installers. |
 
 
-When `npm ci` reported deprecated packaging dependencies and security advisories, I asked Codex to clean them up. A pinned preview of Electron Builder and a targeted dependency override produced a clean audit; the preview tooling still needs the three-platform release checks.
+When `npm ci` reported deprecated packaging dependencies and security advisories, I asked Codex to clean them up. A pinned preview of Electron Builder and a targeted dependency override produced a clean audit; the 0.9.2 preview tooling built all three installers in CI, while physical validation remains open.
 
 ¹ My reported estimates and current Codex settings. Earlier journal entries identify the model only as GPT-6. I haven’t filled in more precise versions or effort levels retroactively. A dash means I don’t have a separate measurement or record. It doesn’t mean zero. For future entries I’ll record elapsed implementation time separately from my own time, usage when I can measure it, and how many follow-up prompts I needed to correct the implementation.
 

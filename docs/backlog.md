@@ -1,5 +1,66 @@
 # Delivery backlog
 
+## Phase 2 roadmap
+
+**December 21, 2026 · Proposal awaiting host approval.** Documentation only. No Phase 2 implementation, host playtest or milestone approval yet. See [design and creative options](game-design.md#phase-2--the-great-christmas-quest), [technical plan](architecture.md#phase-2-quest-proposal) and [planning evidence](journey/phase-2-plan.md).
+
+Protect the installed M8 game and [v0.9.2 prerelease](desktop.md#release-automation). Keep the installers, tags and matching builds intact. Develop in a separate clean worktree without local inputs. Save a matched server and client at each approved stop. One fresh session per authorized milestone. Record results, stop for human validation and wait for explicit approval before the next session. Roadmap agreement does not authorize all five builds.
+
+| Priority and delivery | Requires approval of | Estimated hours | Complete stopping point |
+| --- | --- | ---: | --- |
+| Mandatory M9 · The Quest | Plan, first creative choices and M9 start | 3–5 | Short fictional trip with a real ending |
+| Mandatory M10 · Family Challenges | M9 and game selection | 2–4 | Full mixed-age route using fictional cards |
+| Mandatory M11 · The Personalized Adventure | M10 and private story review | 2–4 | Personalized route ready for private rehearsal |
+| Optional M12 · Quest Expansion | M11 and spare time before freeze | 1–3 | Alternate stops for a second trip |
+| Mandatory M13 · Christmas Adventure Release | Latest approved playable route, normally M11, or M12 if chosen | 1–2 | Rehearsed gathering build, rollback and separate public package checks |
+
+These are Codex planning ranges for implementation, automated verification and notes, assuming reuse of the village and simple phone actions. **8–15 hours** through the personalized release without M12, **9–18** with it. Exclude planning, human choices, private authoring, host validation, waiting and remote builds. Allow a separate 10–20 minute host check after M9 and at least one full trip per later milestone. Reserve 45–60 minutes for final group rehearsal and rollback. These are proposed allowances, not observations.
+
+**Christmas cutoff.** Target M9 first on Dec 21, M10 on Dec 22 and M11 by Dec 23 if approvals allow. Reserve the last day before the gathering for M13 and fixes. Move the freeze earlier if needed. Cut M12 first, then extra art, optional dialogue and replay variants. If time runs out, ask the host to select M10 or M9 for a reduced M13, explicitly recording the missing personalization or shorter trip. If no candidate clears rehearsal, use the existing desktop. Never trade away the ending, privacy review, recovery or rehearsal.
+
+### M9 · The Quest
+
+- **Must** add captain selection, shared winding map, introductions, fair single/pair draws, group play, inventory, results and a short interactive finale. Keep construction adjacent to rescue. No private files needed.
+- **Accept** when one phone and fourteen simulated seats can each travel from lobby through building, rescue and the office to celebration, replay and exit. Verify structures affect rescue. Test both victory and timeout beyond the old lobby-return deadline. Skip or miss every task and still finish. A clue must change a final decision. A duplicate event must never duplicate a reward.
+- **Check** seeded draws across repeated turns for distinct partners and an invitation spread of at most one in a stable group. Exercise pass, Help, late join, sleep, replacement, captain loss, TV reload, last-seat reset, stale input and forbidden commands. Regression-test both public adventures and exploration. Host follows the map and finishes from the couch without the keyboard.
+
+### M10 · Family Challenges
+
+- **Must** add consult-the-room trivia, one communication or reasoning game and one sport. Use fictional questions and typed data. **Desirable** extras include more cards and a second difficulty setting.
+- **Accept** when a randomly chosen player can ask a non-player for advice and submit from their phone. Prove another seat cannot answer for them. Exercise missing expert, wrong answer, pass, pair swap, solo assistance and slow input. Each game teaches one action, produces a useful clue or bonus and advances after failure.
+- **Check** complete solo, pair and fourteen-seat runs with rotating roles. Inspect the smallest supported phone layout and TV instructions. Host times a representative run from departure through celebration against 15–25 minutes, notes downtime and verifies someone without a phone can change an answer. Adjust pacing before adding games.
+
+### M11 · The Personalized Adventure
+
+- **Must** connect an original comic threat to the opening, several stops and a cooperative deduction. Add externally validated slots and trivia cards. **Desirable** extras include custom silhouettes, alternate punchlines and an extra callback for each contributor.
+- **Accept** when a private adult review confirms recognizable contributions across the trip, each approved contributor gets an introduction and payoff, and the finale uses an artifact, a clue, room knowledge and a practiced action. A no-bonus team can still solve it. Record only the review outcome publicly.
+- **Check** with synthetic fixtures that adding a card and filling an empty slot require only data, missing slots fall back, malformed files fail safely and a second preview leaves the first playable. Verify no answer key before reveal, no private pack in default launches or public artifacts, and no original submissions in the checkout used to build. Host reviews permission, accuracy, tone, timing and the ending privately.
+
+### M12 · Quest Expansion
+
+- **Optional** after a timed M11 run. Pick one sport variant and one non-sport variant from the host's shortlist, for example hockey and an object mystery. Swap them into the same route positions. Add shuffled cards or an alternate final deduction only if time remains.
+- **Accept** when two runs can differ without losing a required clue, balanced invitations or a guided ending. Verify each replacement alone and together, then replay the fixed M11 route. Host confirms variety without exceeding 25 minutes. Drop any unproven variant before freeze.
+
+### M13 · Christmas Adventure Release
+
+- **Must** freeze the chosen route and private data revision, tune pacing, check the release inventory and rehearse on the actual host. Keep a private local launch procedure separate from any public installer. No release upload or tag without explicit authorization.
+- **Accept** after a clean public build, package inventory and smoke test on the gathering platform, plus an adult-reviewed private launch if selected. Verify a fresh public session has only fictional choices. Check Git changes, build output, archives, notices, captures, logs and release attachments for leakage. Retain a tested version and local launch instructions for each fallback.
+- **Host gate** adapt the [gathering checklist](gathering.md) to a full quest and at least 30 minutes of device play. Check QR with two or more physical phones, captain transfer, lock/resume, Wi-Fi recovery, play without WAN, readable muted instructions, HDMI audio and sustained ≥30 FPS at 1080p. Record player count, duration, completion and enjoyment. Time a switch to the preserved desktop and a fresh QR through playable movement in under two minutes. Report untested platforms separately. A shorter M9 fallback requires explicit host acceptance of its duration.
+
+### Evidence and risks at every stop
+
+Run Node 24 clean install, build, Vitest and production Playwright. Inspect fictional TV and phone captures. Add package checks when desktop output changes. Record actual model, effort, elapsed work, observed usage, corrections, human input and remaining checks in the [scorecard](journey/THE_STORY.md#my-scorecard). Keep approval separate.
+
+| Risk | Early test or response |
+| --- | --- |
+| Rescue reset erases progress, or stale controls advance twice | Exercise both outcomes, deadline races and reconnects before adding any new game. |
+| Long waits at fourteen, slow phones or a missing expert | Rotate several short turns, coach from the couch, offer generous timing and pass. Measure inactive time. |
+| Village rendering, map labels or audio compete with conversation | Keep one camera and lightweight overlays. Test light graphics, muted cues and HDMI routing. |
+| Private files appear in development serving or packaged output | Use a clean isolated tree and synthetic test data. Inspect actual bundles. Stop distribution on any match. |
+| Calendar, Codex allowance or packaging tool changes consume rehearsal time | Check remaining time at each approval. Keep the frozen desktop available. Defer new platform work and optional content. |
+
+## Phase 1 delivery record
+
 Use the approved order. Budget the original M1–M7 work at 20 hours plus up to ten for contingency, balancing and polish. Protect the complete rescue loop at M4. Stop after each delivery until the host validates it and approves the next one.
 
 | Increment | Hours | Depends on | Acceptance | Verification |
@@ -62,9 +123,7 @@ The phone Help extension passed a clean build, 28 Vitest tests and six productio
 
 The two-player host playtest praised the village’s charm and found that reaching for the Mac, hunting for the score and looking down at fixed phone controls interrupted play. Phone lock also removed a helper, and the previous rescue held interest for about 30 seconds. The couch refinement adds phone captain controls, seat recovery, floating controls, visible cargo, a sleigh placard and three waves. Clean build, 30 Vitest checks and seven production Chrome tests passed. A short isolated 14-controller rescue averaged 53.9 FPS at 1080p on the development Mac. The host confirmed gameplay in a family playtest. The follow-up playtest surfaced a clipped TV results card and an offset fixed joystick after switching modes. Both appeared in browser regression tests and were fixed. The planter and its collision footprint were removed from rescue in response to playtest feedback. The [host review](testing.md#m4-host-review) covers real phone recovery, TV performance and pacing for future sessions.
 
-## Future work
-
-Revisit more distinct scenarios, richer cooperative roles and additional enemy behavior after the next family playtest. Keep building mechanics in M5, personalized scenarios in M6, and longer recovery and device rehearsals in M7.
+## Original packaging brief (historical)
 
 ### M8 — Desktop packaging and distribution
 
@@ -93,7 +152,7 @@ The host authorized M8 after approving M7, selected the lantern-lit tree icon an
 
 Local Intel Mac DMG creation, archive inventory, ad-hoc bundle verification and DMG checksum verification passed. The packaged app decoded its LAN QR, connected two simulated phones, started a rescue, moved both helpers, entered fullscreen, restarted and released the server port after quitting. External web requests were restricted; physical WAN-disconnected Wi-Fi gameplay remains pending. 71 Vitest checks and all eleven browser flows passed against both production and development. Packaged multiplayer checks are recorded in the journal. Workflow YAML parses and defines three native builds, smoke checks and a version-tag-driven draft prerelease; no remote Actions run or release upload has occurred.
 
-Apple Silicon and Windows are configured, not locally built or tested. Clean-machine installation, real phones, firewall denial/recovery, TV/HDMI, signing and notarization remain unverified. Packaging-tool audit advisories remain documented; runtime dependency audit reports zero. The host subsequently reported that the local installation was verified and requested that M8 be concluded, committed and pushed to remote main. M8 is approved on that basis; the report does not establish clean-machine installation, other-platform validation or the remaining physical checks. Signing and public launch remain deferred. Stop here; no next milestone is authorized.
+Apple Silicon and Windows are configured, not locally built or tested. Clean-machine installation, real phones, firewall denial/recovery, TV/HDMI, signing and notarization remain unverified. Packaging-tool audit advisories remain documented; runtime dependency audit reports zero. The host subsequently reported that the local installation was verified and requested that M8 be concluded, committed and pushed to remote main. M8 is approved on that basis; the report does not establish clean-machine installation, other-platform validation or the remaining physical checks. Signing and public launch remain deferred. That approval covered M8 only.
 
 The first v0.8.0 distribution run exposed a Windows cross-drive scenario-path failure. The follow-up accepts valid external files on another drive and retains the inside-project restriction. Version 0.8.1 is reserved for corrected distribution; consult the [M8 journal](journey/m8.md#distribution-build-follow-up) and Actions run for current platform evidence.
 

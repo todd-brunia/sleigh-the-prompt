@@ -1,6 +1,6 @@
 # Sleigh the Prompt
 
-*December 20, 2026 · A work in progress*
+*December 21, 2026 · A work in progress*
 
 ## It started on a walk
 
@@ -83,12 +83,10 @@ M2 grew an extra step when we made room for fourteen. I’ve listed that work as
 | [M6](m6.md) · Approved after solo playtest | GPT-6 / — | ~20 min² | — | — | 0 | Cookie Caper, a captain’s adventure picker and a private authoring prompt. Chrome ran a second fictional cast and goal from JSON. I tested the completed adventure in single-player mode and approved M6. |
 | [M7](m7.md) · Approved after solo playtest | GPT-6 / — | ~41 min² | — | — | 1 audio report | I picked the music, sounds, celebration and replay variation. Chrome checked three wins in a row and five timed rounds with fourteen simulated controllers. I tested solo, said it looked great and approved M7. Group rehearsal and HDMI audio remain open. |
 | [M8](m8.md) · Approved after local installation validation | GPT-6 / — | — | — | — | 0 | I chose the lantern-lit tree and unsigned previews. Codex built an Intel Mac DMG and exercised packaged QR joining, two simulated phones, fullscreen and shutdown. I verified the local installation and concluded M8. Three platform CI targets are configured; other-platform testing, signing, remote CI and remaining physical checks are still open. |
-
-
-My first tagged distribution build exposed a Windows path assumption: the runner used separate drives for the checkout and temporary files. Codex corrected the check and retained the original tag. I still need the new remote run to establish whether all installers build successfully.
-
 | [0.9 About](v0-9.md) · Host review pending | GPT-6.1 Terra / — | — | — | — | 0 | I asked Holly to tell the village’s origin, thank the people and tools behind it, show the licenses and invite ideas and contributions. Physical review remains pending; the 0.9.2 prerelease has three CI-built installers. |
+| [Phase 2 planning](phase-2-plan.md) · Awaiting my decision | GPT-6 / — | Planning only | — | — | 0 | I supplied the vision and collected ideas. Codex reviewed the game and local inputs, checked privacy and proposed M9–M13. My first choice is how to get a whole room in on the ending. |
 
+My first tagged distribution build exposed a Windows path assumption. The runner used separate drives for the checkout and temporary files. Codex corrected the check and retained the original tag. The [next run](v0-9.md) built all three installers.
 
 When `npm ci` reported deprecated packaging dependencies and security advisories, I asked Codex to clean them up. A pinned preview of Electron Builder and a targeted dependency override produced a clean audit; the 0.9.2 preview tooling built all three installers in CI, while physical validation remains open.
 
@@ -115,6 +113,16 @@ For [Gathering Release](m7.md) I tried changing step four of my routine. I wante
 I still want Codex to work out how to recover a sleeping phone. I want to decide what saving Christmas sounds like. Having something I could play before making that choice gave me a way to do both. My next check is with the TV speakers, the phones and the people who’ll actually be playing.
 
 For M8 I asked for a standalone Electron app for Mac and Windows. The Intel Mac preview now bundles the game and starts its own server. I chose a snowy tree icon and asked to begin with unsigned previews. I verified the local installation and asked to conclude M8. Additional phone play checks and the other platforms still need their own evidence. Someone should be able to install it, open it on the TV and have everybody scan the code on their phones. The browser version will still be there for development and hosting. Both ideas are on the [roadmap](../backlog.md).
+
+## What if the person with the answer doesn't have a phone?
+
+I started out wondering whether I could get AI to help me build a game. Now I have a game I can install. I've also received ideas from my family, including the cousins. That changes what I want to find out this Christmas.
+
+Picture one of the kids getting a question on the TV. Instead of looking down at the phone, they turn around and ask, “Who here knows about this?” Somebody who was perfectly happy watching from the couch gets to explain something they love. A few stops later, the whole room needs that answer to outsmart the person trying to ruin Christmas.
+
+That's the moment I want to build [The Great Christmas Quest](../game-design.md#phase-2--the-great-christmas-quest) around. I want somebody to recognize an idea they sent in, laugh at what it's doing in the village and then discover it's useful. The surprise belongs to the family. I can share how we built it here and keep their part of the story private.
+
+Christmas is a few days away. I asked for a [plan](phase-2-plan.md) that gets us all the way to an ending as early as possible. I still want a say in the villain, the board and the games, just as I did with the music. I haven't picked them or played a quest yet. I'll keep the desktop game ready while we try each new piece in its own session.
 
 ## Where I am today
 

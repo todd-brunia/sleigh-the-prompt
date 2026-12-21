@@ -59,3 +59,62 @@ The host chose Lantern waltz, bells and wood, Starlight and a familiar first rou
 The briefing names each step. Everyone can read the current message on their phone. A numbered title introduces each wave without stopping play. Look for sparks on confirmed builds and pickups and a bright count when the sleigh fills. If every remaining item is in someone’s hands, other helpers can cover the carriers. The final delivery brings golden stars and a rising phrase. A timeout gives the shared total and a tip based on ice or progress. Reduced motion keeps the new celebrations still.
 
 **Play again** after either result moves each wave one place along an ordered list of clear sites. A full team gets a different set too. **Restart rescue** keeps the current layout. A trip back to the lobby restores the original opening. All timers, target rules, speeds and protections carry over from M6.
+
+## Phase 2 — The Great Christmas Quest
+
+**Proposal for December 2026.** The rules above describe the playable village. The [roadmap](backlog.md#phase-2-roadmap) adds a separate captain choice for a shared adventure. Keep Save Christmas, Cookie Caper and Explore village available. The first question for the couch test is whether someone with both hands full of Christmas cookies can still help save the day.
+
+### A trip around one board
+
+One sleigh carries the whole group of 1–14. A winding trail lights up behind it. Keep the tree as a landmark, with a big symbol and short name for each stop. Show where we are, what comes next and the clues we've kept. No individual pawns, dice queues or race for points. The proposed TV view layers a storybook trail over the familiar 3D village. A still highlight replaces travel in reduced motion.
+
+The captain starts from the phone. Each stop shows a brief line of story, the selected badges, a demonstration or example and one action in large type. Repeat the instruction on phones. Start the challenge clock after the introduction. Keep symbols alongside colors, visible text with sound off, local TV audio optional and phones quiet. After play, show what changed in the story and put a reward in the sleigh. Let the captain advance, skip, invite, review clues or confirm a return to the lobby without going back to the computer.
+
+**A proposed full trip** budgets 15–22 minutes from Start to celebration, leaving room for conversation within a 15–25 minute target. These are estimates for a mixed group, including instructions and travel. Fast groups can finish early. Measure a real run before adding stops.
+
+| Stop | Who plays and what the room does | What goes into the sleigh | Minutes |
+| --- | --- | --- | ---: |
+| Departure | Everyone hears the predicament and spots the first curious stamp on the map. | A blank order with space for clues | 1 |
+| Village square | Everyone places barriers or lanterns for 60 seconds. See where the patrols will turn. | A lantern that can expose hidden print | 1–2 |
+| Present rescue | Everyone gathers, thaws and delivers gifts for up to five minutes. Keep the defenses in place. | A torn shipping label and a clue about the recipient | 3–5 |
+| Ask the room | Draw a new helper for each short question. Find someone who knows the subject and listen to their reasoning. | A witness statement to check at the end | 2–3 |
+| Workshop | A pair reconstructs a wrapping pattern with the room calling out symbols. | The correct seal sequence | 2–3 |
+| Snowfield | Rotate pairs through short batting turns. The crowd calls the pitch. | A second look at a tricky choice | 2–3 |
+| Dispatch office | Take turns checking the order, then agree on one clever instruction together. | A restored delivery route and a celebration | 4–5 |
+
+**M9 takes the short route.** Travel from departure through building and rescue directly to a playable dispatch office. Treat building and rescue as adjoining stops. Their handoff keeps the existing timing and placements. Introduce a randomly chosen reader and a pair at the office. Use just the lantern, label and a choice of orders. Finish with the sleigh taking off even after a missed rescue. Expect a shorter game until M10. Never pad it with waiting.
+
+### Giving everyone a turn
+
+Draw among awake, connected volunteers with the fewest individual or paired invitations, breaking ties randomly. Show both badges before a pair starts. Avoid the last pairing when an equally fair alternative exists. Everyone can coach. Give spectators something specific to watch or remember, then rotate roles within a stop so a large group gets more chances. Group actions don't count as special turns. With a stable group, aim for at most one invitation's difference. A short trip may have fewer invitations than players.
+
+Let anyone pass without explanation or penalty. A pass counts as an invitation. Replace an absent player, combine roles for one phone, or show a guided solution after the group passes. Never wait for an absent expert. Late arrivals can help in open play and enter the next draw. Reconnection restores a seat, never a forfeited answer or a second turn. Preserve the captain handoff and Help during movement.
+
+### Three new ways to play
+
+- **Ask the room.** Show the topic and ask the selected helper to find somebody who knows it. The expert can talk through the answer without joining or owning a phone. The TV shows a question and three symbol-labelled choices. Only the selected phone locks one in. Allow discussion before a gentle hint, then reveal a short explanation and a useful story clue even on a miss. Another expert can disagree or add a story. Never rank people. Offer a different question or read the explanation if nobody knows. A fictional rehearsal might ask which tool would help a lost sleigh find north.
+- **Workshop.** One partner sees a short ribbon pattern, describes it aloud and the other taps large matching shapes in order. The room watches the wrapping appear on the TV. Swap roles for the next parcel. Solo play shows the pattern first and the buttons second. Replay slowly or reveal one shape at a time. No color-only puzzles or typing.
+- **Snowfield.** One helper calls high, middle or low from the pitcher's windup. A partner picks a lane and swings with one tap. Use a generous beat, a practice pitch and an untimed lane choice as assistance. Swap after each pitch. Solo gets both cues. The ball can be a simple TV animation. Nobody needs to steer a character, swing a phone or know the sport.
+
+### How to outsmart a Christmas villain
+
+**Recommended fictional pitch, awaiting the host's choice.** Inspector Ditto has found a way to finish Christmas ahead of schedule. His printing press has approved one present for absolutely everyone. “I've checked the list twice. It's the same line both times.” He'll accept only one instruction for the entire world.
+
+At the office the reader uses the lantern to expose the rule on the order. A pair compares the shipping label with two destinations. On the full route, someone in the room can recall the witness answer, the workshop pair spots the genuine seal and a well-timed swing stops the press for another look. Leave the clue cards visible. Let everyone indicate a choice on their phones and have the captain confirm after discussion. Which single instruction could give everybody a different gift? **“Send each person their own favorite thing.”** The press obeys. Ditto carefully files the resulting avalanche of different parcels under “Identical Instructions.”
+
+Make each reward change a choice, reveal information or provide help. On a miss, timeout or skip, give the indispensable clue with a funny explanation. Success adds an advantage such as eliminating a decoy early. After a wrong final choice, show its silly consequence, cross it out and let the room try again. Offer a guided finish even with no bonuses. Light every visited stop, show the team's discoveries returning to the village, send the sleigh over the rooftops and reprise the celebration. Offer fresh play or the lobby. No combat, individual scores or required perfect run.
+
+### Bringing the family into the story
+
+Privately give each participating contributor a recognizable first appearance and a later payoff. A character can warn the builders, an unlikely object can cause a mix-up, and an imagined power can reveal why the villain's plan fails. Spread the jokes across the opening, clues, challenges and ending. Let the people who recognize an idea explain it. Avoid embarrassing anyone or making one person's attendance essential. Keep a private list of appearances, missing ideas and adult approvals. Use original, fictional stand-ins everywhere public. See [content preparation](content.md) and the [proposed data boundary](architecture.md#phase-2-quest-proposal).
+
+### Creative choices for the host
+
+These alternatives are independent. The first column of ideas is the recommendation. Choose the premise and board before M9, the games before M10 and the private treatment before M11. Compare short examples together as in M7. Confirm actual adaptations privately.
+
+| Choice | Recommended and why | Alternative | Another possibility |
+| --- | --- | --- | --- |
+| Story and ending | Inspector Ditto's identical parcels give the whole room a word puzzle with a punchline. | Baron Bedtime has scheduled Christmas for yesterday. Rebuild the right sequence of bells to wake the village. | The Duchess of Fine Print demands an impossible receipt. Assemble proof that a gift can cost nothing. |
+| Winding map | A lit trail over the existing 3D square keeps the village visible and labels sharp. | A fold-out illustrated board fills the TV between visits to the square. | A miniature 3D railway winds around the tree, with more camera and performance work. |
+| Challenge set alongside trivia | Batting and paired wrapping alternate physical timing with talking and recall. | Hockey lanes and a shared logic grid favor planning. | Ice fishing and an odd-object mystery favor observation and gentler timing. |
+| Private story treatment | Recurring companions and useful objects let a joke pay off twice. | A traveling lost-and-found lets the room deduce what each object does. | Guest narrators introduce each challenge and reunite at the end. |

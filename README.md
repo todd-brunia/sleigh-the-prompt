@@ -10,9 +10,11 @@ The host [approved M7 after solo testing](docs/journey/m7.md#time-and-approval).
 
 [Read the story behind Sleigh the Prompt and follow the experiment’s scorecard](docs/journey/THE_STORY.md).
 
+[Phase 2 · The Great Christmas Quest](docs/backlog.md#phase-2-roadmap) is a proposal for a shared board-game adventure. The commands below run the existing village.
+
 ## Install the desktop preview
 
-The host [verified the local installation and approved M8](docs/journey/m8.md#my-local-validation-and-approval). Intel Mac packaging has automated evidence; Apple Silicon, Windows and remote release automation remain unverified. Signing and public launch are deferred.
+The host [verified the local installation and approved M8](docs/journey/m8.md#my-local-validation-and-approval). The [v0.9.2 prerelease](docs/journey/v0-9.md) includes three CI-built installers. Physical checks on other platforms, trusted signing and notarization remain open.
 
 Download the installer from the project owner's shared release link. On Mac choose **arm64** for Apple Silicon or **x64** for Intel, open the DMG and drag **Sleigh the Prompt** into Applications. On Windows choose **win-x64.exe** and follow the installer. No developer tools are required. Unsigned previews may trigger system warnings; public signed downloads are pending.
 
@@ -24,7 +26,7 @@ The TV lobby’s **About the app** button opens Holly’s story, credits, licens
 
 ## Host the village
 
-Use Node 24 and npm on the MacBook. Connect the TV and put the Mac and phones on the same trusted home network. From the repository root with nvm installed, run
+Use a clean checkout without private files for development and builds. Git-ignored files inside the project can still be served by the development server. Use Node 24 and npm on the MacBook. Connect the TV and put the Mac and phones on the same trusted home network. From the repository root with nvm installed, run
 
 ```sh
 nvm use

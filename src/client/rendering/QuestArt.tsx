@@ -86,18 +86,54 @@ function Sleigh() {
   )
 }
 
-const markers = [
+const shortMarkers = [
   [203, 540],
   [632, 380],
   [1240, 564],
   [1680, 360],
 ]
-const paths = [
+const shortPaths = [
   'M203 540C460 615 290 265 632 380',
   'M632 380C866 443 856 720 1240 564',
   'M1240 564C1433 477 1344 243 1680 360',
 ]
 export function LanternTrail({ q }: { q: QuestView }) {
+  const markers =
+    q.stops.length === 4
+      ? shortMarkers
+      : [
+          [194, 554],
+          [446, 336],
+          [710, 554],
+          [960, 336],
+          [1210, 554],
+          [1460, 336],
+          [1710, 554],
+        ]
+  const paths =
+    q.stops.length === 4
+      ? shortPaths
+      : markers.slice(1).map(([x, y], i) => {
+          const [a, b] = markers[i]
+          return (
+            'M' +
+            a +
+            ' ' +
+            b +
+            ' C' +
+            (a + 135) +
+            ' ' +
+            b +
+            ' ' +
+            (x - 135) +
+            ' ' +
+            y +
+            ' ' +
+            x +
+            ' ' +
+            y
+          )
+        })
   const complete = q.phase === 'complete'
   const [x, y] = markers[q.index]
   return (
@@ -157,6 +193,22 @@ export function LanternTrail({ q }: { q: QuestView }) {
                 <StructureIcon kind="lantern" />
               ) : id === 'sleigh' ? (
                 <Icon name="gift" />
+              ) : id === 'room' ? (
+                <text x="35" y="58" textAnchor="middle" fill="#ffe493">
+                  ?
+                </text>
+              ) : id === 'workshop' ? (
+                <path
+                  d="M35 3L65 35 35 67 5 35Z M35 3V67 M5 35H65"
+                  stroke="#ffe493"
+                  fill="none"
+                  strokeWidth="6"
+                />
+              ) : id === 'snowfield' ? (
+                <g fill="#ffe493">
+                  <circle cx="18" cy="17" r="13" />
+                  <path d="M10 60L52 8Q68 0 65 19L17 65Z" />
+                </g>
               ) : (
                 <path
                   d="M4 14H66V56H4ZM4 14L35 39 66 14"

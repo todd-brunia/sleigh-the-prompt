@@ -86,6 +86,9 @@ M2 grew an extra step when we made room for fourteen. I’ve listed that work as
 | [0.9 About](v0-9.md) · Host review pending | GPT-6.1 Terra / — | — | — | — | 0 | I asked Holly to tell the village’s origin, thank the people and tools behind it, show the licenses and invite ideas and contributions. Physical review remains pending; the 0.9.2 prerelease has three CI-built installers. |
 | [Phase 2 planning](phase-2-plan.md) · Plan approved | GPT-6 / — | Planning only | — | — | 0 | I supplied the vision and collected ideas. Codex reviewed the game and local inputs, checked privacy and proposed M9–M13. I approved the roadmap and architecture and authorized M9. |
 | [M9](m9.md) · Approved December 21, 2026 | GPT-6 / — | 20 min 17 s | — | — | 0 | I picked Ditto, the mix-up, the order puzzle and the trail. 79 Vitest checks, 15 production browser flows, two fourteen-seat timeouts and Intel Mac smoke passed. Holding the result kept the room together. |
+| [M10](m10.md) · Implemented, host review pending | GPT-6 / — | 3:47:45 elapsed including a gap | — | — | 0 | I picked trivia, paired wrapping and batting. 88 Vitest checks, 17 production Chrome flows, a fourteen-seat trip and the Intel Mac smoke passed. All fourteen got a featured job before dispatch. |
+
+My M10 implementation session ran from 10:27:35 to 14:15:20 CST on December 21, 2026 (3:47:45 wall time including tests and notes). There was a gap in observations from 10:39:32 to 14:09:37 while checks ran and the session paused. Active implementation time is unknown. Codex reported GPT-6. The variant, reasoning effort, tokens, credit consumption, start and end allowance readings and my own time were unavailable. I made two game selections before implementation and gave workspace directions during it. No gameplay corrections requested. Planning and manual validation are separate.
 
 My M9 implementation clock ran from 08:53:21 to 09:13:38 CST on December 21 after my four creative choices. It includes automated checks and notes. I have no separate effort, allowance, credit or human time readings. I reported a stuck character during my review and approved M9 after the reset correction.
 
@@ -136,6 +139,14 @@ I picked Inspector Ditto. He checked the list twice, found socks on both lines a
 Here’s why I wanted an end-to-end test. After five minutes, the simulated team had missed the goal. Twenty seconds later the old game would have sent everybody back to the lobby. This time all fourteen helpers still had a mystery to solve. They voted and got the sleigh in the air.
 
 What I haven’t learned yet is whether the person sitting on the couch without a phone will be the first one to figure it out. That’s a question for my playtest. I’ll make that call before we add any more stops.
+
+## Who gets to swing?
+
+I wanted three different skills on the same trip. I chose [Ask the Room, Workshop and Snowfield](m10.md). The first game gives somebody without a phone a chance to talk me out of my answer. In the second I might know the pattern and still need somebody else to tap it in. Then I get to call a pitch or swing at a snowball.
+
+I was wondering how far around the room we’d get with fourteen people. In the automated trip everybody had a featured job before the sleigh reached the office. That still leaves the question I care about most. When it’s somebody else’s turn, will I be watching the clock or yelling “Swing”?
+
+I asked Codex to keep the work visible in my open editor. We kept the running game and the build in a separate clean directory. That mattered when a rebuild interrupted the first TV reload check. The next rehearsal used the same server and client all the way through.
 
 ## Where I am today
 

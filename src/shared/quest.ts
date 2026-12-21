@@ -7,6 +7,7 @@ export type QuestPhase =
   | 'building'
   | 'rescue'
   | 'result'
+  | 'challenge'
   | 'office'
   | 'reader'
   | 'pair'
@@ -17,6 +18,12 @@ export type QuestAction =
   | {
       action:
         | 'start'
+        | 'family'
+        | 'hint'
+        | 'reveal'
+        | 'assist'
+        | 'swing'
+        | 'preview'
         | 'advance'
         | 'finish'
         | 'skip'
@@ -28,7 +35,10 @@ export type QuestAction =
         | 'showQR'
         | 'hideQR'
     }
-  | { action: 'check' | 'vote' | 'send'; choice: string }
+  | {
+      action: 'answer' | 'shape' | 'lane' | 'check' | 'vote' | 'send'
+      choice: string
+    }
 export interface Scope {
   run: number
   turn: number
@@ -43,7 +53,16 @@ export interface QuestView extends Scope {
   story: string
   instruction: string
   inventory: {
-    id: 'order' | 'lantern' | 'label' | 'seal' | 'rule' | 'wishes'
+    id:
+      | 'witness'
+      | 'ribbon'
+      | 'snowball'
+      | 'order'
+      | 'lantern'
+      | 'label'
+      | 'seal'
+      | 'rule'
+      | 'wishes'
     text: string
   }[]
   preview?: string
@@ -53,4 +72,16 @@ export interface QuestView extends Scope {
   choices: { id: string; text: string; eliminated?: boolean; votes?: number }[]
   votes: Partial<Record<HelperName, string>>
   next?: string
+  canPreview?: boolean
+  game?: {
+    state: 'intro' | 'play' | 'reveal'
+    progress: string
+    seconds?: number
+    jobs: string[]
+    cue?: string
+    hint?: string
+    ribbon?: string
+    beat?: string
+    assisted?: boolean
+  }
 }

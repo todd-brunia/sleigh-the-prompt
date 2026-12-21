@@ -220,3 +220,64 @@
 .trail-story div:last-child p + p {
   font-size: 0.9em;
 }
+.full-trail .sleigh-bag {
+  max-width: 15vw;
+  left: 2vw;
+  font-size: 0.76em;
+  top: 16vh;
+}
+.full-trail .desk-items {
+  font-size: 0.76em;
+}
+.full-trail .dispatch-desk:not(.activity) {
+  left: 8vw;
+  right: 8vw;
+}
+.activity .desk-choices {
+  grid-template-columns: repeat(3, 1fr);
+}
+.activity .desk-roles {
+  font-size: 1.32em;
+}
+.activity .desk-story p {
+  font-size: 1.25em;
+}
+.activity .desk-choices > div {
+  background: #ffedca;
+  color: #0b1d45;
+  font-size: 1.15em;
+}
+.wrap-strip,
+.pitch-track {
+  width: 90%;
+  position: relative;
+  padding: 0.22em;
+  font-size: 2.3em;
+  background: #901d42;
+  border-block: 0.08em solid #ffdc83;
+  letter-spacing: 0.1em;
+  color: #fff6db;
+}
+.pitch-track {
+  background: linear-gradient(90deg, #214679 74%, #10605c 74%);
+  text-shadow: 0 0.05em 0.1em #081637;
+}
+.pitch-track span {
+  position: absolute;
+  left: 84%;
+  top: 0.2em;
+}
+.pitch-track[data-beat='3'] span {
+  left: 4%;
+}
+.pitch-track[data-beat='2'] span {
+  left: 18%;
+}
+.pitch-track[data-beat='1'] span {
+  left: 31%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pitch-track span {
+    transition: left 0.65s ease-out;
+  }
+}

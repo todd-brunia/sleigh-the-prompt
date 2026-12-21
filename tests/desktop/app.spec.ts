@@ -4,7 +4,12 @@ import jsQR from 'jsqr'
 import { PNG } from 'pngjs'
 
 test('desktop serves bundled assets, joins phones, plays offline and releases its port', async ({ browser }, info) => {
-  const conflict = createServer()
+  // A browser retrying an earlier preview may contact the occupied port.
+  // End those requests so they cannot stall the restart check.
+  const conflict = createServer((_, response) => {
+    response.writeHead(503, { Connection: 'close' })
+    response.end()
+  })
   await new Promise<void>(resolve => conflict.listen(4173, '127.0.0.1', resolve))
   const executablePath = process.env.DESKTOP_EXECUTABLE
   const app = await electron.launch({
@@ -57,6 +62,19 @@ test('desktop serves bundled assets, joins phones, plays offline and releases it
       await a.getByRole('button', {name:/Start Christmas quest/}).tap()
       await expect(tv.locator('.lantern-trail')).toBeVisible()
       await expect(b.getByText('The One-Gift Mix-Up')).toBeVisible()
+      await a.getByRole('button', { name: 'Visit village square' }).tap()
+      for (const label of ['Gift rescue', 'Visit Ask the Room']) {
+        await a.locator('summary').tap()
+        a.once('dialog', d => d.accept())
+        await a.getByRole('button', { name: 'Skip task' }).tap()
+        await expect(a.locator('header, button').filter({ hasText: label }).first()).toBeVisible()
+      }
+      await a.getByRole('button', { name: 'Visit Ask the Room' }).tap()
+      await a.getByRole('button', { name: 'Draw a helper' }).tap()
+      await expect(tv.locator('.desk-story')).toContainText('Question 1 / 4')
+      const reader = (await tv.locator('.desk-roles').innerText()).includes('Holly') ? a : b
+      await reader.getByRole('button', { name: /No expert/ }).tap()
+      await expect(tv.locator('.desk-story')).toContainText('The witness explains.')
       await a.locator('summary').tap()
       a.once('dialog',d=>d.accept())
       await a.getByRole('button',{name:'Back to lobby'}).tap()
@@ -91,7 +109,10 @@ test('desktop serves bundled assets, joins phones, plays offline and releases it
     } finally { await phones.close() }
   } finally {
     await app.close()
-    await new Promise<void>(resolve => conflict.close(() => resolve()))
+    await new Promise<void>(resolve => {
+      conflict.close(() => resolve())
+      conflict.closeAllConnections()
+    })
   }
   await expect.poll(async () => {
     try { await fetch(origin); return false } catch { return true }

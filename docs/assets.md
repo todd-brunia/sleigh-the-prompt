@@ -49,3 +49,7 @@ The Starlight sparks, wave markers, gold stars and result transitions use origin
 ## M9 provenance
 
 The lantern trail, parcel sleigh and Inspector Ditto portrait are original inline SVG in `src/client/rendering/QuestArt.tsx`. They use project icons, CSS, system text and the existing Three.js village. The office and ending reuse the TV sound palette and Starlight treatment. No outside media, fonts or recordings were added. The project MIT license applies. The journal images `m9-map.png`, `m9-pair.png` and `m9-vote.png` are unedited production Chrome captures of fictional play without a QR or address.
+
+## M10 provenance
+
+The extended trail uses original inline SVG markers in `src/client/rendering/QuestArt.tsx`. Ribbon, pitch track, arrows and shapes use project CSS and system glyphs. The six fictional cards were written for this project. The journal images `m10-room.png`, `m10-workshop.png` and `m10-snowfield.png` are unedited local Chrome captures of the fictional production build, without a QR or address. No outside assets or new licenses.

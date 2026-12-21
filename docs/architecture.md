@@ -111,7 +111,7 @@ The packaging toolchain is pinned to Electron Builder 27.0.0-alpha.18 with its v
 
 ## Phase 2 quest proposal
 
-**Plan approved December 21, 2026.** The plan extends ADRs 02, 07, 18, 21–23 and 27. See [ADR 28](#m9--a-quest-around-the-existing-village-adr-28) for the implemented short route. Later stops and private packs remain future work. Keep one server, one roster, one simulation loop and one in-memory adventure. Server restart still loses the session. No save service, script interpreter, plug-in system or live AI.
+**Plan approved December 21, 2026.** The plan extends ADRs 02, 07, 18, 21–23 and 27. See [ADR 28](#m9--a-quest-around-the-existing-village-adr-28) for the implemented short route. See [ADR 29](#m10--private-role-cues-and-shared-challenges-adr-29) for the family challenges. Private packs remain future work. Keep one server, one roster, one simulation loop and one in-memory adventure. Server restart still loses the session. No save service, script interpreter, plug-in system or live AI.
 
 ### One owner for each decision
 
@@ -156,3 +156,15 @@ The server binds a run and turn to the socket’s intent. A new departure, phase
 Quest building and rescue share the normal placement transfer, patrol physics, frozen goal and clocks. The introduction previews both tasks so nothing interrupts the handoff. Skipping building empties the plan. A quest result clears the square and old return timer immediately. The exhaustive phase projection in `src/server/quest.ts` derives one inventory entry per reward ID from settled outcomes and revealed clues. The browser gets only current choices and visible results. Both partners share the label so there is no secret role channel to maintain. Replaying rotates the gift layout, clears the inventory and draws again. Exiting or losing the last seat clears the run.
 
 The map is a screen-space SVG over the live lobby camera. The playing camera, 20 Hz game loop and 15 Hz TV movement channel stay intact. The marker and takeoff use presentation-only CSS with a reduced-motion fallback. The short fictional quest needs no new server flag, storage, desktop permission, network service or private pack.
+
+## M10 · Private role cues and shared challenges (ADR 29)
+
+The captain’s full trip adds the three typed stops in `src/game/content/challenges.ts` between the M9 rescue result and dispatch. The original four entries still define the short trip. A nonempty shuffled deck marks the full trip. Replay reshuffles the public deck for that route. The strict schema checks unique card IDs, bounded strings, distinct choices and one of three answer IDs. Adding a fictional question changes data alone. An external private loader remains outside M10.
+
+`src/game/mechanics/challenges.ts` owns turns and settlement. The existing draw history spans trivia, both paired games and the office. Each paired invitation covers two jobs, with practice included in the first batting invitation. A swap reverses the jobs without charging another invitation. The original replacement pool persists across the swap. A replacement inherits progress and deadline. Roles collapse to one phone when necessary. Everyone passing reveals the result. Releasing every seat resets the run.
+
+The lobby supplies random draws and monotonic milliseconds. Input and ticks both check expiry before scoring. A partial wrap, hint, lane selection, replacement or assist advances the turn ID, invalidating duplicate intents. The timed swing opens three seconds after lane selection and lasts 2.5 seconds. Untimed mode removes the beat deadline. Waiting for a lane, captain-controlled introductions and reveals have no clock. No phone motion sensor or client clock decides a hit.
+
+The reliable public view contains only the current question and options, public progress, hints and earned discoveries. During play, the server excludes the active describer or caller socket from the common broadcast and gives it a copy with its cue. Recovery projects that same view only for the current binding. The reader has both jobs in solo mode. The TV uses CSS and the same public countdown. A previously seen cue cannot be recalled from someone’s memory. This remains a trusted LAN game.
+
+The witness’s first answer returns at dispatch. A signed statement flags the popular-gift decoy. The last genuine ribbon and its reverse distinguish the two labels, with a check on the true one after a successful wrap. The frozen press lets the captain preview one voted order without sending it. These benefits work alongside the original lantern and rescue deductions. Misses retain guidance and every route permits a guided celebration.

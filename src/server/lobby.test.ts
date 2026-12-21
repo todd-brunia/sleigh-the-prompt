@@ -764,3 +764,91 @@ test('replacing a live socket restores its quest reader and ignores the old tab'
   fresh.emit('quest', { ...stamp, action: 'light' })
   expect((await lit).quest?.story).toContain('Pip lit')
 })
+
+test('full quest binds answers, private ribbons and repeated inputs to the current socket', async () => {
+  const tv = await connect(true)
+  const a = await connect(false, true)
+  const b = await connect(false, true)
+  let state!: Lobby
+  const screens = new Map<Client, Lobby>()
+  for (const phone of [a, b, tv])
+    phone.on('lobby', (s) => screens.set(phone, s))
+  tv.on('lobby', (s) => (state = s))
+  let token: string | undefined
+  a.on('joined', (_, key) => (token = key))
+  a.emit('join', 'Holly')
+  await nextJoin(a)
+  b.emit('join', 'Pip')
+  await nextJoin(b)
+  await vi.waitFor(() => expect(state.players).toHaveLength(2))
+  const stamp = () => ({
+    run: state.quest?.run ?? state.departureId!,
+    turn: state.quest?.turn ?? 0,
+  })
+  const send = async (action: 'family' | 'advance' | 'skip') => {
+    const before = stamp()
+    a.emit('quest', { ...before, action })
+    await vi.waitFor(() =>
+      expect(state.quest?.turn).toBeGreaterThan(before.turn),
+    )
+  }
+  await send('family')
+  await send('advance')
+  await send('skip')
+  await send('skip')
+  await send('advance')
+  await send('advance')
+  expect(state.quest?.game?.state).toBe('play')
+  expect(JSON.stringify(state.quest)).not.toMatch(
+    /"answer"|"explanation"|"cards"|"target"/,
+  )
+  const reader = state.quest!.roles[0] === 'Holly' ? a : b
+  const coach = reader === a ? b : a
+  const before = stamp()
+  coach.emit('quest', { ...before, action: 'answer', choice: 'a' })
+  // A later message on the same socket proves the unauthorized answer was processed.
+  const changed = nextLobby(coach)
+  coach.emit('presence', false)
+  expect((await changed).quest?.turn).toEqual(before.turn)
+  coach.emit('presence', true)
+  await vi.waitFor(() => expect(state.online).toHaveLength(2))
+  reader.emit('quest', { ...before, action: 'answer', choice: 'a' })
+  await vi.waitFor(() => expect(state.quest?.game?.state).toBe('reveal'))
+  if (state.captain !== 'Holly') {
+    b.emit('presence', false)
+    await vi.waitFor(() => expect(state.captain).toBe('Holly'))
+    b.emit('presence', true)
+    await vi.waitFor(() => expect(state.online).toHaveLength(2))
+  }
+  await send('skip')
+  await send('advance')
+  await send('advance')
+  const [describer, wrapper] = state.quest!.roles.map((n) =>
+    n === 'Holly' ? a : b,
+  )
+  await vi.waitFor(() =>
+    expect(screens.get(describer)?.quest?.game?.cue).toBeTruthy(),
+  )
+  expect(state.quest?.game?.cue).toBeUndefined()
+  expect(screens.get(wrapper)?.quest?.game?.cue).toBeUndefined()
+  const cue = screens.get(describer)!.quest!.game!.cue!
+  const reconnect: Client = io(url, {
+    auth: { recover: true, token },
+    forceNew: true,
+    reconnection: false,
+  })
+  clients.push(reconnect)
+  const recovered = await nextLobby(reconnect)
+  expect(recovered.quest?.game?.cue).toBe(describer === a ? cue : undefined)
+  expect(recovered.quest?.turn).toBe(state.quest?.turn)
+  const shape = {
+    ...stamp(),
+    action: 'shape' as const,
+    choice: cue.split('  ')[0],
+  }
+  a.emit('quest', { ...stamp(), action: 'pass' })
+  for (let i = 0; i < 2; i++)
+    (wrapper === a ? reconnect : b).emit('quest', shape)
+  await vi.waitFor(() => expect(state.quest?.turn).toBe(shape.turn + 1))
+  expect(state.quest?.game?.ribbon).toBe(shape.choice[0] + ' ＿ ＿')
+}, 10000)

@@ -99,7 +99,8 @@ export const route = routeSchema.parse({
   ],
 })
 
-export type Stage = (typeof route.stages)[number]
+export type Stage =
+  (typeof route.stages)[number] | import('./challenges.ts').Stop
 export const destinations = [
   { id: 'star', text: '★ Star Lane · 8' },
   { id: 'moon', text: '☾ Moon Lane · 8' },

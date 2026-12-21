@@ -37,18 +37,19 @@ async function rehearse() {
     phone.emit('join', name)
     await expect.poll(() => lobby?.players.length).toBe(phones.size)
   }
+  const screens = new Map<HelperName, Lobby>()
+  for (const [name, phone] of phones)
+    phone.on('lobby', (state) => screens.set(name, state))
   const captain = phones.get('Holly')!
   const send = (action: QuestAction, name: HelperName = 'Holly') =>
-    phones
-      .get(name)!
-      .emit('quest', {
-        run: lobby.quest?.run ?? lobby.departureId!,
-        turn: lobby.quest?.turn ?? 0,
-        ...action,
-      })
+    phones.get(name)!.emit('quest', {
+      run: lobby.quest?.run ?? lobby.departureId!,
+      turn: lobby.quest?.turn ?? 0,
+      ...action,
+    })
   const wait = (phase: QuestPhase, timeout = 5000) =>
     expect.poll(() => lobby.quest?.phase, { timeout }).toBe(phase)
-  send({ action: 'start' })
+  send({ action: 'family' })
   await wait('departure')
   await expect(tv.locator('.lantern-trail')).toBeVisible()
   await tv.waitForTimeout(1200)
@@ -116,6 +117,52 @@ async function rehearse() {
   await tv.reload()
   await expect(tv.locator('.quest-tv')).toContainText('Time!')
   send({ action: 'advance' })
+  await wait('challenge')
+  const featured = new Set<HelperName>()
+  const act = async (action: QuestAction, name?: HelperName) => {
+    const before = lobby.quest!.turn
+    send(action, name)
+    await expect
+      .poll(() => lobby.quest!.turn, { intervals: [30, 60, 120] })
+      .toBeGreaterThan(before)
+  }
+  while (lobby.quest?.phase === 'challenge') {
+    const q = lobby.quest
+    const game = q.game!
+    if (game.state !== 'play') {
+      await act({ action: 'advance' })
+      continue
+    }
+    q.roles.forEach((n) => featured.add(n))
+    const [reader, player] = q.roles
+    if (q.index === 3) {
+      await act({ action: 'answer', choice: 'a' }, reader)
+      continue
+    }
+    expect(player).toBeDefined()
+    await expect.poll(() => screens.get(reader)?.quest?.turn).toBe(q.turn)
+    const cue = screens.get(reader)!.quest!.game!.cue!
+    expect(cue).toBeTruthy()
+    for (const [name, screen] of screens)
+      if (name !== reader && screen.quest?.turn === q.turn)
+        expect(screen.quest.game?.cue).toBeUndefined()
+    if (q.index === 4) {
+      for (const choice of cue.split('  '))
+        await act({ action: 'shape', choice }, player)
+    } else {
+      await act({ action: 'lane', choice: cue }, player)
+      await expect
+        .poll(() => lobby.quest?.game?.beat, { intervals: [200] })
+        .toBe('NOW')
+      await act({ action: 'swing' }, player)
+    }
+  }
+  expect(featured.size).toBe(14)
+  expect(lobby.quest?.results).toMatchObject({
+    workshop: 'success',
+    snowfield: 'success',
+  })
+  console.log('All 14 featured before dispatch. Wrapping and batting passed.')
   await wait('office')
   send({ action: 'advance' })
   await wait('reader')

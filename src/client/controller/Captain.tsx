@@ -9,7 +9,7 @@ export function Captain({
   lobby,
   command,
 }: {
-  startQuest: () => void
+  startQuest: (full: boolean) => void
   scenario: Adventure
   choices: ScenarioChoice[]
   selectScenario: (id: string) => void
@@ -40,9 +40,10 @@ export function Captain({
   if (!lobby.build && !mission && !exploring)
     return (
       <div className="captain-panel captain-buttons">
-        <button className="start-quest" onClick={startQuest}>
-          ✦ Start Christmas quest
+        <button className="start-quest" onClick={() => startQuest(true)}>
+          ✦ Start Christmas quest · 15–25 min
         </button>
+        <button onClick={() => startQuest(false)}>Short quest · 4 stops</button>
         {choices.length > 1 && (
           <label className="story-picker">
             Adventure

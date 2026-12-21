@@ -65,3 +65,69 @@
   position: relative;
   z-index: 1;
 }
+.playing-stop h1 {
+  font-size: 1.55rem;
+}
+.playing-stop p,
+.playing-stop .office-actions p {
+  margin: 0.2em auto;
+}
+.playing-stop .office-actions {
+  gap: 0.42rem;
+}
+.playing-stop .office-actions button {
+  justify-content: center;
+  padding: 0.35em;
+  min-height: 44px;
+}
+.quick-help {
+  display: flex;
+  width: 100%;
+  gap: 0.5em;
+}
+.quick-help button {
+  flex: 1;
+}
+.quick-help button:last-child:nth-child(2) {
+  flex: 2;
+}
+.secret-cue,
+.phone-beat,
+.phone-ribbon {
+  font-size: 1.35em;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 0.4em 0.6em;
+  background: #081738;
+  color: #ffdc83;
+  border-radius: 0.5em;
+}
+.phone-beat {
+  font-size: 1.9em;
+}
+.playing-stop .office-actions button.swing {
+  min-height: 80px;
+  font-size: 1.8em;
+}
+
+@media (max-height: 660px) {
+  .phone.quest-phone:has(.playing-stop) {
+    padding-block: 4px;
+  }
+  .playing-stop > strong {
+    margin-bottom: 0;
+  }
+  .playing-stop .office-actions {
+    gap: 5px;
+    margin: 4px auto;
+  }
+  .playing-stop p {
+    line-height: 1.2;
+  }
+  .playing-stop .office-actions > p {
+    margin: 0;
+  }
+  .playing-stop > h1 {
+    font-size: 1.4rem;
+  }
+}

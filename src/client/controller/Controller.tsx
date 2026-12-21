@@ -259,7 +259,9 @@ export function Controller() {
             {captain && !quest && (
               <Captain
                 scenario={scenario}
-                startQuest={() => questAction({ action: 'start' })}
+                startQuest={(full) =>
+                  questAction({ action: full ? 'family' : 'start' })
+                }
                 choices={choices}
                 selectScenario={selectScenario}
                 key={lobby.build ? 'building-captain' : 'captain'}

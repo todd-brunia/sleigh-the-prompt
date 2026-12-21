@@ -88,7 +88,7 @@ The captain starts from the phone. Each stop shows a brief line of story, the se
 
 The captain starts **The One-Gift Mix-Up** from a separate lobby button. One sleigh follows the host’s chosen lantern trail over the village. The group receives a pocket lantern even with an empty board. Any confirmed defense upgrades it to a bright lantern and rules out sending every gift to one house. Saving every gift also preserves a seal that rules out copying the first wish. Either way the torn label points to door 8 on Star Lane.
 
-The reader reveals the difference between one instruction and one gift. Both detectives tap an address. One phone can do the job alone. A miss or pass still uncovers two different wishes at the same house. The room can debate the orders and every phone can vote. The captain selects and sends an order, with a chance to try again after a mistake. Holly can finish the puzzle on request. The team celebrates together, then replays or returns to the lobby. The short route has three special invitations before passes or replacements. The longer route and private material await their own milestones.
+The reader reveals the difference between one instruction and one gift. Both detectives tap an address. One phone can do the job alone. A miss or pass still uncovers two different wishes at the same house. The room can debate the orders and every phone can vote. The captain selects and sends an order, with a chance to try again after a mistake. Holly can finish the puzzle on request. The team celebrates together, then replays or returns to the lobby. The short route has three special invitations before passes or replacements. M10 extends the trip with fictional challenges. Private contributions await M11.
 
 ### Giving everyone a turn
 
@@ -101,6 +101,18 @@ Let anyone pass without explanation or penalty. A pass counts as an invitation. 
 - **Ask the room.** Show the topic and ask the selected helper to find somebody who knows it. The expert can talk through the answer without joining or owning a phone. The TV shows a question and three symbol-labelled choices. Only the selected phone locks one in. Allow discussion before a gentle hint, then reveal a short explanation and a useful story clue even on a miss. Another expert can disagree or add a story. Never rank people. Offer a different question or read the explanation if nobody knows. A fictional rehearsal might ask which tool would help a lost sleigh find north.
 - **Workshop.** One partner sees a short ribbon pattern, describes it aloud and the other taps large matching shapes in order. The room watches the wrapping appear on the TV. Swap roles for the next parcel. Solo play shows the pattern first and the buttons second. Replay slowly or reveal one shape at a time. No color-only puzzles or typing.
 - **Snowfield.** One helper calls high, middle or low from the pitcher's windup. A partner picks a lane and swings with one tap. Use a generous beat, a practice pitch and an untimed lane choice as assistance. Swap after each pitch. Solo gets both cues. The ball can be a simple TV animation. Nobody needs to steer a character, swing a phone or know the sport.
+
+### M10 playtest rules
+
+**Start Christmas quest** takes the full route. **Short quest** keeps the M9 trip. The host selected three different skills and a coaching job for each. The 15–25 minute target includes introductions, discussion, decisions and cheering. The captain can keep moving after each reveal.
+
+| Stop | What to do | What reaches the office |
+| --- | --- | --- |
+| Ask the Room | Four of six shuffled questions. Draw a helper each time. Allow 40 seconds per question, with a hint after 18 seconds or on request. Ask a guest before locking in. | The witness leaves a note under the first answer. A correct answer earns a signed warning on order A. |
+| Workshop | Three pairs take two parcels apiece, with 32 seconds each. Swap jobs. Echo three, four or five shapes. Solo can check the ribbon again. A wrapper can ask for the next shape. | The final ribbon identifies the real seal. One successful parcel marks the matching address. |
+| Snowfield | One practice pitch, then three pairs take two pitches apiece. Call the lane, choose it, count down together and tap Swing. Untimed assistance still asks for a lane. | One hit after practice freezes the press for a single order preview. Otherwise Holly reminds everyone to test both wishes. |
+
+Each stop gives its clue after a miss or skip. A captain skip ends the whole stop, while a pass offers the current job to another helper. Short screens can scroll to reach secondary controls. The room can give advice throughout the adventure.
 
 ### How to outsmart a Christmas villain
 
@@ -116,7 +128,7 @@ Privately give each participating contributor a recognizable first appearance an
 
 ### Creative choices for the host
 
-The host chose the first story, Inspector Ditto, one clever order and the first board for M9. The challenge set and private treatment still need separate decisions. Compare short examples together as in M7. Confirm actual adaptations privately.
+The host chose the first story, Inspector Ditto, one clever order and the first board for M9. For M10 the host chose Ask the Room, paired wrapping and cooperative batting. Private treatment still needs separate review. Compare short examples together as in M7. Confirm actual adaptations privately.
 
 | Choice | Recommended and why | Alternative | Another possibility |
 | --- | --- | --- | --- |

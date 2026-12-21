@@ -2,7 +2,7 @@
 
 ## Phase 2 roadmap
 
-**December 21, 2026 · Roadmap and architecture approved.** The host authorized M9 and selected the story, villain, ending and map. [M9 implementation](#m9-implementation-and-review) was approved by the host on December 21. M10 has not started. See [design and creative options](game-design.md#phase-2--the-great-christmas-quest), [technical plan](architecture.md#phase-2-quest-proposal) and [planning evidence](journey/phase-2-plan.md).
+**December 21, 2026 · Roadmap and architecture approved.** The host authorized M9 and selected the story, villain, ending and map. [M9 implementation](#m9-implementation-and-review) was approved by the host on December 21. The host selected the M10 games and authorized implementation. [M10](#m10-implementation-and-review) awaits host validation and approval. See [design and creative options](game-design.md#phase-2--the-great-christmas-quest), [technical plan](architecture.md#phase-2-quest-proposal) and [planning evidence](journey/phase-2-plan.md).
 
 Protect the installed M8 game and [v0.9.2 prerelease](desktop.md#release-automation). Keep the installers, tags and matching builds intact. Develop in a separate clean worktree without local inputs. Save a matched server and client at each approved stop. One fresh session per authorized milestone. Record results, stop for human validation and wait for explicit approval before the next session. Roadmap agreement does not authorize all five builds.
 
@@ -61,6 +61,20 @@ Run Node 24 clean install, build, Vitest and production Playwright. Inspect fict
 | Private files appear in development serving or packaged output | Use a clean isolated tree and synthetic test data. Inspect actual bundles. Stop distribution on any match. |
 | Calendar, Codex allowance or packaging tool changes consume rehearsal time | Check remaining time at each approval. Keep the frozen desktop available. Defer new platform work and optional content. |
 
+## M10 implementation and review
+
+I selected **Ask the Room, Workshop and Snowfield batting** for knowledge, communication and timing. The seven-stop trip uses fictional cards. The captain can also start the original four-stop quest. [Journal and captures](journey/m10.md) · [Host validation](testing.md#m10-host-review)
+
+| Check | Evidence on December 21, 2026 |
+| --- | --- |
+| Build and mechanics | Node 24.18.0, npm ci, strict build, two public scenarios, desktop bundle and 88 Vitest checks passed. Six cards validate as data. Tests cover invalid cards, unauthorized and duplicate submissions, hint and reveal, passes, incorrect answers, role swaps, replacement, practice, assistance, deadline races, preview, skipping and a guided finish. Every group size from one to fourteen reached dispatch with every new turn timed out and an invitation gap of at most one. |
+| Touch and TV | All 17 production Chrome flows passed. Solo and pair runs used 320 × 568 phones, skipped the village timers, tried changed answers, role cues, help, practice, preview, celebration, replay and exit. Existing checks covered M9, exploration, standalone adventures, Help, recovery, captain transfer and reset. Reviewed fictional 1080p and phone captures. |
+| Fourteen seats | A real 42-gift rescue timed out after 300.26 seconds. After 21.5 more seconds and TV reload the group played all challenges, voted, celebrated, replayed and exited. All fourteen had featured jobs before dispatch. Light graphics with concurrent tests averaged 50.9 FPS over 30 moving samples, low 6.9 with three below 30. Isolated repeat averaged 60.0, low 59.9. These brief samples cannot establish sustained TV performance. |
+| Privacy and desktop | Code on local main at my request. Clean separate build tree without local inputs. Checked Git history for the ignored input path, staged paths, production inventory, browser bundles and ASAR. The unpacked Intel Mac smoke passed QR, two phones, trivia reveal, rescue, movement, fullscreen, shutdown and restart after a test listener cleanup fix. No installer, installation, tag or upload. M9 rollback built from `b52bf49` and passed both original Chrome quest tests. The TV chunk still triggers Vite’s size warning at 948 kB before compression. |
+| Session | GPT-6, 3:47:45 elapsed including a long gap. Active time, effort, human time and usage unavailable. No gameplay corrections requested. [Scorecard](journey/THE_STORY.md#my-scorecard). |
+
+**Host validation and approval pending.** I need to time departure through celebration against 15–25 minutes, measure downtime, try non-player advice and judge fun and accessibility. Real devices, Wi-Fi recovery, HDMI, couch readability and sustained performance remain open. Small screens can scroll. Apple Silicon and Windows were not exercised for M10. No private pack or M11 work. Stop here for host review.
+
 ## M9 implementation and review
 
 I chose The One-Gift Mix-Up, Inspector Ditto, one clever order and the live village lantern trail. I can start the short route from the captain’s phone, keep my defenses into rescue, use the shared clues at dispatch, celebrate and replay. [Journal and captures](journey/m9.md) · [Manual validation](testing.md#m9-host-review).
@@ -75,7 +89,7 @@ I chose The One-Gift Mix-Up, Inspector Ditto, one clever order and the live vill
 
 **Session.** GPT-6, 20 min 17 s after four creative decisions. No corrective prompts. Model variant, effort, usage, credit consumption and human time unknown. [Scorecard](journey/THE_STORY.md#my-scorecard).
 
-**Host approved M9 on December 21, 2026.** The host reported a stuck character and a TV reset that failed during the quest. The corrected reset ends the round, clears every seat and returns controllers to character selection after confirmation. A production Chrome check covered cancel, confirm and reclaiming the same character after reload. The host approved after the correction. No separate physical retest results were reported. This is a short route with three initial featured invitations, one fixed puzzle and an in-memory session. Actual phone Wi-Fi and lock recovery, sustained TV performance, HDMI audio, couch readability, pacing, enjoyment and rollback timing are open. Apple Silicon and Windows were not tested for M9. M10 requires a fresh session after M9 approval and game selection.
+**Host approved M9 on December 21, 2026.** The host reported a stuck character and a TV reset that failed during the quest. The corrected reset ends the round, clears every seat and returns controllers to character selection after confirmation. A production Chrome check covered cancel, confirm and reclaiming the same character after reload. The host approved after the correction. No separate physical retest results were reported. This is a short route with three initial featured invitations, one fixed puzzle and an in-memory session. Actual phone Wi-Fi and lock recovery, sustained TV performance, HDMI audio, couch readability, pacing, enjoyment and rollback timing are open. Apple Silicon and Windows were not tested for M9. M10 began in a fresh session after M9 approval and game selection.
 
 ## Phase 1 delivery record
 

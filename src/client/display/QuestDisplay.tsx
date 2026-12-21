@@ -15,7 +15,10 @@ export function QuestDisplay({
 }) {
   const { phase } = q
   const end = phase === 'complete'
-  const office = ['reader', 'pair', 'vote'].includes(phase)
+  const game = q.game
+  const office =
+    (game && game.state !== 'intro') ||
+    ['reader', 'pair', 'vote'].includes(phase)
   const next = q.stops[q.index + 1]
   const captainLine = captain
     ? 'Captain ' +
@@ -27,7 +30,7 @@ export function QuestDisplay({
     return (
       <div className="trail-progress">
         <b>
-          {q.index + 1} / 4 · {q.stops[q.index].name}
+          {q.index + 1} / {q.stops.length} · {q.stops[q.index].name}
         </b>
         {phase === 'building'
           ? 'Next • Gift rescue'
@@ -39,7 +42,11 @@ export function QuestDisplay({
 
   return (
     <section
-      className={'quest-tv' + (end ? ' finale' : '')}
+      className={
+        'quest-tv' +
+        (q.stops.length > 4 ? ' full-trail' : '') +
+        (end ? ' finale' : '')
+      }
       aria-label="Christmas quest"
     >
       <div className="quest-title">
@@ -51,9 +58,14 @@ export function QuestDisplay({
           <LanternTrail q={q} />
           <div className="sleigh-bag">
             <b>In the sleigh</b>
-            {q.inventory.slice(0, end ? 3 : 4).map((item) => (
-              <span key={item.id}>{item.text}</span>
-            ))}
+            {q.inventory
+              .slice(
+                q.stops.length > 4 ? -2 : 0,
+                q.stops.length > 4 ? undefined : end ? 3 : 4,
+              )
+              .map((item) => (
+                <span key={item.id}>{item.text}</span>
+              ))}
           </div>
           <div className="trail-story">
             <Inspector />
@@ -92,33 +104,50 @@ export function QuestDisplay({
           )}
         </>
       ) : (
-        <div className="dispatch-desk">
+        <div className={'dispatch-desk' + (game ? ' activity' : '')}>
           <div className="desk-story">
             <Inspector />
             <div>
               <b>
-                Dispatch office ·{' '}
-                {phase === 'reader' ? 1 : phase === 'pair' ? 2 : 3} / 3
+                {game
+                  ? q.stops[q.index].name +
+                    ' · ' +
+                    game.progress +
+                    (game.seconds !== undefined
+                      ? ' · ' + game.seconds + 's'
+                      : '')
+                  : 'Dispatch office · ' +
+                    (phase === 'reader' ? 1 : phase === 'pair' ? 2 : 3) +
+                    ' / 3'}
               </b>
               <p>{q.story}</p>
             </div>
           </div>
-          <div className="desk-items">
-            {q.inventory
-              .slice(1)
-              .filter((item) => item.id !== 'wishes')
-              .map((item) => (
-                <span key={item.id}>{item.text}</span>
-              ))}
-          </div>
+          {!game && (
+            <div className="desk-items">
+              {q.inventory
+                .slice(1)
+                .filter((item) => item.id !== 'wishes')
+                .map((item) => (
+                  <span key={item.id}>{item.text}</span>
+                ))}
+            </div>
+          )}
           {q.roles.length > 0 && (
             <div className="desk-roles">
-              {q.roles.map((n) => (
+              {q.roles.map((n, i) => (
                 <span key={n}>
                   <Badge helper={helpers.find((h) => h.name === n)!} />
-                  {n} {q.checked.includes(n) ? '✓' : ''}
+                  {n} {game?.jobs[i]} {q.checked.includes(n) ? '✓' : ''}
                 </span>
               ))}
+            </div>
+          )}
+          {game?.ribbon && <div className="wrap-strip">{game.ribbon}</div>}
+          {game?.beat && (
+            <div className="pitch-track" data-beat={game.beat}>
+              <span>❄</span>
+              <b>{game.beat}</b>
             </div>
           )}
           <strong>{q.instruction}</strong>
@@ -139,7 +168,8 @@ export function QuestDisplay({
               ))}
             </div>
           )}
-          <b>{captainLine}</b>
+          {game?.hint && <b>Hint • {game.hint}</b>}
+          {game?.state !== 'play' && <b>{captainLine}</b>}
         </div>
       )}
     </section>

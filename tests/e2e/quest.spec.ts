@@ -29,7 +29,7 @@ test('one touch phone takes the lantern trail to a clever order, replay and assi
     await page.goto('/')
     await a.goto(baseURL + '/controller')
     await tap(/Holly/)
-    await tap(/Start Christmas quest/)
+    await tap(/Short quest/)
     await expect(page.locator('.lantern-trail')).toBeVisible()
     await expect(page.getByText('Start rescue')).toHaveCount(0)
     await capture('map')
@@ -137,8 +137,7 @@ test('a new captain draws an awake reader and both detectives check the label', 
       p.on('dialog', (d) => d.accept())
       await p.goto(baseURL + '/controller')
       await p.getByRole('button', { name: i ? /Pip/ : /Holly/ }).tap()
-      if (!i)
-        await p.getByRole('button', { name: /Start Christmas quest/ }).tap()
+      if (!i) await p.getByRole('button', { name: /Short quest/ }).tap()
     }
     await hide(true)
     await tap('Visit village square')

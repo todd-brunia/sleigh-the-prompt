@@ -14,7 +14,14 @@ import type {
   Scope,
 } from '../../shared/quest.ts'
 
+import { stops, type Card } from '../content/challenges.ts'
+import { introduce, type Challenge } from './challenges.ts'
+
 export interface Quest extends Scope {
+  cards: Card[]
+  game?: Challenge
+  ribbon?: string
+  previewed?: boolean
   phase: QuestPhase
   results: Partial<Record<Stage['id'], Outcome>>
   history: Invitations
@@ -29,8 +36,9 @@ export interface Quest extends Scope {
   lit: boolean
 }
 
-export function depart(run: number): Quest {
+export function depart(run: number, cards: Card[] = []): Quest {
   return {
+    cards,
     run,
     turn: 1,
     phase: 'departure',
@@ -196,7 +204,7 @@ export function playOffice(
       case 'intro':
         return step(q, 'building')
       case 'result':
-        return step(q, 'office')
+        return q.cards.length ? introduce(q, stops[0]) : step(q, 'office')
       case 'office':
         return assign(q, 'reader', awake, roll)
       case 'reader':
@@ -231,6 +239,23 @@ export function playOffice(
       return checked({ ...q, checks: { ...q.checks, [actor]: intent.choice } })
   }
   if (q.phase === 'vote') {
+    if (
+      captain &&
+      intent.action === 'preview' &&
+      q.results.snowfield === 'success' &&
+      !q.previewed
+    ) {
+      const choice = orders.find((o) => o.id === q.votes[actor])
+      if (!choice) return q
+      return step(q, 'vote', {
+        previewed: true,
+        feedback:
+          'Preview ' +
+          choice.id.toUpperCase() +
+          ' • ' +
+          (choice.miss || 'Two different parcels for door 8!'),
+      })
+    }
     if (captain && intent.action === 'guide') return celebrate(q, true)
     if (intent.action !== 'vote' && intent.action !== 'send') return q
     const order = orders.find((o) => o.id === intent.choice)

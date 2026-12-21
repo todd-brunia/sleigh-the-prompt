@@ -1,3 +1,11 @@
+import { deck } from '../game/content/challenges.ts'
+import {
+  expireChallenge,
+  playChallenge,
+  reconcileChallenge,
+  shuffled,
+} from '../game/mechanics/challenges.ts'
+import { privateCue } from './challenges.ts'
 import { route } from '../game/content/quest.ts'
 import {
   closeBuild,
@@ -119,7 +127,7 @@ export function attachLobby(
       !quest && !plan && !round && !exploring && briefingPage === undefined
         ? departureId
         : undefined,
-    quest: quest && questView(quest),
+    quest: quest && questView(quest, performance.now()),
     players: [...seats.keys()],
     online: activeNames(),
     captain,
@@ -148,11 +156,22 @@ export function attachLobby(
         activeNames().filter((n) => !asleep(n)),
         Math.random(),
       )
+    if (quest?.game)
+      quest = reconcileChallenge(
+        expireChallenge(quest, performance.now()),
+        activeNames(),
+        Math.random,
+      )
     const state = snapshot()
     const key = JSON.stringify(state)
     if (key === lastState) return
     lastState = key
-    io.emit('lobby', state)
+    const reader = quest?.roles[0]
+    const socketId = reader && seats.get(reader)?.socketId
+    if (quest?.game && reader && socketId && !asleep(reader)) {
+      io.except(socketId).emit('lobby', state)
+      io.to(socketId).emit('lobby', privateCue(state, quest, reader))
+    } else io.emit('lobby', state)
   }
 
   function reset(mode: 'map' | 'lobby' | 'explore' | 'build' | 'rescue') {
@@ -252,6 +271,7 @@ export function attachLobby(
       else publish()
       return
     }
+    if (quest?.game?.deadline !== undefined) return publish()
     if (!exploring && !round) return
     if (round?.returnAt !== undefined) {
       if (now >= round.returnAt) reset('lobby')
@@ -333,7 +353,11 @@ export function attachLobby(
         socket.emit('joined', seat.name, seat.token)
       } else socket.emit('sessionEnded')
     }
-    socket.emit('lobby', snapshot())
+    const initial = snapshot()
+    socket.emit(
+      'lobby',
+      quest && seat?.active ? privateCue(initial, quest, seat.name) : initial,
+    )
 
     const canHost = () =>
       display === true || (current()?.active && seat?.name === captain)
@@ -438,7 +462,7 @@ export function attachLobby(
       if (!quest) {
         if (
           !host ||
-          intent.action !== 'start' ||
+          (intent.action !== 'start' && intent.action !== 'family') ||
           intent.run !== departureId ||
           intent.turn !== 0 ||
           exploring ||
@@ -448,7 +472,10 @@ export function attachLobby(
           !scenarios.some((s) => s.id === route.scenario)
         )
           return
-        quest = depart(departureId)
+        quest = depart(
+          departureId,
+          intent.action === 'family' ? shuffled(deck, Math.random) : [],
+        )
         selectScenario(route.scenario)
         return reset('map')
       }
@@ -456,6 +483,11 @@ export function attachLobby(
       const now = performance.now()
       if (plan && now >= plan.deadline) return launch()
       if (round && now >= round.deadline) return settle('timeout')
+      const expired = expireChallenge(quest, now)
+      if (expired !== quest) {
+        quest = expired
+        return publish()
+      }
       if (host) {
         switch (intent.action) {
           case 'showQR':
@@ -467,7 +499,10 @@ export function attachLobby(
           case 'replay':
             if (quest.phase !== 'complete') return
             replay++
-            quest = depart(++departureId)
+            quest = depart(
+              ++departureId,
+              quest.cards.length ? shuffled(deck, Math.random) : [],
+            )
             return reset('map')
           case 'finish':
             if (plan) launch()
@@ -479,14 +514,24 @@ export function attachLobby(
         }
       }
       if (plan || round) return
-      const next = playOffice(
-        quest,
-        owned.name,
-        host,
-        intent,
-        activeNames(),
-        Math.random(),
-      )
+      const next = quest.game
+        ? playChallenge(
+            quest,
+            owned.name,
+            host,
+            intent,
+            activeNames(),
+            now,
+            Math.random,
+          )
+        : playOffice(
+            quest,
+            owned.name,
+            host,
+            intent,
+            activeNames(),
+            Math.random(),
+          )
       if (next === quest) return
       if (next.turn !== quest.turn) invite = false
       quest = next

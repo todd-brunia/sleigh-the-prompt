@@ -7,18 +7,31 @@ Use Node 24 and a local installation of Google Chrome. Run `npm ci` from a clean
 - `npm run test:e2e` starts an isolated development lobby on loopback port 5179. Run `TEST_PREVIEW=1 npm run test:e2e` after building to check the production files. The tests use Chrome at 1080p and touch-enabled phone pages. They check WebGL animation, fullscreen, the optional overlay, decoding a rendered QR, fourteen identities, label spacing at each count, a waiting fifteenth phone, slot reuse and the absence of TV renderer requests on phones.
 - Inspect the PNGs in test-results after each run. The test QR targets loopback. A real scan from a second device needs the LAN server.
 
+## M10 host review
+
+From the clean M10 build directory, run `PORT=4200 npm run preview`. Use the printed TV URL and its QR on trusted Wi-Fi. Keep any checkout containing local submissions away from the server. Use only fictional cards. Leave this server and its built client unchanged for the whole run.
+
+1. Try a muted 1080p TV and at least two phones. Invite someone without a phone. Start a stopwatch at **Start Christmas quest**. Confirm seven stops and read the first instructions from the couch. Build a defense and play the rescue. Check the defense carries over and the result waits.
+2. Visit **Ask the Room**. Ask a guest for advice. Tap one choice, change it after hearing their reasoning and lock it in. Confirm other phones cannot answer. Try **Pass**, **Hint**, **No expert? Reveal**, a miss and a timeout across runs. Check the witness statement appears even after failure.
+3. In **Workshop**, only the describer should see the full pattern. Have the room repeat it as the wrapper taps. Swap roles. Lock one phone or try Wi-Fi recovery, then resume the same tab. Check the captain can change, the timer continues and a replacement keeps the role. Try **Show one at a time** and solo **Hide & wrap**.
+4. At **Snowfield**, use the practice pitch. Call the lane aloud. Have the room count down while the batter taps the lane and swings on **NOW**. Try early, late and **Untimed swing**. Land one hit after practice to get an order preview.
+5. At dispatch check the witness note and seal. Vote, try the preview if earned and change the vote before sending. Stop timing at **Christmas saved!** Record headcount, elapsed minutes against 15–25, longest wait without a role, whether a guest changed an answer, confusing instructions, timing on Wi-Fi, enjoyment and any scrolling. Note sustained TV performance and HDMI sound separately.
+6. Replay solo. Use **Captain → Skip task** at each stop, pass both office jobs and try **Guided finish**. Verify fresh clues on replay, exit, **Short quest**, both standalone adventures and exploration. Stop for host approval before any private adaptation.
+
+The production Chrome tests use 320 × 568 touch controllers and skip village timers for the family challenge checks. Use `node tests/quest-soak.ts --light` for the real-clock fourteen-seat trip described below. These tests do not measure conversation or family play time.
+
 ## M9 host review
 
 Allow 10–20 minutes for the short route and a quick replay. Use the [browser host](../README.md#host-the-village) from the clean M9 worktree. Use a separate port with `PORT=4199 npm run preview` and the newly printed TV URL. Keep the installed desktop and v0.9.2 installers intact.
 
-1. On the target TV try 1080p, fullscreen and muted. Scan the QR with one phone. From here, use only phones for game controls. Tap **Start Christmas quest**. From the couch, identify the current and next stop. Read Ditto’s problem aloud. Does someone without a phone know what to watch for?
+1. On the target TV try 1080p, fullscreen and muted. Scan the QR with one phone. From here, use only phones for game controls. Tap **Start Christmas quest** in M9 or **Short quest** in M10. From the couch, identify the current and next stop. Read Ditto’s problem aloud. Does someone without a phone know what to watch for?
 2. Visit the square. Start the clock, build a barrier at 6 and use **Captain → Finish building**. Check that a patrol turns back, the lantern is bright and the target is three gifts per starter. Deliver all three waves or let time run out. Help should keep the helper safe and resume should need a fresh drag.
 3. Try **Captain → Show QR on TV**. Have a second phone join during rescue. Check the target stays fixed. Lock the captain’s phone and check the other phone takes over. Reopen the same tab within two minutes. Try a real Wi-Fi interruption. The old captain should return as a teammate.
 4. Wait more than 20 seconds at the result. From the phone, visit dispatch, draw a reader and light the lantern. Have the room explain the rule and match the address. Try **Pass** or lock one detective’s phone. Check that nobody waits for a missing player. Vote differently, let the captain send a wrong order and watch it disappear from the phones. Discuss and solve it. Verify the flight, last joke and replay options.
 5. Replay with a blank order. Skip building and rescue, pass the roles and try **Guided finish**. Confirm **Back to lobby**. Try Save Christmas, Cookie Caper and Explore village again. Check for leftover controls or clues. End by releasing every seat.
 6. Record player count, time, readability, enjoyment, audio with HDMI, reconnect behavior and sustained FPS at `/?perf`. Repeat with `/?light&perf` if necessary. Stop the preview with Control-C. For rollback launch the preserved desktop and scan its fresh QR. A different server starts a fresh group.
 
-After building, `node tests/quest-soak.ts` launches its own loopback server and Chrome at 1080p. Fourteen simulated seats build, move during a short frame sample, wait for the real five-minute deadline, reload after 21.5 seconds, check the label, vote, celebrate, replay and leave the quest. Add `--light` for light graphics or `--sample-only` to stop after 30 rescue readings. Keep other browser tests closed for performance comparisons. This is separate from the production Playwright suite.
+After building, `node tests/quest-soak.ts` launches its own loopback server and Chrome at 1080p. Fourteen simulated seats build, move during a short frame sample, wait for the real five-minute deadline, reload after 21.5 seconds, play all three M10 games, check the label, vote, celebrate, replay and leave the quest. Add `--light` for light graphics or `--sample-only` to stop after 30 rescue readings. Keep other browser tests closed for performance comparisons. This is separate from the production Playwright suite.
 
 ## M7 host review
 

@@ -1,3 +1,4 @@
+import { ChallengePhone } from './ChallengePhone'
 import type { Helper } from '../../game/content/helpers'
 import type { QuestView, QuestAction } from '../../shared/quest'
 import { Badge } from '../Badge'
@@ -18,7 +19,11 @@ export function QuestPhone({
   const voting = q.phase === 'vote'
   const vote = q.votes[me.name]
   return (
-    <div className="dispatch">
+    <div
+      className={
+        q.game?.state === 'play' ? 'dispatch playing-stop' : 'dispatch'
+      }
+    >
       <strong>
         <Badge helper={me} />
         {me.label} · {captain ? 'Captain' : 'Team'} · {q.index + 1}/
@@ -28,7 +33,7 @@ export function QuestPhone({
       <p>{q.story}</p>
       <p className="dispatch-tip">{q.instruction}</p>
       {q.preview && <p>{q.preview}</p>}
-      {q.roles.length > 0 && (
+      {!q.game && q.roles.length > 0 && (
         <p>
           {role
             ? 'Your turn!'
@@ -37,6 +42,10 @@ export function QuestPhone({
               : 'Coach ' + q.roles.join(' & ') + ' from the couch.'}
         </p>
       )}
+      {q.phase === 'pair' &&
+        q.inventory
+          .filter((i) => i.id === 'ribbon')
+          .map((i) => <p key={i.id}>{i.text}</p>)}
       {q.phase === 'pair' && (
         <b>{q.inventory.find((item) => item.id === 'label')?.text}</b>
       )}
@@ -46,7 +55,24 @@ export function QuestPhone({
             Light the lantern
           </button>
         )}
-        {(voting || role) &&
+        {q.game?.state === 'play' && (
+          <ChallengePhone
+            key={
+              q.run +
+              '-' +
+              q.index +
+              '-' +
+              q.game.progress +
+              '-' +
+              q.roles.join()
+            }
+            q={q}
+            name={me.name}
+            send={send}
+          />
+        )}
+        {!q.game &&
+          (voting || role) &&
           q.choices
             .filter((o) => !o.eliminated)
             .map((o) => (
@@ -62,6 +88,11 @@ export function QuestPhone({
               </button>
             ))}
         {role && <button onClick={() => send({ action: 'pass' })}>Pass</button>}
+        {captain && q.canPreview && (
+          <button disabled={!vote} onClick={() => send({ action: 'preview' })}>
+            ❄ Preview my order once
+          </button>
+        )}
         {captain && voting && (
           <button
             className="resume"
@@ -94,6 +125,7 @@ export function QuestPhone({
 
 export function QuestMenu({ q, invite, send }: Props & { invite: boolean }) {
   const skip =
+    (q.game && !q.results[q.stops[q.index].id]) ||
     ['building', 'intro', 'rescue', 'pair'].includes(q.phase) ||
     (q.phase === 'reader' && !q.next)
   const exit = () => {

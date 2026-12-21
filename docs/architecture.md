@@ -104,3 +104,7 @@ The host subsequently verified the local installation and requested that M8 be c
 ## 0.9 About the app
 
 The display lobby opens a local four-page About dialog with project story, named owner, anonymous family, reported model attribution, MIT license, component credits and contribution guidance. The full generated third-party notices are bundled with the renderer; Electron and Chromium supply their own notices alongside the runtime. External links are explicit GitHub project/profile links; Electron opens only that allowlist in the system browser and permits a sandboxed local notices window. Nothing is fetched merely by opening About. Internet is required for external pages. The phone captain can still start a round; a briefing or gameplay closes About.
+
+## Packaging dependency follow-up
+
+The packaging toolchain is pinned to Electron Builder 27.0.0-alpha.18 with its v27 configuration and a scoped node-gyp tar 8 override. This removes obsolete transitive dependencies and the previously reported audit findings. The builder is prerelease software and the tar override crosses a major version: the project does not rebuild native modules, and platform packaging must be checked in CI. Reassess both when a stable compatible builder is available or native rebuilds are enabled.

@@ -89,6 +89,9 @@ My first tagged distribution build exposed a Windows path assumption: the runner
 
 | [0.9 About](v0-9.md) · Host review pending | GPT-6.1 Terra / — | — | — | — | 0 | I asked Holly to tell the village’s origin, thank the people and tools behind it, show the licenses and invite ideas and contributions. Physical review and release remain pending. |
 
+
+When `npm ci` reported deprecated packaging dependencies and security advisories, I asked Codex to clean them up. A pinned preview of Electron Builder and a targeted dependency override produced a clean audit; the preview tooling still needs the three-platform release checks.
+
 ¹ My reported estimates and current Codex settings. Earlier journal entries identify the model only as GPT-6. I haven’t filled in more precise versions or effort levels retroactively. A dash means I don’t have a separate measurement or record. It doesn’t mean zero. For future entries I’ll record elapsed implementation time separately from my own time, usage when I can measure it, and how many follow-up prompts I needed to correct the implementation.
 
 ² Elapsed time on the development machine from the first repository check through implementation, automated verification and documentation, rounded to the nearest minute. I don’t have an effort setting, token count or credit reading for this run. Planning and my physical playtest are separate.

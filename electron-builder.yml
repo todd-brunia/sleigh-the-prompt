@@ -1,14 +1,16 @@
 appId: org.sleightheprompt.game
 productName: Sleigh the Prompt
 asar: true
-npmRebuild: false
-files:
-  - desktop-dist/main.cjs
-  - dist/**/*
-  - LICENSE
-  - THIRD_PARTY_NOTICES.txt
-  - package.json
-  - '!node_modules/**/*'
+nativeModules:
+  npmRebuild: false
+fileOptions:
+  files:
+    - desktop-dist/main.cjs
+    - dist/**/*
+    - LICENSE
+    - THIRD_PARTY_NOTICES.txt
+    - package.json
+    - '!node_modules/**/*'
 directories:
   output: release
 artifactName: Sleigh-the-Prompt-${version}-${os}-${arch}.${ext}
@@ -16,7 +18,8 @@ mac:
   icon: desktop/branding/icon.icns
   target: dmg
   category: public.app-category.games
-  identity: '-'
+  sign:
+    identity: '-'
   extendInfo:
     NSLocalNetworkUsageDescription: Phones on your home Wi-Fi join the Christmas village.
 win:

@@ -100,3 +100,5 @@ The first v0.8.0 distribution run exposed a Windows cross-drive scenario-path fa
 ## 0.9 About and contributions — implementation, host review pending
 
 The host requested an in-game About experience, credits, licensing, an origin story and contribution guidance before the next family release. The lobby contains a four-page Holly scrapbook and offline license/notices, with explicit repository links. Clean installation, build, 71 unit tests, existing browser flows, corrected About browser test and desktop notices/multiplayer smoke passed. Host validation, physical TV readability and the 0.9.0 distribution workflow are pending; see [journey](journey/v0-9.md).
+
+The 0.9.2 packaging dependency follow-up pins Electron Builder 27.0.0-alpha.18 and overrides node-gyp’s tar to version 8. A clean install and audit report zero vulnerabilities with no prior deprecation or pending-script warnings. Local Intel installer and packaged smoke passed. Builder 27 is prerelease software and the override crosses a major version; remote platform validation is pending.

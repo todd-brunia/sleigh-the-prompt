@@ -65,7 +65,7 @@ Run Node 24 clean install, build, Vitest and production Playwright. Inspect fict
 
 ## M13 release candidate
 
-I froze the nine-stop route and selected the extended private revision outside Git. I authorized tagging and publishing 0.10.0 once automated checks pass. My [physical rehearsal](gathering.md) and final play approval remain open. [Journal and verification](journey/m13.md)
+I froze the nine-stop route and selected the extended private revision outside Git. I authorized and published the [0.10.0 unsigned preview](https://github.com/todd-brunia/sleigh-the-prompt/releases/tag/v0.10.0) after the [three-platform workflow](https://github.com/todd-brunia/sleigh-the-prompt/actions/runs/50963982526) passed. All 19 production browser flows passed together on Apple Silicon. Windows and Apple Silicon passed packaged checks. All three installer hashes matched. My [physical rehearsal](gathering.md) and final play approval remain open. [Journal and verification](journey/m13.md)
 
 - **Delivered** One quest lobby, host-only pack selection, clearer coaching and skip guidance, small-phone spacing, Intel Mac package and independent fallback. No new mechanics.
 - **Checked** Clean Node 24 build, 90 unit and integration checks, 19 distinct browser flows across runs, 14-seat timeout and replay, external and fictional sessions, two packaged Intel smoke tests, archive inventory, notices, history and private markers. Tested the previous desktop from a copy. No private pack in the installer.

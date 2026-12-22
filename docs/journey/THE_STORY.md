@@ -89,7 +89,7 @@ M2 grew an extra step when we made room for fourteen. I’ve listed that work as
 | [M10](m10.md) · Confirmed complete | GPT-6 / — | 3:47:45 elapsed including a gap | — | — | 0 | I picked trivia, paired wrapping and batting. 88 Vitest checks, 17 production Chrome flows, a fourteen-seat trip and the Intel Mac smoke passed. All fourteen got a featured job before dispatch. |
 | [M11](m11.md) · Confirmed complete | GPT-6 / — | 0:13:45 elapsed | — | — | 0 | I approved the story privately. Nine stops, separate previews, 90 Vitest checks, 18 Chrome flows across runs, fourteen-seat rehearsal and Intel Mac smoke. |
 | M12 · Deferred | — | No implementation | — | — | — | I protected rehearsal time before Christmas. |
-| [M13](m13.md) · Host rehearsal pending | GPT-6 / — | 0:12:32 elapsed | — | — | 0 | One quest, separate local pack, independent review, 90 tests, 19 browser flows across runs and Intel fallback check. |
+| [M13](m13.md) · 0.10.0 published, rehearsal pending | GPT-6 / — | 0:12:32 elapsed | — | — | 0 | One quest, separate local pack, independent review, 90 tests, 19 browser flows, three installer builds and Intel fallback check. |
 
 My M13 implementation session ran December 21, 2026 from 21:19:35 to 21:32:07 CST (0:12:32 elapsed through local verification and notes). GPT-6 with a separate GPT-6 review. I chose the private revision, confirmed publication scope and asked for the additional review. No corrective gameplay prompts. Reasoning effort, active human time, tokens, credits and allowance readings were unavailable. Remote builds, publication and manual validation are separate.
 
@@ -181,6 +181,8 @@ In my first M9 review I hit a stuck character. The first reset button failed in 
 I had time to ask for another game. I also had a date when I wanted to sit down and play this one with my family. I deferred M12 and asked for [one trip from the first invitation to the final order](m13.md).
 
 One thing I learned from a second set of eyes was how much could ride on two words. If I tapped “Skip task” because nobody knew an answer, I could miss every question that followed. Now the warning tells me exactly what I’m giving up and how to reveal just one answer.
+
+The [unsigned preview](https://github.com/todd-brunia/sleigh-the-prompt/releases/tag/v0.10.0) went out after all three builds passed. Even after the cookie clock ran out and the captain sent the wrong order, the simulated group could still get the sleigh into the air. My family gets the last word on whether it was fun.
 
 ## After the gathering
 

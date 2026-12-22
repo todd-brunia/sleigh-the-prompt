@@ -136,3 +136,11 @@ The host chose the first story, Inspector Ditto, one clever order and the first 
 | Winding map | A lit trail over the existing 3D square keeps the village visible and labels sharp. | A fold-out illustrated board fills the TV between visits to the square. | A miniature 3D railway winds around the tree, with more camera and performance work. |
 | Challenge set alongside trivia | Batting and paired wrapping alternate physical timing with talking and recall. | Hockey lanes and a shared logic grid favor planning. | Ice fishing and an odd-object mystery favor observation and gentler timing. |
 | Private story treatment | Recurring companions and useful objects let a joke pay off twice. | A traveling lost-and-found lets the room deduce what each object does. | Guest narrators introduce each challenge and reunite at the end. |
+
+## M11 playtest rules
+
+One trip has nine stops. Depart, build, rescue presents, ask the room, wrap, bat, rescue cookies, outsmart Ditto and celebrate. Budget about 18–25 minutes including discussion. The full route gives four minutes for gifts. A supplied deck gives 20 seconds per topic, with a hint after nine. Players can still pass or reveal. The fictional deck keeps four longer turns.
+
+Ditto wants identical snacks. Crumbot scatters the cookies. Everyone has 150 seconds to recover two per starter, including a frozen batch. Even a sneeze can uncover Santa’s instruction to bring each guest their favorite cookie. Try applying the same idea to gifts. A win here or a hit after practice unlocks a single order preview.
+
+The reader repeats a Workshop action by stamping the order with the first ribbon shape and witness answer. Holly corrects a mismatch. Read the hidden rule, check two wishes and vote. The captain can request a guided ending. The final marker celebrates the whole team.

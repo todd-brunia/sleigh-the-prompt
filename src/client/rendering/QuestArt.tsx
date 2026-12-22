@@ -2,7 +2,28 @@ import type { QuestView } from '../../shared/quest'
 import { StructureIcon } from '../StructureIcon'
 import { Icon } from '../Badge'
 
-export function Inspector() {
+export function Inspector({ portrait }: { portrait?: QuestView['portrait'] }) {
+  if (portrait)
+    return (
+      <svg
+        className="ditto"
+        viewBox="0 0 100 100"
+        role="img"
+        aria-label={portrait.label}
+      >
+        <circle
+          cx="50"
+          cy="50"
+          r="47"
+          fill="#185363"
+          stroke="#ffe4a1"
+          strokeWidth="3"
+        />
+        {portrait.layers.map(([fill, d], i) => (
+          <path key={i} fill={fill} d={d} />
+        ))}
+      </svg>
+    )
   return (
     <svg
       className="ditto"
@@ -101,15 +122,7 @@ export function LanternTrail({ q }: { q: QuestView }) {
   const markers =
     q.stops.length === 4
       ? shortMarkers
-      : [
-          [194, 554],
-          [446, 336],
-          [710, 554],
-          [960, 336],
-          [1210, 554],
-          [1460, 336],
-          [1710, 554],
-        ]
+      : q.stops.map((_, i) => [185 + i * 194, i % 2 ? 334 : 555])
   const paths =
     q.stops.length === 4
       ? shortPaths
@@ -136,6 +149,7 @@ export function LanternTrail({ q }: { q: QuestView }) {
         })
   const complete = q.phase === 'complete'
   const [x, y] = markers[q.index]
+  const onMarker = q.stops.length > 4 && q.index % 2 === 0 && !complete
   return (
     <svg
       className="lantern-trail"
@@ -186,7 +200,12 @@ export function LanternTrail({ q }: { q: QuestView }) {
               stroke={lit ? '#ffd677' : '#d3e6ff'}
               strokeWidth="7"
             />
-            <g transform="translate(-35 -35)" fontSize="70" color="#ffe493">
+            <g
+              opacity={here && onMarker ? 0 : 1}
+              transform="translate(-35 -35)"
+              fontSize="70"
+              color="#ffe493"
+            >
               {id === 'home' ? (
                 <Icon name="snowflake" />
               ) : id === 'square' ? (
@@ -204,6 +223,22 @@ export function LanternTrail({ q }: { q: QuestView }) {
                   fill="none"
                   strokeWidth="6"
                 />
+              ) : id === 'cookies' ? (
+                <g fill="#ffcf77">
+                  <circle cx="35" cy="35" r="32" />
+                  {[
+                    [20, 26],
+                    [43, 16],
+                    [28, 50],
+                    [51, 40],
+                  ].map(([x, y]) => (
+                    <circle key={x} cx={x} cy={y} r="6" fill="#57223a" />
+                  ))}
+                </g>
+              ) : id === 'finale' ? (
+                <text x="35" y="59" fill="#ffe493" textAnchor="middle">
+                  ★
+                </text>
               ) : id === 'snowfield' ? (
                 <g fill="#ffe493">
                   <circle cx="18" cy="17" r="13" />
@@ -242,10 +277,13 @@ export function LanternTrail({ q }: { q: QuestView }) {
       })}
       <g
         className="trail-sleigh"
-        style={{ transform: 'translate(' + x + 'px,' + (y - 116) + 'px)' }}
+        style={{
+          transform:
+            'translate(' + x + 'px,' + (onMarker ? y : y - 116) + 'px)',
+        }}
       >
         <g className={complete ? 'takeoff' : ''}>
-          <g transform="scale(1.45)">
+          <g transform={onMarker ? 'scale(0.93)' : 'scale(1.45)'}>
             <Sleigh />
           </g>
         </g>

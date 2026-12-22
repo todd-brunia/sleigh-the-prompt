@@ -549,3 +549,58 @@ test('a solo victory stays on the map past the old deadline and earns both deduc
     tv.disconnect()
   }
 })
+
+test('a quest helper delivers both batches, wins a preview and returns to the classic village', async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(90000)
+  await page.goto('/')
+  const player: Client = io(baseURL)
+  const tv: Client = io(baseURL, { auth: { display: true } })
+  let state!: Lobby
+  player.on('lobby', (s) => (state = s))
+  try {
+    player.emit('join', 'Pip')
+    await expect.poll(() => state?.captain).toBe('Pip')
+    const act = async (action: 'family' | 'advance' | 'skip' | 'exit') => {
+      const turn = state.quest?.turn ?? 0
+      player.emit('quest', {
+        run: state.quest?.run ?? state.departureId!,
+        turn,
+        action,
+      })
+      await expect.poll(() => (state.quest?.turn ?? 0) !== turn).toBe(true)
+    }
+    await act('family')
+    await act('advance')
+    await act('skip')
+    await act('skip')
+    for (let i = 0; i < 3; i++) {
+      await act('advance')
+      await act('skip')
+    }
+    await act('advance')
+    expect(state.quest?.phase).toBe('cookieIntro')
+    drivePip(player, tv)
+    await act('advance')
+    expect(state.scenarioId).toBe('cookie-caper')
+    expect(state.mission?.target).toBe(2)
+    await expect(page.locator('.quest-tv')).toContainText('2 of 2 cookies', {
+      timeout: 65000,
+    })
+    expect(state.quest?.results.cookies).toBe('success')
+    expect(state.scenarioId).toBe('christmas')
+    await act('advance')
+    await act('advance')
+    await act('skip')
+    await act('advance')
+    await act('skip')
+    expect(state.quest?.canPreview).toBe(true)
+    await act('exit')
+    expect(state.quest).toBeUndefined()
+  } finally {
+    player.disconnect()
+    tv.disconnect()
+  }
+})

@@ -1,6 +1,13 @@
 import { z } from 'zod'
 
-const phrase = (limit: number) => z.string().trim().min(1).max(limit)
+const phrase = (limit: number) =>
+  z
+    .string()
+    .trim()
+    .min(1)
+    .max(limit)
+    .regex(/^[^<>\n\r]+$/)
+    .refine((s) => !/https?:|www\.|file:|javascript:/i.test(s))
 const card = z.strictObject({
   id: phrase(32),
   topic: phrase(24),

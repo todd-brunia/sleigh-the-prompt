@@ -51,11 +51,15 @@ import {
 } from './seats.ts'
 import type { ClientEvents, Lobby, ServerEvents } from '../shared/lobby.ts'
 
+import { selectCards, type Pack } from '../game/content/adventure.ts'
+import { cookieCaper } from '../game/content/cookie-caper.ts'
+
 export function attachLobby(
   server: HttpServer,
   controllerUrl: string,
   reservationMs = defaultReservationMs,
   scenarios = publicScenarios,
+  pack?: Pack,
 ) {
   const io = new Server<ClientEvents, ServerEvents>(server, {
     serveClient: false,
@@ -79,6 +83,11 @@ export function attachLobby(
   const readingHelp = new Set<HelperName>()
   let departureId = 1
   let quest: Quest | undefined
+  function beginTrip(full: boolean) {
+    if (!full) return depart(departureId)
+    const cards = selectCards(pack, shuffled(deck, Math.random), Math.random)
+    return { ...depart(departureId, cards), pack }
+  }
   const inScope = (scope?: Scope) =>
     quest
       ? scope?.run === quest.run && scope.turn === quest.turn
@@ -176,6 +185,7 @@ export function attachLobby(
 
   function reset(mode: 'map' | 'lobby' | 'explore' | 'build' | 'rescue') {
     if (mode === 'lobby') {
+      if (quest) selectScenario(route.scenario, false)
       replay = 0
       quest = undefined
       departureId++
@@ -191,6 +201,9 @@ export function attachLobby(
             replayScenario(scenario, replay),
           )
         : undefined
+    if (round && quest?.cards.length)
+      round.deadline =
+        performance.now() + (quest.results.snowfield ? 150000 : 240000)
     plan = mode === 'build' ? prepare(++buildId, performance.now()) : undefined
     briefingPage = undefined
     invite = false
@@ -260,6 +273,7 @@ export function attachLobby(
 
   function settle(outcome: 'success' | 'timeout' | 'skipped') {
     if (!quest || !round) return
+    if (quest.results.snowfield) selectScenario(route.scenario, false)
     quest = settleRescue(quest, outcome, round.delivered, round.target)
     reset('map')
   }
@@ -472,10 +486,7 @@ export function attachLobby(
           !scenarios.some((s) => s.id === route.scenario)
         )
           return
-        quest = depart(
-          departureId,
-          intent.action === 'family' ? shuffled(deck, Math.random) : [],
-        )
+        quest = beginTrip(intent.action === 'family')
         selectScenario(route.scenario)
         return reset('map')
       }
@@ -499,10 +510,8 @@ export function attachLobby(
           case 'replay':
             if (quest.phase !== 'complete') return
             replay++
-            quest = depart(
-              ++departureId,
-              quest.cards.length ? shuffled(deck, Math.random) : [],
-            )
+            departureId++
+            quest = beginTrip(quest.cards.length > 0)
             return reset('map')
           case 'finish':
             if (plan) launch()
@@ -535,6 +544,10 @@ export function attachLobby(
       if (next === quest) return
       if (next.turn !== quest.turn) invite = false
       quest = next
+      if (quest.phase === 'rescue' && quest.results.snowfield) {
+        selectScenario(cookieCaper.id, false)
+        return reset('rescue')
+      }
       if (quest.phase === 'building') return reset('build')
       publish()
     })

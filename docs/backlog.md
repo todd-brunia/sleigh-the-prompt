@@ -2,7 +2,7 @@
 
 ## Phase 2 roadmap
 
-**December 21, 2026 · Roadmap and architecture approved.** The host authorized M9 and selected the story, villain, ending and map. [M9 implementation](#m9-implementation-and-review) was approved by the host on December 21. The host selected the M10 games and authorized implementation. [M10](#m10-implementation-and-review) awaits host validation and approval. See [design and creative options](game-design.md#phase-2--the-great-christmas-quest), [technical plan](architecture.md#phase-2-quest-proposal) and [planning evidence](journey/phase-2-plan.md).
+**December 21, 2026 · Roadmap and architecture approved.** The host authorized M9 and selected the story, villain, ending and map. [M9 implementation](#m9-implementation-and-review) was approved by the host on December 21. The host selected the M10 games and authorized implementation. The host confirmed [M10](#m10-implementation-and-review) complete and approved the private creative direction and M11 implementation. [M11](#m11-implementation-and-review) awaits adult review and playtesting. See [design and creative options](game-design.md#phase-2--the-great-christmas-quest), [technical plan](architecture.md#phase-2-quest-proposal) and [planning evidence](journey/phase-2-plan.md).
 
 Protect the installed M8 game and [v0.9.2 prerelease](desktop.md#release-automation). Keep the installers, tags and matching builds intact. Develop in a separate clean worktree without local inputs. Save a matched server and client at each approved stop. One fresh session per authorized milestone. Record results, stop for human validation and wait for explicit approval before the next session. Roadmap agreement does not authorize all five builds.
 
@@ -61,6 +61,15 @@ Run Node 24 clean install, build, Vitest and production Playwright. Inspect fict
 | Private files appear in development serving or packaged output | Use a clean isolated tree and synthetic test data. Inspect actual bundles. Stop distribution on any match. |
 | Calendar, Codex allowance or packaging tool changes consume rehearsal time | Check remaining time at each approval. Keep the frozen desktop available. Defer new platform work and optional content. |
 
+## M11 implementation and review
+
+I approved the story treatment separately and asked for the work on main. I kept the private review material outside the repository. [Journal](journey/m11.md) · [Host checklist](testing.md#m11-host-review)
+
+- **Implemented** nine stops with a separate Cookie Caper round, a witness and ribbon stamp, external cards and portraits, a guided ending and a fictional default. Missing slots stay playable. Review the private pack separately.
+- **Automation** Node 24.18.0, npm ci, build, 90 Vitest checks, production Chrome, simultaneous loopback previews and the unpacked Intel Mac smoke. The private preview reached celebration with fourteen simulated seats. See the journal for timing, retries and scope.
+- **Isolation** Built from clean copies without host originals. Reviewed Git history for local inputs, tracked and staged paths, browser and desktop bundles and ASAR inventory. No private marker matches. Preserved the M10 source and client build from `0d1657b`. No installation, upload, new tag or installer.
+- **Pending** My adult review, permission, recognition, tone, factual accuracy, a timed couch trip and approval. Physical phones, sustained TV performance, Wi-Fi, HDMI, Apple Silicon and Windows remain unverified. The TV bundle still triggers Vite’s size warning at about 949 kB before compression. Stop before M12.
+
 ## M10 implementation and review
 
 I selected **Ask the Room, Workshop and Snowfield batting** for knowledge, communication and timing. The seven-stop trip uses fictional cards. The captain can also start the original four-stop quest. [Journal and captures](journey/m10.md) · [Host validation](testing.md#m10-host-review)
@@ -73,7 +82,7 @@ I selected **Ask the Room, Workshop and Snowfield batting** for knowledge, commu
 | Privacy and desktop | Code on local main at my request. Clean separate build tree without local inputs. Checked Git history for the ignored input path, staged paths, production inventory, browser bundles and ASAR. The unpacked Intel Mac smoke passed QR, two phones, trivia reveal, rescue, movement, fullscreen, shutdown and restart after a test listener cleanup fix. No installer, installation, tag or upload. M9 rollback built from `b52bf49` and passed both original Chrome quest tests. The TV chunk still triggers Vite’s size warning at 948 kB before compression. |
 | Session | GPT-6, 3:47:45 elapsed including a long gap. Active time, effort, human time and usage unavailable. No gameplay corrections requested. [Scorecard](journey/THE_STORY.md#my-scorecard). |
 
-**Host validation and approval pending.** I need to time departure through celebration against 15–25 minutes, measure downtime, try non-player advice and judge fun and accessibility. Real devices, Wi-Fi recovery, HDMI, couch readability and sustained performance remain open. Small screens can scroll. Apple Silicon and Windows were not exercised for M10. No private pack or M11 work. Stop here for host review.
+**Update.** I confirmed M10 complete and authorized M11. I did not supply a separate physical test report. I still need to time departure through celebration against 15–25 minutes, measure downtime, try non-player advice and judge fun and accessibility. Real devices, Wi-Fi recovery, HDMI, couch readability and sustained performance remain open. Small screens can scroll. Apple Silicon and Windows were not exercised for M10. No private pack or M11 work. Stop here for host review.
 
 ## M9 implementation and review
 

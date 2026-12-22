@@ -221,8 +221,9 @@
   font-size: 0.9em;
 }
 .full-trail .sleigh-bag {
+  box-sizing: border-box;
   max-width: 15vw;
-  left: 2vw;
+  left: 1vw;
   font-size: 0.76em;
   top: 16vh;
 }

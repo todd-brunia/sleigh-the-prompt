@@ -154,9 +154,22 @@ for (const count of [1, 2]) {
           await tap(player, /^Swing$/)
           await expect(page.locator('.desk-story')).toContainText('Home run')
         }
+        await advance('Visit Cookie Caper')
+        await capture('cookies', a)
+        await advance('Start Cookie Caper')
+        await expect(page.locator('.trail-progress')).toContainText(
+          'Cookie Caper',
+        )
+        await page.reload()
+        await expect(page.locator('.trail-progress')).toContainText(
+          'Flour Puff',
+        )
+        await skip()
         await advance('Visit dispatch office')
         await advance('Draw a reader')
-        await tap(await role(''), 'Light the lantern')
+        const detective = await role('')
+        await detective.locator('.office-actions button').first().tap()
+        await tap(detective, 'Light the lantern')
         await advance('Draw detectives')
         for (const p of phones) await tap(p, /Star Lane/)
         await advance(/most popular/)
@@ -169,7 +182,7 @@ for (const count of [1, 2]) {
           'Christmas saved!',
         )
         await advance('Play quest again')
-        await expect(a.locator('.dispatch')).toContainText('1/7')
+        await expect(a.locator('.dispatch')).toContainText('1/9')
         await a.locator('summary').tap()
         await advance('Back to lobby')
         for (const p of phones) await tap(p, 'Leave village')

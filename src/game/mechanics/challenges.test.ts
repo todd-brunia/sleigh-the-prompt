@@ -8,7 +8,7 @@ import {
 } from '../content/challenges.ts'
 import { helpers, type HelperName } from '../content/helpers.ts'
 import type { QuestAction } from '../../shared/quest.ts'
-import { depart, playOffice, type Quest } from './quest.ts'
+import { settleRescue, depart, playOffice, type Quest } from './quest.ts'
 import {
   expireChallenge,
   introduce,
@@ -156,7 +156,10 @@ test('every stop can be skipped exactly once and the whole party still gets a gu
     expect(act(q, skip)).toBe(q)
     q = advance(q)
   }
-  expect(q.phase).toBe('office')
+  expect(q.phase).toBe('cookieIntro')
+  q = playOffice(q, 'Holly', true, { action: 'advance' }, pair, 0)
+  q = settleRescue(q, 'timeout', 0, 4)
+  q = playOffice(q, 'Holly', true, { action: 'advance' }, pair, 0)
   expect(q.ribbon).toBeTruthy()
   for (const action of ['advance', 'skip', 'advance', 'skip', 'guide'] as const)
     q = playOffice(q, 'Holly', true, { action }, pair, 0)
@@ -216,7 +219,7 @@ test('all team sizes rotate through the full set with a gap of at most one even 
       expect(q.game?.state).toBe('reveal')
       expect(++draws).toBeLessThanOrEqual(17)
     }
-    expect(q.phase).toBe('office')
+    expect(q.phase).toBe('cookieIntro')
     expect(draws).toBe(17)
     expect(Object.keys(q.history.counts)).toHaveLength(count)
     expect(q.results).toEqual({

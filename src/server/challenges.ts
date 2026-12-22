@@ -6,7 +6,12 @@ import {
   symbols,
 } from '../game/content/challenges.ts'
 import type { HelperName } from '../game/content/helpers.ts'
-import { cardFor, seal, swapsOn } from '../game/mechanics/challenges.ts'
+import {
+  roundCount,
+  cardFor,
+  seal,
+  swapsOn,
+} from '../game/mechanics/challenges.ts'
 import type { Quest } from '../game/mechanics/quest.ts'
 import type { Lobby } from '../shared/lobby.ts'
 import type { QuestView } from '../shared/quest.ts'
@@ -59,7 +64,7 @@ export function challengeView(
       : (stop.kind === 'trivia' ? 'Question ' : 'Parcel ') +
         (round + 1) +
         ' / ' +
-        stop.rounds
+        roundCount(q, stop)
   const game: NonNullable<QuestView['game']> = {
     state,
     progress,
@@ -74,7 +79,7 @@ export function challengeView(
     game,
     index: index + 3,
     heading: stop.name,
-    story: stop.story,
+    story: q.pack?.lines[stop.id] ?? stop.story,
     instruction: stop.instruction,
   }
   if (state === 'intro')
@@ -105,7 +110,7 @@ export function challengeView(
             ? 'Trade jobs. Coaches, help the new player!'
             : 'Time to draw again. Who can help from the couch?',
       next: done
-        ? 'Visit ' + (stops[index + 1]?.name ?? 'dispatch office')
+        ? 'Visit ' + (stops[index + 1]?.name ?? 'Cookie Caper')
         : soloAgain
           ? 'Next solo turn'
           : swap
@@ -117,7 +122,8 @@ export function challengeView(
     case 'trivia': {
       const card = cardFor(q, round)
       game.jobs = ['Answer']
-      if (g.hint || (game.seconds ?? 40) <= 22) game.hint = card.hint
+      if (g.hint || (game.seconds ?? 40) <= (q.pack?.cards.length ? 11 : 22))
+        game.hint = card.hint
       return {
         ...view,
         heading: card.topic,

@@ -18,6 +18,7 @@ import { stops, type Card } from '../content/challenges.ts'
 import { introduce, type Challenge } from './challenges.ts'
 
 export interface Quest extends Scope {
+  pack?: import('../content/adventure.ts').Pack
   cards: Card[]
   game?: Challenge
   ribbon?: string
@@ -33,6 +34,7 @@ export interface Quest extends Scope {
   feedback: string
   total: string
   assisted: boolean
+  stamped?: boolean
   lit: boolean
 }
 
@@ -89,6 +91,11 @@ export function settleRescue(
   target: number,
 ): Quest {
   if (q.phase !== 'rescue') return q
+  if (q.results.snowfield)
+    return step(q, 'cookieResult', {
+      results: { ...q.results, cookies: outcome },
+      total: delivered + ' of ' + target + ' cookies',
+    })
   return step(q, 'result', {
     results: { ...q.results, sleigh: outcome },
     total: delivered + ' of ' + target + ' gifts',
@@ -205,6 +212,10 @@ export function playOffice(
         return step(q, 'building')
       case 'result':
         return q.cards.length ? introduce(q, stops[0]) : step(q, 'office')
+      case 'cookieIntro':
+        return step(q, 'rescue')
+      case 'cookieResult':
+        return step(q, 'office')
       case 'office':
         return assign(q, 'reader', awake, roll)
       case 'reader':
@@ -221,10 +232,26 @@ export function playOffice(
         feedback: 'Holly borrowed a match.',
       })
     if (!q.roles.includes(actor)) return q
-    if (intent.action === 'light')
+    if (
+      q.cards.length &&
+      !q.stamped &&
+      intent.action === 'shape' &&
+      ['a', 'b', 'c'].includes(intent.choice)
+    ) {
+      const hit = intent.choice === q.cards[0].answer
+      return step(q, 'reader', {
+        roles: q.roles,
+        pool: q.pool,
+        stamped: true,
+        assisted: q.assisted || !hit,
+        feedback: hit ? 'Seal matched!' : 'Holly found the matching stamp.',
+      })
+    }
+    if (intent.action === 'light' && (!q.cards.length || q.stamped))
       return step(q, 'reader', {
         lit: true,
-        feedback: actor + ' lit the lantern.',
+        feedback:
+          (q.feedback ? q.feedback + ' ' : '') + actor + ' lit the lantern.',
       })
     if (intent.action === 'pass') return replace(q, actor, awake, roll)
   }
@@ -242,7 +269,7 @@ export function playOffice(
     if (
       captain &&
       intent.action === 'preview' &&
-      q.results.snowfield === 'success' &&
+      (q.results.snowfield === 'success' || q.results.cookies === 'success') &&
       !q.previewed
     ) {
       const choice = orders.find((o) => o.id === q.votes[actor])
@@ -253,7 +280,9 @@ export function playOffice(
           'Preview ' +
           choice.id.toUpperCase() +
           ' • ' +
-          (choice.miss || 'Two different parcels for door 8!'),
+          ((choice.id === 'a' ? q.pack?.lines.miss : undefined) ||
+            choice.miss ||
+            'Two different parcels for door 8!'),
       })
     }
     if (captain && intent.action === 'guide') return celebrate(q, true)
@@ -268,7 +297,9 @@ export function playOffice(
       assisted: true,
       votes: {},
       crossed: [...q.crossed, order.id],
-      feedback: order.miss + ' Try again.',
+      feedback:
+        (order.id === 'a' ? (q.pack?.lines.miss ?? order.miss) : order.miss) +
+        ' Try again.',
     })
   }
   return q

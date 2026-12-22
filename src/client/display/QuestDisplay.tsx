@@ -34,9 +34,11 @@ export function QuestDisplay({
         </b>
         {phase === 'building'
           ? 'Next • Gift rescue'
-          : (q.results.square === 'success'
-              ? 'Bright lantern'
-              : 'Pocket lantern') + ' ✓'}
+          : q.index === 6
+            ? 'Flour Puff • thaw cookies'
+            : (q.results.square === 'success'
+                ? 'Bright lantern'
+                : 'Pocket lantern') + ' ✓'}
       </div>
     )
 
@@ -68,7 +70,7 @@ export function QuestDisplay({
               ))}
           </div>
           <div className="trail-story">
-            <Inspector />
+            <Inspector portrait={q.portrait} />
             <div>
               <b>
                 {end
@@ -106,7 +108,7 @@ export function QuestDisplay({
       ) : (
         <div className={'dispatch-desk' + (game ? ' activity' : '')}>
           <div className="desk-story">
-            <Inspector />
+            <Inspector portrait={q.portrait} />
             <div>
               <b>
                 {game

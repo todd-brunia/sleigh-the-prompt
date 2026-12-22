@@ -6,6 +6,8 @@ export type QuestPhase =
   | 'intro'
   | 'building'
   | 'rescue'
+  | 'cookieIntro'
+  | 'cookieResult'
   | 'result'
   | 'challenge'
   | 'office'
@@ -45,6 +47,7 @@ export interface Scope {
 }
 export type QuestIntent = Scope & QuestAction
 export interface QuestView extends Scope {
+  portrait?: { label: string; layers: [string, string][] }
   title: string
   phase: QuestPhase
   stops: { id: Stage['id']; name: string }[]
@@ -54,6 +57,7 @@ export interface QuestView extends Scope {
   instruction: string
   inventory: {
     id:
+      | 'recipe'
       | 'witness'
       | 'ribbon'
       | 'snowball'

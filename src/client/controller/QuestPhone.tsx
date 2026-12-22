@@ -50,7 +50,7 @@ export function QuestPhone({
         <b>{q.inventory.find((item) => item.id === 'label')?.text}</b>
       )}
       <div className="office-actions">
-        {role && q.phase === 'reader' && (
+        {role && q.phase === 'reader' && !q.choices.length && (
           <button className="resume" onClick={() => send({ action: 'light' })}>
             Light the lantern
           </button>
@@ -80,7 +80,14 @@ export function QuestPhone({
                 key={o.id}
                 aria-pressed={voting ? vote === o.id : undefined}
                 onClick={() =>
-                  send({ action: voting ? 'vote' : 'check', choice: o.id })
+                  send({
+                    action: voting
+                      ? 'vote'
+                      : q.phase === 'reader'
+                        ? 'shape'
+                        : 'check',
+                    choice: o.id,
+                  })
                 }
               >
                 {voting && <b>{o.id.toUpperCase()}</b>}

@@ -99,8 +99,13 @@ export const route = routeSchema.parse({
   ],
 })
 
+export const cookies = { id: 'cookies', name: 'Cookie Caper' } as const
+export const finale = { id: 'finale', name: 'Celebration' } as const
 export type Stage =
-  (typeof route.stages)[number] | import('./challenges.ts').Stop
+  | typeof cookies
+  | typeof finale
+  | (typeof route.stages)[number]
+  | import('./challenges.ts').Stop
 export const destinations = [
   { id: 'star', text: '★ Star Lane · 8' },
   { id: 'moon', text: '☾ Moon Lane · 8' },

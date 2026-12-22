@@ -160,3 +160,11 @@ The approved M1 commit is `e28bc4d`. On the delivery Mac the original build was 
 2. Open the app using the [README](../README.md) and enter fullscreen. Compare with the [reference capture](journey/m1.png) from the couch. Check title, moon, star, hero, sleigh and cottage framing for clipping or overscan.
 3. Watch the drifting snow and helper for a minute. Check that colored ornaments and warm windows remain legible. Use Chrome DevTools' Rendering panel with Frame rendering stats and undocked tools to check for sustained 30 FPS or better.
 4. Exit and re-enter fullscreen. Reload and confirm the scene returns without network assets. Record TV resolution, observed performance, visual concerns and approval in the backlog.
+
+## M11 host review
+
+1. Use a clean production build and follow the [preview instructions](../README.md#rehearse-an-external-quest). Start with fiction. Check the short route, standalone choices and a nine-stop trip.
+2. Review the external version privately with an adult on loopback. Keep captures off. Check each approved idea for permission, recognition, humor, payoff and accuracy. Review every card in the file since a trip samples alternatives. Record only the outcome publicly.
+3. On trusted Wi-Fi scan the QR from at least two phones. Time departure through celebration, including discussion. Aim for 15–25 minutes. Note long waits. Ask a guest without a phone to influence an answer. Try pass, help, phone lock and captain transfer.
+4. Let a round fail. Confirm Santa’s cookie order survives. Try a successful thaw and delivery, a stamp, wrong vote, retry and guided finish. Replay and return to the lobby. Check that Cookie Caper still works independently.
+5. Check muted couch readability, HDMI, recovery after a Wi-Fi interruption and play without internet. Measure sustained frame rate on the target TV. Keep the approved fallback available. Stop the preview after play.

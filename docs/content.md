@@ -67,3 +67,28 @@ Give a helper or patrol up to six optional `details`. Each is a box, ball, cone 
 ```
 
 For a **public fictional** addition, create a typed `Scenario` in `src/game/content/`, compose existing defaults and include it in the list in `src/server/content.ts`. Update the expected public list in its test. Exercise the smallest and largest groups and run [the verification suite](testing.md). A new silhouette needs a renderer and schema change. A new mechanic needs a focused simulation function and tests. Neither is part of a quick family revision.
+
+## Quest packs
+
+Use the [production preview](../README.md#rehearse-an-external-quest) with an absolute path to a version 1 JSON file outside the project. This fictional example overrides one line and supplies one question.
+
+```json
+{
+  "version": 1,
+  "lines": { "square": "An otter needs a reading light. Put up a lantern!" },
+  "cards": [{
+    "id": "otter-1",
+    "topic": "Winter tracks",
+    "consult": "Ask a nature lover on the couch to help.",
+    "question": "Which animal left webbed footprints by the pond?",
+    "choices": ["Deer", "Duck", "Horse"],
+    "answer": "b",
+    "hint": "Think paddles.",
+    "explanation": "A duck uses its webbed feet to paddle. The otter has a swimming partner."
+  }]
+}
+```
+
+Use distinct IDs and three different choices. Group alternatives by identical topic. One card per topic appears in first-topic order. Omit cards or use an empty list to draw four public cards. Missing lines and pictures keep the fictional presentation. See [available story slots and portrait layers](../src/game/content/adventure.ts) and [card limits](../src/game/content/challenges.ts). A portrait uses a 100 × 100 canvas with a label and up to 20 pairs of hex fill and simple path data. Use only original drawings.
+
+Use another file and port for changes between trips. Never rebuild the running client. Keep the tested pair of server and build available until the replacement works. Private review must use loopback, with screenshots, traces and recording off. Never put source records or identity lists in the pack.

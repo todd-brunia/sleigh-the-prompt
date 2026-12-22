@@ -54,6 +54,13 @@ export function introduce(q: Quest, stop: Stop): Quest {
   }
 }
 
+export function roundCount(q: Quest, stop: Stop) {
+  if (stop.kind !== 'trivia') return stop.rounds
+  return q.pack?.cards.length
+    ? q.cards.length
+    : Math.min(stop.rounds, q.cards.length)
+}
+
 export function cardFor(q: Quest, round: number) {
   return q.cards[round % q.cards.length]
 }
@@ -123,7 +130,13 @@ function startTurn(
       assisted: false,
       target,
       entered: [],
-      deadline: stop.kind === 'batting' ? undefined : now + stop.durationMs,
+      deadline:
+        stop.kind === 'batting'
+          ? undefined
+          : now +
+            (stop.kind === 'trivia' && q.pack?.cards.length
+              ? 20000
+              : stop.durationMs),
     },
   }
   return reconcileChallenge(next, awake, random)
@@ -139,7 +152,7 @@ function reveal(
   const { stop, round } = g
   const practice = stop.kind === 'batting' && round === 0
   const wins = g.wins + Number(hit && !practice)
-  const done = reason === 'skipped' || round + 1 >= stop.rounds
+  const done = reason === 'skipped' || round + 1 >= roundCount(q, stop)
   let detail = ''
   if (stop.kind === 'trivia') {
     const card = cardFor(q, round)
@@ -254,7 +267,7 @@ export function playChallenge(
         : {
             ...q,
             turn: q.turn + 1,
-            phase: 'office',
+            phase: 'cookieIntro',
             game: undefined,
             feedback: '',
           }

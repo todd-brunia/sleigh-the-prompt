@@ -11,8 +11,10 @@
     "typecheck": "tsc --noEmit",
     "desktop:build": "npm run build && node scripts/build-desktop.mjs",
     "desktop:dev": "npm run desktop:build && electron .",
-    "desktop:package": "npm run desktop:build && electron-builder --publish never",
-    "test:desktop": "playwright test -c playwright.desktop.config.ts"
+    "desktop:package": "npm run desktop:build && npm run desktop:builder -- --publish never",
+    "test:desktop": "playwright test -c playwright.desktop.config.ts",
+    "verify": "npm audit && npm run desktop:build && npm run desktop:builder -- --version && npm test && playwright test",
+    "desktop:builder": "node scripts/electron-builder.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",
@@ -46,7 +48,7 @@
     "fsevents@2.3.2": true,
     "fsevents@2.3.3": true
   },
-  "version": "0.10.0",
+  "version": "0.10.1",
   "description": "A local Christmas adventure for a shared TV and phone controllers",
   "author": "Sleigh the Prompt contributors",
   "license": "MIT",
@@ -54,6 +56,7 @@
   "overrides": {
     "node-gyp": {
       "tar": "^8.1.12"
-    }
+    },
+    "plist": "5.2.2"
   }
 }

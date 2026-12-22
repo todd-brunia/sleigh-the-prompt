@@ -15,7 +15,7 @@ export default defineConfig({
     { name: 'regression', testIgnore: /family\.spec\.ts/ },
   ],
   webServer: [5179, 5180].map(port => ({
-    command: process.env.TEST_PREVIEW ? 'npm run preview' : 'npm run dev',
+    command: (process.env.TEST_PREVIEW || process.env.npm_lifecycle_event === 'verify') ? 'npm run preview' : 'npm run dev',
     env: {
       HOST: '127.0.0.1',
       PORT: String(port),

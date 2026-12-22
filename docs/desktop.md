@@ -2,7 +2,7 @@
 
 ## Installation and play
 
-[Download 0.10.0](https://github.com/todd-brunia/sleigh-the-prompt/releases/tag/v0.10.0) and compare the installer with SHA256SUMS.txt using `shasum -a 256` on Mac or `Get-FileHash` on Windows. Keep the earlier app intact by copying the new Mac app to a separate versioned folder. Follow the [gathering checklist](gathering.md) before inviting guests.
+[Download 0.10.1](https://github.com/todd-brunia/sleigh-the-prompt/releases/tag/v0.10.1) and compare the installer with SHA256SUMS.txt using `shasum -a 256` on Mac or `Get-FileHash` on Windows. Keep the earlier app intact by copying the new Mac app to a separate versioned folder. Follow the [gathering checklist](gathering.md) before inviting guests.
 
 For a private trip, start the new app and choose **Game → Load family quest…** before joining. Select the approved [quest pack](content.md#quest-packs) from outside the app. Confirm **Load and restart**, wait for **Family pack loaded**, then scan the fresh QR. Only use trusted Wi-Fi. Cancel or an invalid file leaves the current game intact. Quit fully to return to fiction. No pack is included in the downloads.
 
@@ -20,6 +20,7 @@ Use Node 24. Keep the approved M7 commit available; desktop work does not replac
 
 ```sh
 npm ci
+npm run verify
 npm run desktop:dev
 npm run desktop:package
 npm run test:desktop
@@ -33,7 +34,7 @@ The last command tests an already unpacked platform build in `release/`. `deskto
 The [0.9.2 prerelease](https://github.com/todd-brunia/sleigh-the-prompt/releases/tag/v0.9.2) provides all three installers and checksums. The Desktop previews workflow builds on pull requests affecting implementation, manual dispatch and `v*` tags. It checks matching tag/package versions, installs from the lockfile, tests mechanics, builds unpacked applications, checks their contents, runs packaged multiplayer smoke tests on Windows and Apple Silicon, and produces DMG (Mac Intel and Apple Silicon) and offline NSIS (Windows x64) installers. Native runners avoid cross-platform packaging assumptions; the labels follow [GitHub’s runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners). Successful tag jobs collect installers and SHA-256 checksums in a **draft prerelease**. The release job alone has repository write permission. It refuses to overwrite a published release. No signing secrets are used.
 
 1. Run the local checks and the platform validation below. Review bundled notices and dependency audit.
-2. Set `package.json` and lockfile version together (currently `0.10.0`), commit, then tag that exact commit `v0.10.0` and push the tag when authorized to release. Do not reuse a released version.
+2. Set `package.json` and lockfile version together (currently `0.10.1`), commit, then tag that exact commit `v0.10.1` and push the tag when authorized to release. Do not reuse a released version.
 3. Review all three successful build jobs and download the artifacts. Complete clean-machine checks on each platform. A failed matrix prevents draft creation.
 4. Review the draft's files, hashes, unsigned warning and platform evidence. Publish the prerelease explicitly only after host approval. Copy its release page link for testers. Draft links are not accessible to ordinary family members.
 5. To roll back, return to the previous installer or approved browser build. There is no updater, telemetry or migration. Restart loses the session.
@@ -69,3 +70,9 @@ A clean `npm ci` previously reported deprecated transitive packages, an unapprov
 ## 0.10.0 audit
 
 The production audit reported zero advisories. The full audit reported seven high findings through the development packaging dependency `plist@3.1.0`. Keep packaging inputs trusted. A major dependency change needs a separate compatibility check across all three platforms. This preview has no trusted publisher signature or notarization.
+
+## 0.10.1 packaging compatibility
+
+Use `npm run desktop:package` for the host installer. After `npm run desktop:build`, use `npm run desktop:builder -- --dir --publish never` for an unpacked build. Both use the same Node 24 launcher as CI. Invoking Electron Builder directly bypasses the adapter and fails to load the default export expected by its signing tools.
+
+The lockfile and override pin `plist` to 5.2.2. The adapter exposes the parser and writer in the older import format and converts binary values to Node Buffers before Builder sorts the metadata. Revisit the override and launcher when the builder and signing dependencies support the named exports. Recheck audit, installer builds and packaged smoke tests before removing either.

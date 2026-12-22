@@ -182,3 +182,7 @@ After Snowfield the server switches to the existing public Cookie Caper scenario
 The default server rejects standalone launches, scenario changes, exploration and the short route, including requests from older clients. Its lobby offers one start action. Earlier controls are exercised by an isolated loopback regression host and the explicit browser scenario authoring preview. The existing mechanics still supply both rescues.
 
 The Electron main process opens the native file chooser and validates the selection against the M11 schema before requesting confirmation. Cancel or invalid input leaves the current server alone. Confirmation replaces the server and QR, passing only validated data in memory. Adapter changes keep this selection until quit. No renderer file access, pack discovery, persistence or dependency on a working directory. Public builds use a clean tree and the archive check rejects unexpected entries. Preserve the previous installed app as an independent server and client.
+
+## 0.10.1 · Packaging dependency compatibility
+
+Electron Builder and the two Mac tooling dependencies import a default object from `plist`. The audited version supplies named exports. A Node 24 resolution hook in `scripts/electron-builder.mjs` directs only that package specifier to the adapter in the builder process. The adapter uses the locked parser and writer. The game, Electron runtime and installed dependency files need no modifications. The pre-push check starts the builder CLI so a broken import fails before publishing a tag.

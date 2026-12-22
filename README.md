@@ -2,9 +2,9 @@
 
 One TV, 1–14 phone controllers and a room full of advisers. Can you outsmart Inspector Ditto before he sends everyone the same present?
 
-## Install and play 0.10.0
+## Install and play 0.10.1
 
-1. **[Download the desktop preview for your computer](https://github.com/todd-brunia/sleigh-the-prompt/releases/tag/v0.10.0)**. On Mac, check **About This Mac**. Choose **mac-x64.dmg** for Intel or **mac-arm64.dmg** for Apple Silicon. Open the disk image, drag **Sleigh the Prompt** to Applications and eject the image. **Keeping an older game?** Copy the new app to a separate folder instead and open it there. On Windows, run **win-x64.exe** and follow the wizard.
+1. **[Download the desktop preview for your computer](https://github.com/todd-brunia/sleigh-the-prompt/releases/tag/v0.10.1)**. On Mac, check **About This Mac**. Choose **mac-x64.dmg** for Intel or **mac-arm64.dmg** for Apple Silicon. Open the disk image, drag **Sleigh the Prompt** to Applications and eject the image. **Keeping an older game?** Copy the new app to a separate folder instead and open it there. On Windows, run **win-x64.exe** and follow the wizard.
 2. **Launch the new app.** This unsigned preview can trigger system warnings. Use only the trusted project download. No developer tools are needed. Connect the computer and phones to the same trusted Wi-Fi and allow incoming connections on your home network. Internet is optional after installation.
 3. **Choose your story before joining.** The app opens with fictional content. For an approved private pack, choose **Game → Load family quest…**, select the external JSON and confirm **Load and restart**. Wait for **Family pack loaded** and use the new QR. This clears any previous game. Anyone on this network can see the story. Quit fully to forget the pack.
 4. **Play on the TV.** Move the window to the TV, choose **Game → Fullscreen on / off** (F11) and click **Enable sound**. Scan the QR with each phone and pick a helper. The first active helper is captain. Tap **Start Christmas quest**. Give everyone without a phone a job calling pitches, advising on trivia or spotting clues.
@@ -47,6 +47,10 @@ HOST=127.0.0.1 PORT=4185 npm run preview -- --quest-pack "$HOME/storybooks/trip.
 ```
 
 Use your own absolute file path. Open the TV in a browser and use a second tab at `/controller` for a private review. After review, use `HOST=0.0.0.0` on trusted Wi-Fi for phones. Anyone on that network could see the game. Stop with Control-C. Omit the option for a fictional trip. On desktop use the Game menu above. See [pack format and rehearsal](docs/content.md#quest-packs).
+
+### Verify before pushing to main
+
+Use a clean checkout with Node 24 and Google Chrome installed. Run `npm ci`, then `npm run verify`. The check stops on an npm audit finding or a failure in strict TypeScript, scenario validation, production builds, Electron Builder startup, Vitest or Playwright. The audit needs registry access. For changes to packaging, also follow the [desktop checks](docs/desktop.md#maintainer-commands).
 
 ### Network and development
 

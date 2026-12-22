@@ -101,6 +101,8 @@ test('private previews isolate data, reject invalid slots and reveal only the cu
   ).toContain(deck[0].explanation)
   for (const data of [
     { version: 2 },
+    { version: 1, topicsPerTrip: 0 },
+    { version: 1, topicsPerTrip: 1.5 },
     { version: 1, lines: { home: '<secret>' } },
     { version: 1, cards: [deck[0], deck[0]] },
     {
@@ -136,4 +138,15 @@ test('only the reader stamps the witness record and either outcome permits light
       playOffice(stamped, 'Holly', true, { action: 'light' }, ['Holly'], 0).lit,
     ).toBe(true)
   }
+})
+
+test('a capped deck cycles through every topic before repeating and preserves alternatives', () => {
+  const cards = [...deck.slice(0, 5), { ...deck[0], id: 'alternate' }]
+  const pack = { version: 1 as const, cards, lines: {}, topicsPerTrip: 3 }
+  const first = selectCards(pack, deck, () => 0, 0)
+  const second = selectCards(pack, deck, () => 0.99, first.length)
+  expect(first).toEqual(cards.slice(0, 3))
+  expect(second).toEqual([cards[3], cards[4], cards[5]])
+  expect(selectCards({ ...pack, topicsPerTrip: 20 }, deck, () => 0)).toEqual(cards.slice(0, 5))
+  expect(selectCards({ ...pack, cards: [] }, deck, () => 0)).toEqual(deck.slice(0, 4))
 })

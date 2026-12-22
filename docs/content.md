@@ -1,6 +1,6 @@
 # Secret Christmas Scavenger Hunt
 
-For 0.10.0 use [quest packs](#quest-packs) and the [desktop menu](desktop.md). The full quest is the only normal route. This earlier standalone authoring guide applies to the explicit browser scenario preview and the preserved Phase 1 game.
+For 0.10.x use [quest packs](#quest-packs) and the [desktop menu](desktop.md). The full quest is the only normal route. This earlier standalone authoring guide applies to the explicit browser scenario preview and the preserved Phase 1 game.
 
 ## Rehearse with fiction
 
@@ -89,6 +89,10 @@ Use the [production preview](../README.md#rehearse-an-external-quest) with an ab
 }
 ```
 
-Use distinct IDs and three different choices. Group alternatives by identical topic. One card per topic appears in first-topic order. Omit cards or use an empty list to draw four public cards. Missing lines and pictures keep the fictional presentation. See [available story slots and portrait layers](../src/game/content/adventure.ts) and [card limits](../src/game/content/challenges.ts). A portrait uses a 100 × 100 canvas with a label and up to 20 pairs of hex fill and simple path data. Use only original drawings.
+Use distinct IDs and three different choices. Group alternatives by identical topic. By default one card per topic appears in first-topic order. Omit cards or use an empty list to draw four public cards. Missing lines and pictures keep the fictional presentation. See [available story slots and portrait layers](../src/game/content/adventure.ts) and [card limits](../src/game/content/challenges.ts). A portrait uses a 100 × 100 canvas with a label and up to 20 pairs of hex fill and simple path data. Use only original drawings.
+
+From 0.10.2, add an optional top-level integer `"topicsPerTrip": 3` to limit a trip to three distinct topics. With five topics A through E, the first trip draws A, B, C and the second draws D, E, A. Each topic picks one of its available cards. A limit above the topic count uses all topics once. Valid limits are 1–60. Older hosts reject packs with this new field, so keep the earlier file for rollback.
+
+Starting a trip reserves its topics immediately, even if the captain later exits or skips the stop. Replay and a fresh start in the same lobby continue the cycle. Reloading the TV preserves it. Restarting the server or loading a pack starts at the beginning.
 
 Use another file and port for changes between trips. Never rebuild the running client. Keep the tested pair of server and build available until the replacement works. Private review must use loopback, with screenshots, traces and recording off. Never put source records or identity lists in the pack.

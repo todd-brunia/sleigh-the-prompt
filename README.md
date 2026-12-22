@@ -2,9 +2,9 @@
 
 One TV, 1–14 phone controllers and a room full of advisers. Can you outsmart Inspector Ditto before he sends everyone the same present?
 
-## Install and play 0.10.1
+## Install and play 0.10.2
 
-1. **[Download the desktop preview for your computer](https://github.com/todd-brunia/sleigh-the-prompt/releases/tag/v0.10.1)**. On Mac, check **About This Mac**. Choose **mac-x64.dmg** for Intel or **mac-arm64.dmg** for Apple Silicon. Open the disk image, drag **Sleigh the Prompt** to Applications and eject the image. **Keeping an older game?** Copy the new app to a separate folder instead and open it there. On Windows, run **win-x64.exe** and follow the wizard.
+1. **[Download the desktop preview for your computer](https://github.com/todd-brunia/sleigh-the-prompt/releases/tag/v0.10.2)**. On Mac, check **About This Mac**. Choose **mac-x64.dmg** for Intel or **mac-arm64.dmg** for Apple Silicon. Open the disk image, drag **Sleigh the Prompt** to Applications and eject the image. **Keeping an older game?** Copy the new app to a separate folder instead and open it there. On Windows, run **win-x64.exe** and follow the wizard.
 2. **Launch the new app.** This unsigned preview can trigger system warnings. Use only the trusted project download. No developer tools are needed. Connect the computer and phones to the same trusted Wi-Fi and allow incoming connections on your home network. Internet is optional after installation.
 3. **Choose your story before joining.** The app opens with fictional content. For an approved private pack, choose **Game → Load family quest…**, select the external JSON and confirm **Load and restart**. Wait for **Family pack loaded** and use the new QR. This clears any previous game. Anyone on this network can see the story. Quit fully to forget the pack.
 4. **Play on the TV.** Move the window to the TV, choose **Game → Fullscreen on / off** (F11) and click **Enable sound**. Scan the QR with each phone and pick a helper. The first active helper is captain. Tap **Start Christmas quest**. Give everyone without a phone a job calling pitches, advising on trivia or spotting clues.
@@ -17,7 +17,7 @@ Only the full quest appears in the lobby. Present rescue and Cookie Caper are st
 
 On the captain’s phone, tap **Start Christmas quest**. One sleigh carries the whole room. Follow the lit trail, visit the square and start building when everyone is ready. **Captain → Finish building** keeps your defenses. **Skip task** discards them. The rescue starts immediately. Drag the joystick to collect gifts one at a time and return to the gold outline. Snowburst thaws ice. The team has four minutes to deliver three per starter. Win, miss or skip and the shipping label still comes along. The result waits for you.
 
-Listen to the room before locking in a trivia answer. Describe secret ribbons and swap jobs. Call a lane and swing on **NOW** or choose **Untimed swing**. The captain advances after each reveal. **Pass** gives up a role, while **Captain → Skip task** moves past the rest of that stop. The clues travel with you either way.
+Listen to the room before locking in a trivia answer. Describe secret ribbons and swap jobs. Call a lane and swing on **NOW** or choose **Untimed swing**. The captain advances after each reveal. **Pass** gives up a role, while **Captain → Skip task** moves past the rest of that stop. The clues travel with you either way. For [packs with a topic limit](docs/content.md#quest-packs), **Play quest again** brings in the next topics. Keep the same host open between trips.
 
 After Snowfield, bring everyone back to the village for **Cookie Caper**. Follow the chips and return two cookies per starter to the gold outline in 150 seconds. Use Flour Puff on frozen cookies. Save Santa’s order even if time runs out.
 

@@ -84,9 +84,12 @@ export function attachLobby(
   const readingHelp = new Set<HelperName>()
   let departureId = 1
   let quest: Quest | undefined
+  // Keep the next topic across replay and lobby returns, until this host closes.
+  let topicOffset = 0
   function beginTrip(full: boolean) {
     if (!full) return depart(departureId)
-    const cards = selectCards(pack, shuffled(deck, Math.random), Math.random)
+    const cards = selectCards(pack, shuffled(deck, Math.random), Math.random, topicOffset)
+    if (pack?.topicsPerTrip) topicOffset += cards.length
     return { ...depart(departureId, cards), pack }
   }
   const inScope = (scope?: Scope) =>

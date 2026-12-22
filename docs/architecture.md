@@ -186,3 +186,7 @@ The Electron main process opens the native file chooser and validates the select
 ## 0.10.1 · Packaging dependency compatibility
 
 Electron Builder and the two Mac tooling dependencies import a default object from `plist`. The audited version supplies named exports. A Node 24 resolution hook in `scripts/electron-builder.mjs` directs only that package specifier to the adapter in the builder process. The adapter uses the locked parser and writer. The game, Electron runtime and installed dependency files need no modifications. The pre-push check starts the builder CLI so a broken import fails before publishing a tag.
+
+## 0.10.2 · Optional trivia rotation
+
+The authoritative lobby keeps one in-memory topic offset per server. Each accepted full departure advances it by the number of selected cards. Repeated packets, reconnects and TV reloads do not consume a new draw. The selector groups cards by topic in insertion order and takes a circular slice before drawing one alternative for each selected topic. Old packs retain their original order and public trips still draw four fictional cards. The first selected card remains the witness for that trip. No deck, cursor or answer key is added to network messages.

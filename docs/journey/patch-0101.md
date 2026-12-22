@@ -15,3 +15,7 @@ December 22, 2026. The earlier record estimates an 08:01 CST start with GPT-6.1 
 ## Local results
 
 On Node 24.18.0 both clean installs and full audits reported zero vulnerabilities. The first browser attempt found two servers from the interrupted session still using the test ports. After stopping those servers, I ran the complete verification command successfully. Strict types, scenario validation, both builds, builder startup, 90 Vitest checks and 19 production Chrome flows passed. I inspected the fictional vote screen. The Intel Mac DMG verified, the app passed the signature and archive checks, and both packaged tests passed with fictional content. The usual TV bundle size warning remains.
+
+## Publication
+
+I published the [0.10.1 preview](https://github.com/todd-brunia/sleigh-the-prompt/releases/tag/v0.10.1) on December 22 at 09:10:48 CST after [all three jobs](https://github.com/todd-brunia/sleigh-the-prompt/actions/runs/51080740615) passed. Windows needed a retry after a timeout following an About click. GitHub twice failed to allocate an Apple Silicon runner. The third attempt completed the browser and packaged tests. I checked all three installer hashes. I kept that waiting time separate from implementation.

@@ -216,3 +216,9 @@ The 0.9.2 packaging dependency follow-up pins Electron Builder 27.0.0-alpha.18 a
 ## 0.10.1 · Dependency and verification patch
 
 I requested a fix for the packaging audit and a pre-push verification command. The plist override now selects a fixed release. The [local checks](journey/patch-0101.md) passed with zero audit findings, 90 Vitest checks, 19 production browser flows and two Intel Mac desktop tests. I kept game behavior and the private pack unchanged. Physical rehearsal remains open.
+
+The [0.10.1 preview](https://github.com/todd-brunia/sleigh-the-prompt/releases/tag/v0.10.1) shipped after successful builds and checksum verification on all three targets.
+
+## 0.10.2 · Rotate trivia topics
+
+I chose to keep the existing number of questions per trip when more suggestions arrived. The [patch](journey/patch-0102.md) adds an optional limit for external packs. The extended deck stays private. I verified the cycle across two trips with fourteen simulated seats. My review of the new questions and physical group rehearsal remain open.

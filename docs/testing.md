@@ -1,6 +1,6 @@
 # Verification
 
-For 0.10.0 use the [full gathering rehearsal](gathering.md). Earlier milestone checklists below refer to their own builds and historical menus.
+For 0.10.x use the [full gathering rehearsal](gathering.md). Earlier milestone checklists below refer to their own builds and historical menus.
 
 Use Node 24 and a local installation of Google Chrome. Run `npm ci` from a clean checkout.
 

@@ -59,6 +59,7 @@ export const packSchema = z.strictObject({
     })
     .partial()
     .default({}),
+  topicsPerTrip: z.number().int().min(1).max(60).optional(),
   cards: deckSchema.or(z.tuple([])).default([]),
 })
 export type Pack = z.infer<typeof packSchema>
@@ -68,6 +69,7 @@ export function selectCards(
   pack: Pack | undefined,
   fallback: Card[],
   random: () => number,
+  topicOffset = 0,
 ) {
   if (!pack?.cards.length) return fallback.slice(0, 4)
   const groups = new Map<string, Card[]>()
@@ -76,7 +78,10 @@ export function selectCards(
     group.push(card)
     groups.set(card.topic, group)
   }
-  return [...groups.values()].map(
-    (group) => group[Math.floor(random() * group.length)],
-  )
+  const topics = [...groups.values()]
+  const count = Math.min(pack.topicsPerTrip ?? topics.length, topics.length)
+  return Array.from({ length: count }, (_, index) => {
+    const group = topics[(topicOffset + index) % topics.length]
+    return group[Math.floor(random() * group.length)]
+  })
 }

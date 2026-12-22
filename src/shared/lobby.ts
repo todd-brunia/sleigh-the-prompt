@@ -58,6 +58,8 @@ export type CaptainCommand =
   | 'invite'
 
 export interface Lobby {
+  legacy?: boolean
+  customQuest?: boolean
   quest?: QuestView
   departureId?: number
   scenarioId: string

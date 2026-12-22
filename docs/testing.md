@@ -1,10 +1,12 @@
 # Verification
 
+For 0.10.0 use the [full gathering rehearsal](gathering.md). Earlier milestone checklists below refer to their own builds and historical menus.
+
 Use Node 24 and a local installation of Google Chrome. Run `npm ci` from a clean checkout.
 
 - `npm run typecheck` checks strict TypeScript. `npm run build` repeats it, validates public adventures and produces dist.
 - `npm test` runs Vitest scene, address selection and live loopback Socket.IO tests. The server tests exercise malformed claims, duplicate joins, races, capacity and release.
-- `npm run test:e2e` starts an isolated development lobby on loopback port 5179. Run `TEST_PREVIEW=1 npm run test:e2e` after building to check the production files. The tests use Chrome at 1080p and touch-enabled phone pages. They check WebGL animation, fullscreen, the optional overlay, decoding a rendered QR, fourteen identities, label spacing at each count, a waiting fifteenth phone, slot reuse and the absence of TV renderer requests on phones.
+- `npm run test:e2e` starts the quest on loopback port 5180 and a separate regression host on 5179. Run `TEST_PREVIEW=1 npm run test:e2e` after building to check the production files. The tests use Chrome at 1080p and touch-enabled phone pages. They check WebGL animation, fullscreen, the optional overlay, decoding a rendered QR, fourteen identities, label spacing at each count, a waiting fifteenth phone, slot reuse and the absence of TV renderer requests on phones.
 - Inspect the PNGs in test-results after each run. The test QR targets loopback. A real scan from a second device needs the LAN server.
 
 ## M10 host review

@@ -13,7 +13,12 @@ const contents = listPackage(asarPath).map(path => path.replaceAll('\\', '/'))
 for (const required of ['/dist/index.html', '/desktop-dist/main.cjs', '/THIRD_PARTY_NOTICES.txt', '/LICENSE']) {
   if (!contents.includes(required)) throw Error('Missing packaged file: ' + required)
 }
-if (contents.some(path => /node_modules|^\/docs\/|^\/src\//.test(path))) throw Error('Unexpected source or dependency tree in installer')
+const allowed = new Set([
+  '/LICENSE', '/THIRD_PARTY_NOTICES.txt', '/package.json', '/desktop-dist', '/desktop-dist/main.cjs',
+  '/dist', '/dist/assets', '/dist/index.html', '/dist/third-party-notices.txt',
+])
+if (contents.some(path => !allowed.has(path) && !/^\/dist\/assets\/[\w-]+\.(css|js)$/.test(path)))
+  throw Error('Unexpected package entry. Review the inventory before distribution.')
 if (process.argv.includes('--inventory-only')) {
   console.log('Packaged runtime, assets and notices verified; interactive smoke test not run.')
   process.exit(0)

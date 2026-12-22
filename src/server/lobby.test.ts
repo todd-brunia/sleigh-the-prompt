@@ -24,7 +24,7 @@ beforeEach(async () => {
   if (!address || typeof address === 'string')
     throw new Error('Expected TCP port')
   url = `http://127.0.0.1:${address.port}`
-  server = attachLobby(http, url + '/controller')
+  server = attachLobby(http, url + '/controller', undefined, undefined, undefined, true)
 })
 
 afterEach(async () => {

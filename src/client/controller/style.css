@@ -590,3 +590,12 @@
   min-height: 44px;
   line-height: 34px;
 }
+
+@media (orientation: portrait) and (max-height: 660px) {
+  .rescuing .controls {
+    margin-block: 2dvh;
+  }
+  .rescuing section {
+    padding-block: 0;
+  }
+}

@@ -78,10 +78,12 @@ test('desktop serves bundled assets, joins phones, plays offline and releases it
       await a.locator('summary').tap()
       a.once('dialog',d=>d.accept())
       await a.getByRole('button',{name:'Back to lobby'}).tap()
-      await a.getByRole('button', { name: 'Start rescue' }).tap()
-      await a.getByRole('button', { name: 'Skip & start' }).tap()
+      await expect(a.getByText(/Start rescue|Short quest|Explore village/)).toHaveCount(0)
+      await a.getByRole('button', { name: /Start Christmas quest/ }).tap()
+      await a.getByRole('button', { name: 'Visit village square' }).tap()
+      await a.getByRole('button', { name: 'Start building' }).tap()
       await expect(tv.locator('.site')).toHaveCount(14)
-      await a.getByText('Captain', { exact: true }).tap()
+      await a.locator('summary').tap()
       await a.getByRole('button', { name: 'Finish building' }).tap()
       await expect(tv.locator('#sleigh-score')).toContainText('0 / 6')
       await expect(b.getByRole('group', { name: 'Movement joystick' })).toBeVisible()
@@ -121,4 +123,41 @@ test('desktop serves bundled assets, joins phones, plays offline and releases it
   try {
     await expect((await restarted.firstWindow()).getByText('Scan to join', { exact: true })).toBeVisible()
   } finally { await restarted.close() }
+})
+
+test('desktop loads a fictional external pack only after host confirmation', async () => {
+  const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const dir = mkdtempSync(join(tmpdir(), 'quest-fixture-'))
+  const file = join(dir, 'fixture.json')
+  writeFileSync(file, JSON.stringify({ version: 1, lines: { home: 'The otter found a stamp.' } }))
+  const executablePath = process.env.DESKTOP_EXECUTABLE
+  const app = await electron.launch(executablePath ? { executablePath, args: [] } : { args: ['.'] })
+  try {
+    const tv = await app.firstWindow()
+    await expect(tv.getByText('Scan to join')).toBeVisible()
+    await expect(tv.getByText('Family pack loaded')).toHaveCount(0)
+    const next = app.waitForEvent('window')
+    await app.evaluate(({ Menu, dialog }, path) => {
+      Object.assign(dialog, {
+        showOpenDialog: async () => ({ canceled: false, filePaths: [path] }),
+        showMessageBox: async (options: { buttons?: string[] }) => {
+          if (!options.buttons?.includes('Load and restart')) throw Error('Unexpected dialog')
+          return { response: 1 }
+        },
+      })
+      const game = Menu.getApplicationMenu()!.items.find(item => item.label === 'Game')!
+      game.submenu!.items.find(item => item.label.startsWith('Load family'))!.click()
+    }, file)
+    const loaded = await next
+    await expect(loaded.getByText('Family pack loaded')).toBeVisible()
+    await loaded.goto(new URL('/controller', loaded.url()).href)
+    await loaded.getByRole('button', { name: /Holly/ }).click()
+    await loaded.getByRole('button', { name: /Start Christmas quest/ }).click()
+    await expect(loaded.getByText('The otter found a stamp.')).toBeVisible()
+  } finally {
+    await app.close()
+    rmSync(dir, { recursive: true, force: true })
+  }
 })

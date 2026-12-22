@@ -43,26 +43,30 @@ export function Captain({
         <button className="start-quest" onClick={() => startQuest(true)}>
           ✦ Start Christmas quest · 15–25 min
         </button>
-        <button onClick={() => startQuest(false)}>Short quest · 4 stops</button>
-        {choices.length > 1 && (
-          <label className="story-picker">
-            Adventure
-            <select
-              value={scenario.id}
-              onChange={(event) => selectScenario(event.target.value)}
-            >
-              {choices.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {option.title}
-                </option>
-              ))}
-            </select>
-          </label>
+        {lobby.legacy && (
+          <>
+            <button onClick={() => startQuest(false)}>Short quest · 4 stops</button>
+            {choices.length > 1 && (
+              <label className="story-picker">
+                Adventure
+                <select
+                  value={scenario.id}
+                  onChange={(event) => selectScenario(event.target.value)}
+                >
+                  {choices.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <button className="primary" onClick={() => command('briefing')}>
+              Start rescue
+            </button>
+            <button onClick={() => command('practice')}>Explore village</button>
+          </>
         )}
-        <button className="primary" onClick={() => command('briefing')}>
-          Start rescue
-        </button>
-        <button onClick={() => command('practice')}>Explore village</button>
         {lobby.online.length === 1 && (
           <p>Play solo or invite friends anytime.</p>
         )}

@@ -21,6 +21,7 @@ const light = options.has('light')
 export function Display() {
   const { lobby, positions, scene, command, resetGame, scenario } = useLobby(true)
   const { helpers } = scenario
+  const legacy = lobby?.legacy
   const mission = lobby?.mission
   const plan = lobby?.build
   const quest = lobby?.quest
@@ -68,20 +69,21 @@ export function Display() {
       </Canvas>
       {!playing && (
         <h1>
-          <span>Operation</span>
-          {scenario.title}
+          <span>{legacy ? 'Operation' : 'The Great'}</span>
+          {legacy ? scenario.title : 'Christmas Quest'}
         </h1>
       )}
       {!playing && players.length > 0 && (
         <p className="story">
-          {scenario.story}
+          {legacy ? scenario.story : 'One sleigh. Nine stops. Can we outsmart Inspector Ditto?'}
           <br />
-          {scenario.objective}
+          {legacy ? scenario.objective : 'No phone? Help with trivia, call pitches and solve the final order.'}
         </p>
       )}
       {showStats && <output ref={output} />}
       {(guide || briefing !== undefined) && !playing && (
         <Onboarding
+          questGuide={!legacy}
           scenario={scenario}
           mode={briefing === undefined ? 'guide' : 'briefing'}
           key={briefing === undefined ? 'guide' : 'briefing'}
@@ -171,7 +173,8 @@ export function Display() {
               {players.length === helpers.length && ' · Full'}
             </div>
           )}
-          {!playing && lobby && (
+          {!playing && lobby?.customQuest && <small>Family pack loaded</small>}
+          {!playing && legacy && (
             <>
               <button
                 className="explore"

@@ -87,9 +87,13 @@ M2 grew an extra step when we made room for fourteen. I’ve listed that work as
 | [Phase 2 planning](phase-2-plan.md) · Plan approved | GPT-6 / — | Planning only | — | — | 0 | I supplied the vision and collected ideas. Codex reviewed the game and local inputs, checked privacy and proposed M9–M13. I approved the roadmap and architecture and authorized M9. |
 | [M9](m9.md) · Approved December 21, 2026 | GPT-6 / — | 20 min 17 s | — | — | 0 | I picked Ditto, the mix-up, the order puzzle and the trail. 79 Vitest checks, 15 production browser flows, two fourteen-seat timeouts and Intel Mac smoke passed. Holding the result kept the room together. |
 | [M10](m10.md) · Confirmed complete | GPT-6 / — | 3:47:45 elapsed including a gap | — | — | 0 | I picked trivia, paired wrapping and batting. 88 Vitest checks, 17 production Chrome flows, a fourteen-seat trip and the Intel Mac smoke passed. All fourteen got a featured job before dispatch. |
-| [M11](m11.md) · Implemented, adult review pending | GPT-6 / — | 0:13:45 elapsed | — | — | 0 | I approved the story privately. Nine stops, separate previews, 90 Vitest checks, 18 Chrome flows across runs, fourteen-seat rehearsal and Intel Mac smoke. |
+| [M11](m11.md) · Confirmed complete | GPT-6 / — | 0:13:45 elapsed | — | — | 0 | I approved the story privately. Nine stops, separate previews, 90 Vitest checks, 18 Chrome flows across runs, fourteen-seat rehearsal and Intel Mac smoke. |
+| M12 · Deferred | — | No implementation | — | — | — | I protected rehearsal time before Christmas. |
+| [M13](m13.md) · Host rehearsal pending | GPT-6 / — | 0:12:32 elapsed | — | — | 0 | One quest, separate local pack, independent review, 90 tests, 19 browser flows across runs and Intel fallback check. |
 
-My implementation session ran from 15:06:54 to 15:20:39 CST on December 21, 2026 (0:13:45 elapsed including automation and notes). GPT-6. Reasoning effort, active work time, human time, tokens, credits and allowance readings were unavailable. I gave no corrective prompts after the private creative review. Manual validation is separate.
+My M13 implementation session ran December 21, 2026 from 21:19:35 to 21:32:07 CST (0:12:32 elapsed through local verification and notes). GPT-6 with a separate GPT-6 review. I chose the private revision, confirmed publication scope and asked for the additional review. No corrective gameplay prompts. Reasoning effort, active human time, tokens, credits and allowance readings were unavailable. Remote builds, publication and manual validation are separate.
+
+My M11 implementation session ran from 15:06:54 to 15:20:39 CST on December 21, 2026 (0:13:45 elapsed including automation and notes). GPT-6. Reasoning effort, active work time, human time, tokens, credits and allowance readings were unavailable. I gave no corrective prompts after the private creative review. Manual validation is separate.
 
 My M10 implementation session ran from 10:27:35 to 14:15:20 CST on December 21, 2026 (3:47:45 wall time including tests and notes). There was a gap in observations from 10:39:32 to 14:09:37 while checks ran and the session paused. Active implementation time is unknown. Codex reported GPT-6. The variant, reasoning effort, tokens, credit consumption, start and end allowance readings and my own time were unavailable. I made two game selections before implementation and gave workspace directions during it. No gameplay corrections requested. Planning and manual validation are separate.
 
@@ -170,3 +174,14 @@ What excites me is that I could imagine something ambitious in a field I knew ve
 That’s the shift I want to share with my family. And if we can save Christmas together in the process, even better.
 
 In my first M9 review I hit a stuck character. The first reset button failed in the quest. Codex corrected the command and verified the recovery in Chrome. I approved M9 on December 21 after the correction. I didn’t provide a separate physical retest report. I also clarified that I want the finished Phase 2 game to open into the quest, with our family material reviewed privately in M11.
+
+
+## What I left out for Christmas
+
+I had time to ask for another game. I also had a date when I wanted to sit down and play this one with my family. I deferred M12 and asked for [one trip from the first invitation to the final order](m13.md).
+
+One thing I learned from a second set of eyes was how much could ride on two words. If I tapped “Skip task” because nobody knew an answer, I could miss every question that followed. Now the warning tells me exactly what I’m giving up and how to reveal just one answer.
+
+## After the gathering
+
+I’ll come back here to record who joined in, which moments worked and what I’d change after seeing the whole room play.

@@ -5,6 +5,7 @@ import { Badge } from '../Badge'
 export function Onboarding({
   scenario,
   mode,
+  questGuide,
   close,
   start,
   canStart,
@@ -12,6 +13,7 @@ export function Onboarding({
   turn = () => {},
 }: {
   scenario: Adventure
+  questGuide?: boolean
   mode: 'guide' | 'briefing'
   close: () => void
   start: () => void
@@ -105,9 +107,15 @@ export function Onboarding({
             <h2 id="onboarding-title" ref={title} tabIndex={-1}>
               How to play
             </h2>
-            <p>{scenario.objective}</p>
+            <p>{questGuide ? 'Scan, pick a helper and let the captain start the quest.' : scenario.objective}</p>
             <div className="guide-grid">
-              {[...scenario.buildGuide, ...scenario.guide].map((step) => (
+              {(questGuide ? [
+                { icon: '✦', title: 'Build together', text: 'Pick a tool and a numbered spot, then tap Build.' },
+                { icon: '❄', title: 'Rescue gifts and cookies', text: 'Drag to steer. Touch a pickup and return to the sleigh. Use your power to thaw ice.' },
+                { icon: '?', title: 'Ask the room', text: 'Watch for your badge. Ask a guest for advice before you answer, or pass.' },
+                { icon: '◆', title: 'Work in pairs', text: 'Describe the ribbon or call the pitch for your partner. Swap jobs next turn.' },
+                { icon: '★', title: 'Beat Ditto', text: 'Remember the witness and ribbon. Discuss the clues, vote and let the captain send the order.' },
+              ] : [...scenario.buildGuide, ...scenario.guide]).map((step) => (
                 <div key={step.title} className="guide-step">
                   <span aria-hidden="true">{step.icon}</span>
                   <div>

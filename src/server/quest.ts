@@ -139,7 +139,7 @@ function project(q: Quest, now: number): QuestView {
               'Ditto ordered identical snacks. Crumbot vacuumed up every cookie, then sneezed! Help Waffles rescue both batches.'),
           instruction: done
             ? '“Bring each guest their favorite cookie.” One order, different treats. Could that work for gifts?'
-            : '2½ min • Follow chips to cookies. Carry two per helper to gold. Flour Puff thaws the second batch and stops Crumbot.',
+            : 'Holly becomes Waffles, same badge! 2½ min • Two cookies per starter. Take one at a time to gold. Flour Puff thaws the second batch.',
           next: done
             ? 'Visit dispatch office'
             : phase === 'cookieIntro'

@@ -1,6 +1,5 @@
 import { readFileSync, realpathSync, statSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { isAbsolute, relative, sep } from 'node:path'
+import { isAbsolute, relative, resolve, sep } from 'node:path'
 import { packSchema } from '../game/content/adventure.ts'
 import { classic } from '../game/content/scenario.ts'
 import { cookieCaper } from '../game/content/cookie-caper.ts'
@@ -10,9 +9,9 @@ export const publicScenarios = catalogSchema.parse([classic, cookieCaper])
 
 // Only the host process can opt in. Never import a local story into Vite.
 
-export function loadPack(file?: string) {
+export function loadPack(file?: string, root?: string) {
   if (file === undefined) return
-  const result = packSchema.safeParse(readExternal(file))
+  const result = packSchema.safeParse(readExternal(file, root))
   if (!result.success)
     throw Error(
       'Invalid quest pack. Check ' +
@@ -21,14 +20,11 @@ export function loadPack(file?: string) {
   return result.data
 }
 
-function readExternal(file: string) {
+function readExternal(file: string, root = resolve(import.meta.dirname, '../..')) {
   let data: unknown
   try {
     const path = realpathSync(file)
-    const location = relative(
-      realpathSync(fileURLToPath(new URL('../../', import.meta.url))),
-      path,
-    )
+    const location = relative(realpathSync(root), path)
     const info = statSync(path)
     if (
       !isAbsolute(file) ||

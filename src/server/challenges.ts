@@ -8,6 +8,7 @@ import {
 import type { HelperName } from '../game/content/helpers.ts'
 import {
   roundCount,
+  triviaSeconds,
   cardFor,
   seal,
   swapsOn,
@@ -85,6 +86,9 @@ export function challengeView(
   if (state === 'intro')
     return {
       ...view,
+      instruction: stop.kind === 'trivia'
+        ? `${roundCount(q, stop)} question${roundCount(q, stop) === 1 ? '' : 's'} · ${triviaSeconds(q)}s each. Watch for your badge. Ask a guest, tap an answer, then Lock in answer.`
+        : stop.instruction,
       next:
         stop.kind === 'trivia'
           ? 'Draw a helper'

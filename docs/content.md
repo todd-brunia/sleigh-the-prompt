@@ -1,6 +1,6 @@
 # Secret Christmas Scavenger Hunt
 
-The public game has two adventures. **Save Christmas** is the default. **Cookie Caper** is a rehearsal made entirely from imaginary submissions. The real surprise stays with the host.
+For 0.10.0 use [quest packs](#quest-packs) and the [desktop menu](desktop.md). The full quest is the only normal route. This earlier standalone authoring guide applies to the explicit browser scenario preview and the preserved Phase 1 game.
 
 ## Rehearse with fiction
 

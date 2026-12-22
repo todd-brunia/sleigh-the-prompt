@@ -80,7 +80,7 @@ export function Controller() {
                   : 'phone'
       }
     >
-      <header>{quest ? quest.stops[quest.index].name : scenario.title}</header>
+      <header>{quest ? quest.stops[quest.index].name : lobby?.legacy ? scenario.title : 'The Great Christmas Quest'}</header>
       <section
         aria-live={
           lobby?.build || (mission && !mission.result) ? 'off' : 'polite'

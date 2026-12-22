@@ -172,7 +172,10 @@ export function QuestMenu({ q, invite, send }: Props & { invite: boolean }) {
                   window.confirm(
                     q.phase === 'building'
                       ? 'Skip and discard all structures? Choose Finish building to keep them.'
-                      : 'Skip this task with help from Holly?',
+                      : q.game
+                        ? 'Skip all remaining turns in ' + q.stops[q.index].name +
+                          '?' + (q.index === 3 ? ' For just one question, the selected helper can tap No expert? Reveal.' : ' To change players, use Pass instead.')
+                        : 'Skip this task with help from Holly?',
                   )
                 )
                   send({ action: 'skip' })

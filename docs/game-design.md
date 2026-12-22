@@ -1,4 +1,8 @@
-# Operation: Save Christmas
+# The Great Christmas Quest
+
+**0.10.0** opens directly into the quest lobby. The captain starts [the nine-stop trip](#m11-playtest-rules). The TV and phones offer one route. The first two adventures live on as group challenges. A guest without a device can advise, remember the witness answer, echo shapes, count down the swing or suggest a final order. Keep each reveal up until everyone has heard it.
+
+## Earlier village design · Phase 1
 
 The Humbug's troublemakers have scattered the presents. Helpers aged ten through adult work together to load Santa's sleigh. Keep everyone on screen and everyone playing. Use distinct symbols as well as colors.
 
@@ -62,7 +66,7 @@ The briefing names each step. Everyone can read the current message on their pho
 
 ## Phase 2 — The Great Christmas Quest
 
-**Roadmap approved December 21, 2026. M9 approved.** The rules above describe the playable village. The [roadmap](backlog.md#phase-2-roadmap) adds a separate captain choice for a shared adventure. Keep Save Christmas, Cookie Caper and Explore village available. The first question for the couch test is whether someone with both hands full of Christmas cookies can still help save the day.
+**Roadmap approved December 21, 2026. M9 approved.** The rules above describe the playable village. The [roadmap](backlog.md#phase-2-roadmap) originally kept the earlier options during playtesting. M13 retires them from the lobby. The first question for the couch test is whether someone with both hands full of Christmas cookies can still help save the day.
 
 ### A trip around one board
 

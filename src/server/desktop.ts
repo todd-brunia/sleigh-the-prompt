@@ -5,9 +5,9 @@ import sirv from 'sirv'
 import { attachLobby } from './lobby.ts'
 import { publicScenarios } from './content.ts'
 import { controllerAddress } from './address.ts'
+import type { Pack } from '../game/content/adventure.ts'
 
-// Desktop-only composition: no environment configuration or private content.
-export async function startDesktopServer(assets: string, address?: string) {
+export async function startDesktopServer(assets: string, address?: string, pack?: Pack) {
   if (!existsSync(join(assets, 'index.html'))) throw Error('The game assets are missing. Reinstall Sleigh the Prompt.')
   const http = createServer(sirv(assets, { single: true }))
   await new Promise<void>((resolve, reject) => {
@@ -21,7 +21,7 @@ export async function startDesktopServer(assets: string, address?: string) {
   if (!bound || typeof bound === 'string') throw Error('No local port available')
   const origin = `http://127.0.0.1:${bound.port}`
   const phones = controllerAddress(address ?? '0.0.0.0', bound.port)
-  const io = attachLobby(http, phones, undefined, publicScenarios)
+  const io = attachLobby(http, phones, undefined, publicScenarios, pack)
   return {
     origin, phones,
     close: () => new Promise<void>((resolve) => io.close(() => resolve())),

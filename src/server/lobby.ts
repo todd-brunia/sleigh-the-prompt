@@ -60,6 +60,7 @@ export function attachLobby(
   reservationMs = defaultReservationMs,
   scenarios = publicScenarios,
   pack?: Pack,
+  legacy = false,
 ) {
   const io = new Server<ClientEvents, ServerEvents>(server, {
     serveClient: false,
@@ -67,7 +68,7 @@ export function attachLobby(
     pingInterval: 5_000,
     pingTimeout: 5_000,
   })
-  const choices = scenarios.map(({ id, title }) => ({ id, title }))
+  const choices = legacy ? scenarios.map(({ id, title }) => ({ id, title })) : []
   let scenario = scenarios[0]
   function selectScenario(id: string, publishChange = true) {
     const selected = scenarios.find((s) => s.id === id)
@@ -130,6 +131,8 @@ export function attachLobby(
   }
 
   const snapshot = (): Lobby => ({
+    legacy,
+    customQuest: !!pack,
     controllerUrl,
     scenarioId: scenario.id,
     departureId:
@@ -376,6 +379,7 @@ export function attachLobby(
     const canHost = () =>
       display === true || (current()?.active && seat?.name === captain)
     socket.on('selectScenario', (id) => {
+      if (!legacy) return
       if (
         display === true ||
         quest ||
@@ -389,7 +393,7 @@ export function attachLobby(
       selectScenario(id)
     })
     socket.on('captain', (command) => {
-      if (quest || !canHost()) return
+      if (!legacy || quest || !canHost()) return
       switch (command) {
         case 'briefing':
           if (!plan && !exploring && !round && canStart()) briefingPage ??= 0
@@ -445,7 +449,7 @@ export function attachLobby(
         selectScenario(scenarios[0].id, false)
         reset('lobby')
       })
-      // Keep the existing display-host commands for the local fallback.
+      if (!legacy) return
       socket.on('explore', (active) => {
         if (quest) return
         if (active === false && (plan || exploring || round)) reset('lobby')
@@ -476,7 +480,7 @@ export function attachLobby(
       if (!quest) {
         if (
           !host ||
-          (intent.action !== 'start' && intent.action !== 'family') ||
+          (intent.action !== 'family' && !(legacy && intent.action === 'start')) ||
           intent.run !== departureId ||
           intent.turn !== 0 ||
           exploring ||

@@ -190,7 +190,7 @@ async function rehearse() {
   await wait('departure')
   expect(lobby.quest?.inventory).toEqual([{ id: 'order', text: 'Blank order' }])
   send({ action: 'exit' })
-  await expect(tv.getByText('Start rescue')).toBeVisible()
+  await expect(tv.getByRole('heading', { name: /Christmas Quest/ })).toBeVisible()
   expect(lobby.players).toHaveLength(14)
   expect(captain.connected).toBe(true)
   expect(errors).toEqual([])

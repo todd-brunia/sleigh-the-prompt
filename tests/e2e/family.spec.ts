@@ -51,6 +51,10 @@ for (const count of [1, 2]) {
           const text = await badge.innerText()
           return phones[names.findIndex((n) => text.includes(n))]
         }
+        await expect(page.getByRole('heading', { name: /Christmas Quest/ })).toBeVisible()
+        for (const screen of [page, a])
+          await expect(screen.getByText(/Start rescue|Short quest|Explore village|Cookie Caper/)).toHaveCount(0)
+        await expect(a.locator('select')).toHaveCount(0)
         await advance(/Start Christmas quest/)
         await advance('Visit village square')
         await advance('Start building')
@@ -58,9 +62,11 @@ for (const count of [1, 2]) {
         await expect(page.locator('.trail-progress')).toContainText(
           'Gift rescue',
         )
+        await expect(a.getByRole('button', { name: 'Help' })).toBeInViewport({ ratio: 1 })
         await skip()
         await advance('Visit Ask the Room')
         await page.waitForTimeout(1100)
+        await expect(a.getByText(/4 questions · 40s each/)).toBeVisible()
         await capture('intro', a)
         for (let i = 0; i < 4; i++) {
           await advance(i ? 'Next draw' : 'Draw a helper')
@@ -193,3 +199,40 @@ for (const count of [1, 2]) {
     },
   )
 }
+
+test('release lobby ignores older commands and transfers the quest after sleep', async ({ baseURL }) => {
+  const { io } = await import('socket.io-client')
+  const captain = io(baseURL, { auth: { recover: true } })
+  const partner = io(baseURL, { auth: { recover: true } })
+  const tv = io(baseURL, { auth: { display: true } })
+  let state!: import('../../src/shared/lobby').Lobby
+  tv.on('lobby', s => (state = s))
+  try {
+    captain.emit('join', 'Holly')
+    await expect.poll(() => state?.captain).toBe('Holly')
+    partner.emit('join', 'Pip')
+    await expect.poll(() => state.online.length).toBe(2)
+    expect(state.customQuest).toBe(false)
+    tv.emit('startRescue')
+    tv.emit('explore', true)
+    captain.emit('selectScenario', 'cookie-caper')
+    captain.emit('captain', 'briefing')
+    const start = { run: state.departureId, turn: 0 }
+    captain.emit('quest', { ...start, action: 'start' })
+    captain.emit('quest', { ...start, action: 'family' })
+    await expect.poll(() => state.quest?.stops.length).toBe(9)
+    captain.emit('presence', false)
+    await expect.poll(() => state.captain).toBe('Pip')
+    const { run, turn } = state.quest!
+    partner.emit('quest', { run, turn, action: 'advance' })
+    await expect.poll(() => state.quest?.phase).toBe('intro')
+    captain.emit('presence', true)
+    await expect.poll(() => state.online.length).toBe(2)
+    expect(state.captain).toBe('Pip')
+    expect(state.quest?.run).toBe(run)
+  } finally {
+    captain.close()
+    partner.close()
+    tv.close()
+  }
+})

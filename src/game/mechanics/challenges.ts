@@ -54,6 +54,10 @@ export function introduce(q: Quest, stop: Stop): Quest {
   }
 }
 
+export function triviaSeconds(q: Quest) {
+  return q.pack?.cards.length ? 20 : stops[0].durationMs / 1000
+}
+
 export function roundCount(q: Quest, stop: Stop) {
   if (stop.kind !== 'trivia') return stop.rounds
   return q.pack?.cards.length
@@ -134,8 +138,8 @@ function startTurn(
         stop.kind === 'batting'
           ? undefined
           : now +
-            (stop.kind === 'trivia' && q.pack?.cards.length
-              ? 20000
+            (stop.kind === 'trivia'
+              ? triviaSeconds(q) * 1000
               : stop.durationMs),
     },
   }

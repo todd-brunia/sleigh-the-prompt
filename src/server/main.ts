@@ -37,6 +37,7 @@ attachLobby(
   seatGraceMs > 0 && Number.isFinite(seatGraceMs) ? seatGraceMs : undefined,
   scenarios,
   pack,
+  option >= 0 || (!pack && host === '127.0.0.1' && process.env.SLEIGH_REGRESSION === '1'),
 )
 http.listen(port, host, () => {
   console.log(`TV http://${host === '0.0.0.0' ? 'localhost' : host}:${port}/`)

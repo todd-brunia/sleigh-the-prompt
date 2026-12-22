@@ -2,7 +2,7 @@
 
 ## Phase 2 roadmap
 
-**December 21, 2026 · Roadmap and architecture approved.** The host authorized M9 and selected the story, villain, ending and map. [M9 implementation](#m9-implementation-and-review) was approved by the host on December 21. The host selected the M10 games and authorized implementation. The host confirmed [M10](#m10-implementation-and-review) complete and approved the private creative direction and M11 implementation. [M11](#m11-implementation-and-review) awaits adult review and playtesting. See [design and creative options](game-design.md#phase-2--the-great-christmas-quest), [technical plan](architecture.md#phase-2-quest-proposal) and [planning evidence](journey/phase-2-plan.md).
+**December 21, 2026 · Roadmap and architecture approved.** The host authorized M9 and selected the story, villain, ending and map. [M9 implementation](#m9-implementation-and-review) was approved by the host on December 21. The host selected the M10 games and authorized implementation. The host confirmed [M10](#m10-implementation-and-review) complete and approved the private creative direction and M11 implementation. The host confirmed [M11](#m11-implementation-and-review) complete, deferred M12 for Christmas and authorized [M13](#m13-release-candidate). See [design and creative options](game-design.md#phase-2--the-great-christmas-quest), [technical plan](architecture.md#phase-2-quest-proposal) and [planning evidence](journey/phase-2-plan.md).
 
 Protect the installed M8 game and [v0.9.2 prerelease](desktop.md#release-automation). Keep the installers, tags and matching builds intact. Develop in a separate clean worktree without local inputs. Save a matched server and client at each approved stop. One fresh session per authorized milestone. Record results, stop for human validation and wait for explicit approval before the next session. Roadmap agreement does not authorize all five builds.
 
@@ -11,7 +11,7 @@ Protect the installed M8 game and [v0.9.2 prerelease](desktop.md#release-automat
 | Mandatory M9 · The Quest | Plan, first creative choices and M9 start | 3–5 | Short fictional trip with a real ending |
 | Mandatory M10 · Family Challenges | M9 and game selection | 2–4 | Full mixed-age route using fictional cards |
 | Mandatory M11 · The Personalized Adventure | M10 and private story review | 2–4 | Personalized route ready for private rehearsal |
-| Optional M12 · Quest Expansion | M11 and spare time before freeze | 1–3 | Alternate stops for a second trip |
+| Deferred M12 · Quest Expansion | M11 and spare time before freeze | 1–3 | Alternate stops for a second trip |
 | Mandatory M13 · Christmas Adventure Release | Latest approved playable route, normally M11, or M12 if chosen | 1–2 | Rehearsed gathering build, rollback and separate public package checks |
 
 These are Codex planning ranges for implementation, automated verification and notes, assuming reuse of the village and simple phone actions. **8–15 hours** through the personalized release without M12, **9–18** with it. Exclude planning, human choices, private authoring, host validation, waiting and remote builds. Allow a separate 10–20 minute host check after M9 and at least one full trip per later milestone. Reserve 45–60 minutes for final group rehearsal and rollback. These are proposed allowances, not observations.
@@ -38,6 +38,8 @@ These are Codex planning ranges for implementation, automated verification and n
 
 ### M12 · Quest Expansion
 
+**Deferred by the host.** I chose to save the remaining time for reliable play and rehearsal. M13 depends directly on M11. No expansion work started.
+
 - **Optional** after a timed M11 run. Pick one sport variant and one non-sport variant from the host's shortlist, for example hockey and an object mystery. Swap them into the same route positions. Add shuffled cards or an alternate final deduction only if time remains.
 - **Accept** when two runs can differ without losing a required clue, balanced invitations or a guided ending. Verify each replacement alone and together, then replay the fixed M11 route. Host confirms variety without exceeding 25 minutes. Drop any unproven variant before freeze.
 
@@ -61,6 +63,14 @@ Run Node 24 clean install, build, Vitest and production Playwright. Inspect fict
 | Private files appear in development serving or packaged output | Use a clean isolated tree and synthetic test data. Inspect actual bundles. Stop distribution on any match. |
 | Calendar, Codex allowance or packaging tool changes consume rehearsal time | Check remaining time at each approval. Keep the frozen desktop available. Defer new platform work and optional content. |
 
+## M13 release candidate
+
+I froze the nine-stop route and selected the extended private revision outside Git. I authorized tagging and publishing 0.10.0 once automated checks pass. My [physical rehearsal](gathering.md) and final play approval remain open. [Journal and verification](journey/m13.md)
+
+- **Delivered** One quest lobby, host-only pack selection, clearer coaching and skip guidance, small-phone spacing, Intel Mac package and independent fallback. No new mechanics.
+- **Checked** Clean Node 24 build, 90 unit and integration checks, 19 distinct browser flows across runs, 14-seat timeout and replay, external and fictional sessions, two packaged Intel smoke tests, archive inventory, notices, history and private markers. Tested the previous desktop from a copy. No private pack in the installer.
+- **Open** Time the real group and fallback switch, review private material and enjoyment, verify physical sleep, LAN without WAN, HDMI audio and sustained 1080p performance. Check disk space. Unsigned previews, development audit findings and the TV bundle size warning remain. See [desktop procedure](desktop.md).
+
 ## M11 implementation and review
 
 I approved the story treatment separately and asked for the work on main. I kept the private review material outside the repository. [Journal](journey/m11.md) · [Host checklist](testing.md#m11-host-review)
@@ -68,7 +78,7 @@ I approved the story treatment separately and asked for the work on main. I kept
 - **Implemented** nine stops with a separate Cookie Caper round, a witness and ribbon stamp, external cards and portraits, a guided ending and a fictional default. Missing slots stay playable. Review the private pack separately.
 - **Automation** Node 24.18.0, npm ci, build, 90 Vitest checks, production Chrome, simultaneous loopback previews and the unpacked Intel Mac smoke. The private preview reached celebration with fourteen simulated seats. See the journal for timing, retries and scope.
 - **Isolation** Built from clean copies without host originals. Reviewed Git history for local inputs, tracked and staged paths, browser and desktop bundles and ASAR inventory. No private marker matches. Preserved the M10 source and client build from `0d1657b`. No installation, upload, new tag or installer.
-- **Pending** My adult review, permission, recognition, tone, factual accuracy, a timed couch trip and approval. Physical phones, sustained TV performance, Wi-Fi, HDMI, Apple Silicon and Windows remain unverified. The TV bundle still triggers Vite’s size warning at about 949 kB before compression. Stop before M12.
+- **Host update** I confirmed M11 complete. A separate physical review report was not supplied. Physical phones, sustained TV performance, Wi-Fi, HDMI, Apple Silicon and Windows remain unverified. The TV bundle still triggers Vite’s size warning at about 949 kB before compression. M12 deferred.
 
 ## M10 implementation and review
 

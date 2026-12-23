@@ -2,7 +2,7 @@
 
 ## Installation and play
 
-[Download 0.10.2](https://github.com/todd-brunia/sleigh-the-prompt/releases/tag/v0.10.2) and compare the installer with SHA256SUMS.txt using `shasum -a 256` on Mac or `Get-FileHash` on Windows. Keep the earlier app intact by copying the new Mac app to a separate versioned folder. Follow the [gathering checklist](gathering.md) before inviting guests.
+[Download 0.11.0](https://github.com/todd-brunia/sleigh-the-prompt/releases/tag/v0.11.0) and compare the installer with SHA256SUMS.txt using `shasum -a 256` on Mac or `Get-FileHash` on Windows. Keep the earlier app intact by copying the new Mac app to a separate versioned folder. Follow the [gathering checklist](gathering.md) before inviting guests.
 
 For a private trip, start the new app and choose **Game → Load family quest…** before joining. Select the approved [quest pack](content.md#quest-packs) from outside the app. Confirm **Load and restart**, wait for **Family pack loaded**, then scan the fresh QR. Only use trusted Wi-Fi. Cancel or an invalid file leaves the current game intact. Quit fully to return to fiction. No pack is included in the downloads.
 

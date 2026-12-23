@@ -226,3 +226,5 @@ I chose to keep the existing number of questions per trip when more suggestions 
 ## 0.11.0 · First trip refresh
 
 I chose to include the late topics on the first trip and keep every earlier topic in rotation. I checked all five new questions and coverage over two draws with the production pack loader. The [release notes](journey/minor-0110.md) cover local verification. Question review, physical rehearsal and publication approval remain open.
+
+The 0.11.0 prerelease was published after all three platform build jobs passed and the downloaded installer checksums matched. Host question review and physical rehearsal remain pending.

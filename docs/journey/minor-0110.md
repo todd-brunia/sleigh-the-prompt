@@ -9,3 +9,5 @@ I checked that each new question could come up on the first trip and compared th
 December 23, 2026, 09:38:07–09:44:57 CST through local verification, 6 minutes 50 seconds including the topic choice and additional request. GPT-6. Reasoning effort, separate implementation time, human time, usage and allowance were unavailable. I expanded the scope once and gave no corrective prompts.
 
 I ran npm ci and npm run verify on main. The audit found zero vulnerabilities. Type checks, production builds, builder startup, 91 Vitest checks and 19 browser tests passed. I verified the Intel Mac disk image checksum, app signature and archive inventory, checked for private questions and ran both desktop tests from a copy of the disk image’s app. I inspected the fictional TV capture. Physical play, other platforms and publication approval remain separate.
+
+The three platform builds succeeded. I checked all three downloaded installer hashes and approved publication of the unsigned prerelease. I plan to rehearse later this afternoon.

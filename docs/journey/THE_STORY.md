@@ -92,6 +92,7 @@ M2 grew an extra step when we made room for fourteen. I’ve listed that work as
 | [M13](m13.md) · 0.10.0 published, rehearsal pending | GPT-6 / — | 0:12:32 elapsed | — | — | 0 | One quest, separate local pack, independent review, 90 tests, 19 browser flows, three installer builds and Intel fallback check. |
 | [0.10.1](patch-0101.md) · Published | GPT-6.1 Terra and GPT-6.3 Astra / — | Retry 0:08:01, earlier elapsed unknown | — | — | 1 retry | Zero audit findings, 90 Vitest checks, 19 Chrome flows and two packaged Intel tests. |
 | [0.10.2](patch-0102.md) · Group review pending | GPT-6.3 Astra / — | 0:06:12 | — | — | 0 | I chose a fixed number of questions. Two simulated trips covered the whole deck. 91 Vitest checks, 19 Chrome flows and two Intel packaged checks passed. |
+| [0.11.0](minor-0110.md) · Host review pending | GPT-6 / — | 0:06:50 including topic choice | — | — | 0 | I kept every previous question and verified two trips covered every topic. 91 unit, 19 browser and two Intel desktop tests passed. |
 
 My M13 implementation session ran December 21, 2026 from 21:19:35 to 21:32:07 CST (0:12:32 elapsed through local verification and notes). GPT-6 with a separate GPT-6 review. I chose the private revision, confirmed publication scope and asked for the additional review. No corrective gameplay prompts. Reasoning effort, active human time, tokens, credits and allowance readings were unavailable. Remote builds, publication and manual validation are separate.
 
@@ -193,6 +194,10 @@ I saw seven warnings after a clean install. [The first fix](patch-0101.md) made 
 ## Room for another turn
 
 More suggestions arrived. I liked the idea of [keeping the trip the same length](patch-0102.md) and saving some surprises for the next one. Now if we play again, we start with what we missed.
+
+## A late change
+
+I got a few more trivia suggestions before Christmas. I wanted everyone to keep their place in the rotation. With the [new pack](minor-0110.md), I could include the new topics on our first trip without adding a turn. I still need to try it with the room.
 
 ## After the gathering
 

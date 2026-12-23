@@ -1,6 +1,6 @@
 # Secret Christmas Scavenger Hunt
 
-For 0.10.x use [quest packs](#quest-packs) and the [desktop menu](desktop.md). The full quest is the only normal route. This earlier standalone authoring guide applies to the explicit browser scenario preview and the preserved Phase 1 game.
+For 0.10.x and 0.11.x use [quest packs](#quest-packs) and the [desktop menu](desktop.md). The full quest is the only normal route. This earlier standalone authoring guide applies to the explicit browser scenario preview and the preserved Phase 1 game.
 
 ## Rehearse with fiction
 

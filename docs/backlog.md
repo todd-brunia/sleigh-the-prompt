@@ -222,3 +222,7 @@ The [0.10.1 preview](https://github.com/todd-brunia/sleigh-the-prompt/releases/t
 ## 0.10.2 · Rotate trivia topics
 
 I chose to keep the existing number of questions per trip when more suggestions arrived. The [patch](journey/patch-0102.md) adds an optional limit for external packs. The extended deck stays private. I verified the cycle across two trips with fourteen simulated seats. My review of the new questions and physical group rehearsal remain open.
+
+## 0.11.0 · First trip refresh
+
+I chose to include the late topics on the first trip and keep every earlier topic in rotation. I checked all five new questions and coverage over two draws with the production pack loader. The [release notes](journey/minor-0110.md) cover local verification. Question review, physical rehearsal and publication approval remain open.
